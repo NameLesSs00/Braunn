@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 import type { RequestListResponse, RequestQueryParams, CreateRequestRequest, RequestItem, UpdateRequestRequest } from '../../models/Request'
 
-const basePath = 'request'
 
 function toQuery(params?: RequestQueryParams) {
   if (!params) return ''
@@ -18,7 +17,7 @@ function toQuery(params?: RequestQueryParams) {
 export function getRequests(params?: RequestQueryParams, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}${toQuery(params)}`,
+    path: `request${toQuery(params)}`,
     signal,
   }).then((r) => unwrapApiResponse<RequestListResponse>(r))
 }
@@ -26,7 +25,7 @@ export function getRequests(params?: RequestQueryParams, signal?: AbortSignal) {
 export function getRequestById(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `request/${id}`,
     signal,
   }).then((r) => unwrapApiResponse<RequestItem>(r))
 }
@@ -34,7 +33,7 @@ export function getRequestById(id: string, signal?: AbortSignal) {
 export function createRequest(payload: CreateRequestRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'request',
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -43,7 +42,7 @@ export function createRequest(payload: CreateRequestRequest, signal?: AbortSigna
 export function updateRequest(id: string, payload: UpdateRequestRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `request/${id}`,
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -52,7 +51,7 @@ export function updateRequest(id: string, payload: UpdateRequestRequest, signal?
 export function deleteRequest(id: string, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'DELETE',
-    path: `${basePath}/${id}`,
+    path: `request/${id}`,
     signal,
   })
 }
@@ -60,7 +59,7 @@ export function deleteRequest(id: string, signal?: AbortSignal) {
 export function setRequestPending(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/pending`,
+    path: `request/${id}/pending`,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
 }
@@ -68,7 +67,7 @@ export function setRequestPending(id: string, signal?: AbortSignal) {
 export function setRequestProgress(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/progress`,
+    path: `request/${id}/progress`,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
 }
@@ -76,7 +75,7 @@ export function setRequestProgress(id: string, signal?: AbortSignal) {
 export function setRequestSuccess(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/success`,
+    path: `request/${id}/success`,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
 }

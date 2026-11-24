@@ -25,12 +25,11 @@ export interface UpdateGroupContractRequest {
   roomTypeId: string
 }
 
-const basePath = 'local/group-contracts'
 
 export function getGroupContracts(signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: basePath,
+    path: 'local/group-contracts',
     signal,
   }).then((r) => unwrapApiResponse<GroupContract[]>(r))
 }
@@ -38,7 +37,7 @@ export function getGroupContracts(signal?: AbortSignal) {
 export function createGroupContract(payload: CreateGroupContractRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'local/group-contracts',
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<string>(r)) // Returns string id
@@ -47,7 +46,7 @@ export function createGroupContract(payload: CreateGroupContractRequest, signal?
 export function getGroupContractById(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `local/group-contracts/${id}`,
     signal,
   }).then((r) => unwrapApiResponse<GroupContract>(r))
 }
@@ -55,7 +54,7 @@ export function getGroupContractById(id: string, signal?: AbortSignal) {
 export function updateGroupContract(id: string, payload: UpdateGroupContractRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `local/group-contracts/${id}`,
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -64,7 +63,7 @@ export function updateGroupContract(id: string, payload: UpdateGroupContractRequ
 export function deleteGroupContract(id: string, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'DELETE',
-    path: `${basePath}/${id}`,
+    path: `local/group-contracts/${id}`,
     signal,
   })
 }
@@ -72,7 +71,7 @@ export function deleteGroupContract(id: string, signal?: AbortSignal) {
 export function releaseGroupContract(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${id}/release`,
+    path: `local/group-contracts/${id}/release`,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
 }

@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse, type PaginatedResponse } from './apiClient'
 import type { RestaurantInventoryItem, RestaurantInventoryTransaction } from '../../models/RestaurantInventory'
 
-const basePath = 'restaurant/inventory'
 
 export type RestaurantInventoryQuery = {
   pageNumber?: number
@@ -55,22 +54,22 @@ function toTransactionsQuery(params?: RestaurantInventoryTransactionsQuery) {
 
 export const restaurantInventoryApi = {
   getAll: (params?: RestaurantInventoryQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}${toInventoryQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/inventory${toInventoryQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<RestaurantInventoryItem>>(r),
     ),
 
   getById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/inventory/${id}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantInventoryItem>(r),
     ),
 
   getTransactions: (params?: RestaurantInventoryTransactionsQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/transactions${toTransactionsQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/inventory/transactions${toTransactionsQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<RestaurantInventoryTransaction>>(r),
     ),
 
   getTransactionById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/transactions/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/inventory/transactions/${id}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantInventoryTransaction>(r),
     ),
 }

@@ -1,0 +1,47 @@
+# Module 04: Housekeeping (HK)
+
+## 1. Overview & Business Purpose
+The **Housekeeping (HK)** module manages room cleanliness statuses, daily cleaning task assignments (`ReceptionAssignments`), guest housekeeping requests, Lost & Found item tracking and claiming, and HK departmental inventory (Units, Categories, Items, Stock Issues/Withdrawals, and Purchase Requests).
+
+---
+
+## 2. File Map
+
+| Layer | Files |
+| :--- | :--- |
+| **Routes** | `/HK/Dashboard`, `/HK/RoomStatus`, `/HK/CleaningTasks`, `/HK/GuestRequests`, `/HK/FoundsAndLost`, `/HK/Inventory`, `/HK/Purchases`, `/HK/Settings` (German: `/haushaltsplan/*`), plus PMS view `/housekeeping` |
+| **Layout** | `app/src/widgets/layout/HousekeepingLayout/HousekeepingLayout.tsx` |
+| **Pages** | [DashboardHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/dashboard/DashboardHKPage.tsx), [RoomStatusHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/roomStatus/RoomStatusHKPage.tsx), [CleaningTasksHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/cleaningTasks/CleaningTasksHKPage.tsx), [GuestRequestsHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/guestRequests/GuestRequestsHKPage.tsx), [FoundsAndLostHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/foundsAndLost/FoundsAndLostHKPage.tsx), [InventoryHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/inventory/InventoryHKPage.tsx), [PurchasesHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/purchases/PurchasesHKPage.tsx), [SettingsHKPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/HKPages/settings/SettingsHKPage.tsx), [HousekeepingPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/housekeeping/HousekeepingPage.tsx) |
+| **Redux Slices** | `housekeepingSlice.ts`, `hkmInventoryUnitsSlice.ts`, `hkmInventoryCategoriesSlice.ts`, `hkmInventoryItemsSlice.ts`, `hkmIssuesSlice.ts`, `hkmPurchasesSlice.ts`, `hkmReceptionAssignmentsSlice.ts`, `lostFoundCategoriesSlice.ts`, `lostAndFoundSlice.ts` |
+| **API Modules** | [housekeepingApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/housekeepingApi.ts), and `app/src/shared/HKshared/api/*`: [hkmInventoryCategoriesApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmInventoryCategoriesApi.ts), [hkmInventoryItemsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmInventoryItemsApi.ts), [hkmInventoryUnitsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmInventoryUnitsApi.ts), [hkmIssuesApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmIssuesApi.ts), [hkmPurchasesApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmPurchasesApi.ts), [hkmReceptionAssignmentsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/hkmReceptionAssignmentsApi.ts), [lostAndFoundApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/lostAndFoundApi.ts), [lostFoundCategoriesApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/HKshared/api/lostFoundCategoriesApi.ts) |
+| **Models** | [Housekeeping.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Housekeeping.ts), and `app/src/models/HKmodels/*`: `HkmInventoryCategory.ts`, `HkmInventoryItem.ts`, `HkmInventoryUnit.ts`, `HkmIssue.ts`, `HkmLostFoundCategory.ts`, `HkmPurchase.ts`, `HkmReceptionAssignment.ts`, `LostAndFound.ts` |
+
+---
+
+## 3. Data Models & Key Interfaces
+
+- **Room Housekeeping Status (`models/Housekeeping.ts`)**:
+  - `HousekeepingRoom`, `GetHousekeepingRoomsParams`, `ChangeHousekeepingStatusRequest`.
+- **Reception Assignments (`models/HKmodels/HkmReceptionAssignment.ts`)**:
+  - `HkmReceptionAssignmentReadDto`, `HkmReceptionAssignmentCreateDto`, `HkmReceptionAssignmentUpdateDto`.
+- **HK Inventory & Issues**:
+  - `HkmInventoryUnitReadDto`, `HkmInventoryCategoryReadDto`, `HkmInventoryItemReadDto` (`HkmInventoryItemStatus`), `HkmIssueReadDto`.
+- **HK Purchases (`models/HKmodels/HkmPurchase.ts`)**:
+  - `HkmPurchaseReadDto`, `HkmPurchaseItem`, `HkmPurchaseStatus`, `HkmPurchasePriority`, `HkmPurchaseStatusAction`.
+- **Lost & Found (`models/HKmodels/LostAndFound.ts` & `HkmLostFoundCategory.ts`)**:
+  - `LostAndFoundReadDto`, `LostAndFoundCreateDto`, `LostFoundCategoryReadDto`.
+
+---
+
+## 4. API Endpoints & Service Functions
+
+- **PMS Housekeeping (`housekeepingApi.ts`, basePath: `'pms/Housekeeping'`)**:
+  - `getHousekeepingRooms`, `changeHousekeepingStatus`.
+- **Reception Assignments (`hkmReceptionAssignmentsApi.ts`, basePath: `'hkm/reception-assignments'`)**:
+  - `getHkmReceptionAssignments`, `createHkmReceptionAssignment`, `getHkmReceptionAssignmentById`, `updateHkmReceptionAssignment`, `deleteHkmReceptionAssignment`, `setHkmReceptionAssignmentProgress`, `completeHkmReceptionAssignment`.
+- **HK Inventory (`hkm/inventory/units`, `hkm/inventory/categories`, `hkm/inventory/items`, `hkm/issues`)**:
+  - Full CRUD for units, categories, items, and stock issues/withdrawals.
+- **HK Purchases (`hkmPurchasesApi.ts`, basePath: `'hkm/purchases'`)**:
+  - `getHkmPurchases`, `getHkmPurchaseById`, `createHkmPurchase`, `updateHkmPurchase`, `deleteHkmPurchase`, `updateHkmPurchaseStatus`, `markPurchaseAsReceived`.
+- **Lost & Found (`lostAndFoundApi.ts`, basePath: `'lost-found'` & `lostFoundCategoriesApi.ts`, basePath: `'lost-found-categories'`)**:
+  - `getLostAndFound`, `createLostAndFound`, `getLostAndFoundById`, `updateLostAndFound`, `deleteLostAndFound`, `claimLostItem(id, employeeId)`, `claimFoundItem(id, guestId)`, plus category CRUD.

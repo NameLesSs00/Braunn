@@ -1,0 +1,80 @@
+# State Management & API Layer
+
+This document details how **Braun** manages application state via Redux Toolkit and communicates with the backend REST API.
+
+---
+
+## 1. HTTP Client Architecture (`apiClient.ts`)
+
+The primary HTTP client lives at [app/src/shared/apis/apiClient.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/apiClient.ts) (with a secondary store helper at `app/src/store/apiClient.ts`).
+
+### Base URL Resolution
+```ts
+export const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+  (import.meta.env.DEV ? '/api' : '/api')
+```
+All relative API paths are joined onto `API_BASE_URL` (`/api`), which is proxied by Vite during local development and by [api/[...path].js](file:///c:/Users/VIP/Desktop/work/Braun/api/%5B...path%5D.js) on Vercel.
+
+### Authentication & Public Path Whitelist
+- `apiRequest<T>({ method, path, body, signal })` retrieves the JWT token via `getAccessToken()` from [authUtils.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/utils/authUtils.ts).
+- **Public paths** that do not require a token:
+  - `/authenticate`
+  - `/auth/admin-login`
+  - `/rt/auth`
+  - `/login`
+- If no token is present on a non-public path, or if the upstream returns HTTP `401 Unauthorized`, `apiRequest` calls `clearAuth()` and redirects the browser to `/login`.
+- Supports both JSON bodies (`Content-Type: application/json`) and multipart file uploads (`FormData`, where browser sets the boundary automatically).
+
+### Response Envelope Unwrapping (`unwrapApiResponse<T>`)
+The ASP.NET backend often wraps payloads in a standard envelope (`{ isSuccess, message, data, errors }` or PascalCase `{ IsSuccess, Message, Data, Errors }`).
+- `unwrapApiResponse<T>(value)`:
+  - Checks `isSuccess ?? IsSuccess`. If `false`, aggregates `message` and `errors` into a thrown `Error`.
+  - Extracts and returns `value.data ?? value.Data`, or falls back to returning `value as T` directly for endpoints that return raw DTOs or arrays.
+
+---
+
+## 2. API File Organization & Explicit Endpoint Convention
+
+> [!IMPORTANT]
+> **Explicit Endpoint Paths (No `basePath`)**:
+> As mandated by [AGENTS.md](file:///c:/Users/VIP/Desktop/work/Braun/AGENTS.md), all API files write out full literal endpoint strings directly in every `apiRequest` call (e.g. `path: 'additional-services'`, `path: \`additional-services/\${id}\``, `path: '/reservations'`). Route prefix variables (`basePath`, `BASE_PATH`) are strictly prohibited to ensure every backend route can be found immediately using global text search.
+
+API modules are located in two places depending on domain evolution:
+
+1. **Central Shared APIs (`app/src/shared/apis/*.ts`)**:
+   - PMS Reservations (`PmsReservation.ts`, `reservationsApi.ts`, `LocalReservations.ts`, `OptionalReservation.ts`)
+   - Front Office & Ops (`RoomPlan.ts`, `Ops.ts`, `CashierShift.ts`, `DailyDashboard.ts`, `FrontOfficeApi.ts`, `frontOfficeComplaintsApi.ts`, `Requests.ts`)
+   - Pricing & Inventory (`LocalAri.ts`, `RatePlans.ts`, `PerPersonPricing.ts`, `GroupPricingRule.ts`, `Packages.ts`, `AdminMealPlan.ts`, `AdditionalServices.ts`, `roomsApi.ts`, `pmsRoomsApi.ts`, `roomTypesApi.ts`)
+   - Corporate & Groups (`CorporateAccount.ts`, `CorporateContract.ts`, `CorporateReservation.ts`, `corporateCancellationPoliciesApi.ts`, `GroupContract.ts`, `GroupReservations.ts`, `reservationPoliciesApi.ts`)
+   - Maintenance (`maintenanceRequestsApi.ts`, `preventiveMaintenanceApi.ts`, `maintenanceItemsApi.ts`, `maintenanceCategoriesApi.ts`, `maintenanceUnitsApi.ts`, `maintenanceIssuesApi.ts`, `maintenancePurchasesApi.ts`, `notificationsApi.ts`)
+   - Restaurant (`restaurantRestaurantsApi.ts`, `restaurantWarehousesApi.ts`, `restaurantUnitsApi.ts`, `restaurantMaterialsApi.ts`, `restaurantMaterialRequestsApi.ts`, `restaurantProductsApi.ts`, `restaurantMealsApi.ts`, `restaurantCouponsApi.ts`, `restaurantInventoryApi.ts`)
+   - Auth, Guests, Reports & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`)
+
+2. **Domain-Scoped Shared Folders (`app/src/shared/*shared/`)**:
+   - **Accounting**: `app/src/shared/Accountingshared/` (`ownersApi.ts`, `roomManagementContractsApi.ts`)
+   - **Housekeeping (HK)**: `app/src/shared/HKshared/api/` (`hkmInventoryCategoriesApi.ts`, `hkmInventoryItemsApi.ts`, `hkmInventoryUnitsApi.ts`, `hkmIssuesApi.ts`, `hkmPurchasesApi.ts`, `hkmReceptionAssignmentsApi.ts`, `lostAndFoundApi.ts`, `lostFoundCategoriesApi.ts`)
+   - **HRM**: `app/src/shared/HRMshared/api/` (`departmentsApi.ts`, `positionsApi.ts`, `shiftsApi.ts`, `shiftAssignmentsApi.ts`, `hrEmployeesApi.ts`, `hrManagementApi.ts`, `leavesApi.ts`, `bonusesApi.ts`, `deductionsApi.ts`, `terminationsApi.ts`, `payrollApi.ts`, `payrollProcessingApi.ts`)
+   - **Laundry**: `app/src/shared/Laundryshared/api/` (`laundryInventoryCategoriesApi.ts`, `laundryInventoryItemsApi.ts`, `laundryInventoryUnitsApi.ts`, `laundryIssuesApi.ts`, `laundryPurchasesApi.ts`, `laundryTypesApi.ts`)
+   - **Purchasing**: `app/src/shared/Purchaseshared/api/` (`suppliersApi.ts`, `supplierPurchasesApi.ts`, `purchasingAdvancesApi.ts`, `purchasingPaymentsApi.ts`, `purchasingInstallmentsApi.ts`, `supplierFinanceApi.ts`, `inventoryTransfersApi.ts`)
+
+---
+
+## 3. Redux Toolkit Store (`app/src/store/store.ts`)
+
+The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)) combines **84 feature slices** from `app/src/features/`. Typed hooks (`useAppDispatch`, `useAppSelector`) are exported from [hooks.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/hooks.ts).
+
+### Store Slices by Domain
+
+| Domain | Registered Store Keys in `RootState` |
+| :--- | :--- |
+| **PMS & Front Office** | `reservations`, `reservationDraft`, `otaReservationDraft`, `optionalReservations`, `localReservations`, `pms`, `pmsRooms`, `roomPlan`, `guests`, `shift`, `ops`, `requests`, `frontOfficeComplaints`, `dashboard`, `notifications`, `localAri` |
+| **Rooms, Rates & Pricing** | `roomTypes`, `rooms`, `ratePlans`, `perPersonPricing`, `groupPricing`, `packages`, `mealPlans`, `additionalServices` |
+| **Corporate & Groups** | `corporateAccounts`, `corporateContract`, `corporateCancellationPolicies`, `groupContract` |
+| **Housekeeping (HK)** | `housekeeping`, `hkmInventoryUnits`, `hkmInventoryCategories`, `hkmInventoryItems`, `hkmIssues`, `hkmPurchases`, `hkmReceptionAssignments`, `lostFoundCategories`, `lostAndFound` |
+| **Maintenance** | `maintenanceItems`, `maintenanceIssues`, `maintenancePurchases`, `maintenanceCategories`, `maintenanceUnits`, `maintenanceRequests`, `preventiveMaintenance` |
+| **Laundry** | `laundryInventoryItems`, `laundryInventoryCategories`, `laundryInventoryUnits`, `laundryTypes`, `laundryIssues`, `laundryPurchases` |
+| **Purchasing** | `suppliers`, `supplierPurchases`, `purchasingAdvances`, `purchasingPayments`, `purchasingInstallments`, `supplierFinance`, `inventoryTransfers` |
+| **Restaurant & POS** | `restaurantUnits`, `restaurantMaterials`, `restaurantProducts`, `restaurantMeals`, `restaurantCoupons`, `restaurantRestaurants`, `restaurantWarehouses`, `restaurantInventory`, `restaurantMaterialRequests` |
+| **HRM** | `departments`, `hrShifts`, `shiftAssignments`, `positions`, `hrEmployees`, `bonuses`, `deductions`, `hrLeaves`, `hrPayroll`, `hrTerminations`, `hrManagement` |
+| **Accounting, Admin & Auth** | `auth`, `owners`, `roomManagementContracts`, `financialSettings`, `reports` |

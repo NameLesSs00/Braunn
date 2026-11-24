@@ -25,7 +25,6 @@ import {
 } from '../../models/PmsReservation'
 import { apiRequest, unwrapApiResponse } from './apiClient'
 
-const basePath = 'pms/reservations'
 
 export interface GetPmsReservationsParams {
   startDate: string
@@ -54,7 +53,7 @@ export function getPmsReservations(params: GetPmsReservationsParams, signal?: Ab
 export function getPmsReservationById(id: string, signal?: AbortSignal) {
   return apiRequest<PmsReservationDetails>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `/reservations/${id}`,
     signal
   }).then((r) => unwrapApiResponse<PmsReservationDetails>(r))
 }
@@ -62,7 +61,7 @@ export function getPmsReservationById(id: string, signal?: AbortSignal) {
 export function getPmsReservationFolio(id: string, signal?: AbortSignal) {
   return apiRequest<PmsReservationFolio>({
     method: 'GET',
-    path: `${basePath}/${id}/folio`,
+    path: `/reservations/${id}/guest-folio`,
     signal
   }).then((r) => unwrapApiResponse<PmsReservationFolio>(r))
 }
@@ -212,7 +211,7 @@ export interface CheckOutPmsReservationResult {
 export function checkOutPmsReservation(params: CheckOutPmsReservationParams, signal?: AbortSignal) {
   return apiRequest<CheckOutPmsReservationResult>({
     method: 'POST',
-    path: `${basePath}/check-out`,
+    path: `/reservations/check-out`,
     body: params,
     signal,
   }).then((r) => unwrapApiResponse<CheckOutPmsReservationResult>(r))
@@ -245,7 +244,7 @@ export interface PmsCheckInParams {
 export function checkInPmsReservation(params: PmsCheckInParams, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'POST',
-    path: `${basePath}/check-in`,
+    path: `/reservations/check-in`,
     body: params,
     signal,
   }).then((r) => unwrapApiResponse<void>(r))
@@ -254,7 +253,7 @@ export function checkInPmsReservation(params: PmsCheckInParams, signal?: AbortSi
 export function getPmsCheckInsByDate(date: string, signal?: AbortSignal) {
   return apiRequest<PmsCheckInByDate[]>({
     method: 'GET',
-    path: `${basePath}/check-ins/by-date?date=${date}`,
+    path: `/reservations/check-ins/by-date?date=${date}`,
     signal
   }).then((r) => unwrapApiResponse<PmsCheckInByDate[]>(r))
 }
@@ -262,7 +261,7 @@ export function getPmsCheckInsByDate(date: string, signal?: AbortSignal) {
 export function getPmsInHouseReservations(signal?: AbortSignal) {
   return apiRequest<PmsInHouseReservation[]>({
     method: 'GET',
-    path: `${basePath}/in-house`,
+    path: `/reservations/in-house`,
     signal
   }).then((r) => unwrapApiResponse<PmsInHouseReservation[]>(r))
 }
@@ -277,7 +276,7 @@ export interface AddPmsReservationServiceParams {
 export function addPmsReservationService(id: string, params: AddPmsReservationServiceParams, signal?: AbortSignal) {
   return apiRequest<{ success: boolean; message: string }>({
     method: 'POST',
-    path: `${basePath}/${id}/add-service`,
+    path: `/reservations/${id}/add-service`,
     body: params,
     signal,
   }).then((r) => unwrapApiResponse<{ success: boolean; message: string }>(r))

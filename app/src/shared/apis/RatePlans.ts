@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 import type { RatePlan, GetRatePlansParams, CreateRatePlanPayload, UpdateRatePlanPayload } from '../../models/RatePlan'
 
-const basePath = '/local/ari/rate-plans'
 
 export function getRatePlans(params?: GetRatePlansParams, signal?: AbortSignal) {
   const cleanedParams: Record<string, string> = {}
@@ -14,7 +13,7 @@ export function getRatePlans(params?: GetRatePlansParams, signal?: AbortSignal) 
   }
   
   const qp = new URLSearchParams(cleanedParams).toString()
-  const path = qp ? `${basePath}?${qp}` : basePath
+  const path = qp ? `/local/ari/rate-plans?${qp}` : '/local/ari/rate-plans'
 
   return apiRequest<unknown>({
     method: 'GET',
@@ -26,7 +25,7 @@ export function getRatePlans(params?: GetRatePlansParams, signal?: AbortSignal) 
 export function createRatePlan(payload: CreateRatePlanPayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: '/local/ari/rate-plans',
     body: payload,
     signal
   }).then(r => unwrapApiResponse<RatePlan>(r))
@@ -35,7 +34,7 @@ export function createRatePlan(payload: CreateRatePlanPayload, signal?: AbortSig
 export function getRatePlanById(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `/local/ari/rate-plans/${id}`,
     signal
   }).then(r => unwrapApiResponse<RatePlan>(r))
 }
@@ -43,7 +42,7 @@ export function getRatePlanById(id: string, signal?: AbortSignal) {
 export function updateRatePlan(id: string, payload: UpdateRatePlanPayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `/local/ari/rate-plans/${id}`,
     body: payload,
     signal
   }).then(r => unwrapApiResponse<RatePlan>(r))
@@ -52,7 +51,7 @@ export function updateRatePlan(id: string, payload: UpdateRatePlanPayload, signa
 export function getRatePlanByCode(code: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/by-code/${code}`,
+    path: `/local/ari/rate-plans/by-code/${code}`,
     signal
   }).then(r => unwrapApiResponse<RatePlan>(r))
 }
@@ -60,7 +59,7 @@ export function getRatePlanByCode(code: string, signal?: AbortSignal) {
 export function activateRatePlan(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/activate`,
+    path: `/local/ari/rate-plans/${id}/activate`,
     signal
   }).then(r => unwrapApiResponse<void>(r))
 }
@@ -68,7 +67,7 @@ export function activateRatePlan(id: string, signal?: AbortSignal) {
 export function deactivateRatePlan(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/deactivate`,
+    path: `/local/ari/rate-plans/${id}/deactivate`,
     signal
   }).then(r => unwrapApiResponse<void>(r))
 }

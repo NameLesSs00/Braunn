@@ -1,0 +1,61 @@
+# Routing, Internationalization (i18n) & Shared UI
+
+This document covers the routing architecture, bilingual English/German URL and text localization system, layout wrappers, and feature flags.
+
+---
+
+## 1. Bilingual Routing System (`routes.ts` & `App.tsx`)
+
+Defined in [app/src/shared/lib/routes.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/routes.ts) and mounted in [app/src/App.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/App.tsx):
+
+- **Language Configuration**: Controlled by `APP_LANGUAGE` (`'en' | 'de'`) in [app/src/config/appConfig.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/config/appConfig.ts).
+- **Dual Route Trees**:
+  - `englishRoutes`: Canonical English paths (e.g., `/reservations`, `/maintenance/dashboard`, `/HRM/Employees`, `/POS/menu`, `/HK/Dashboard`, `/purchase/suppliers`, `/accounting/owners`).
+  - `germanRoutes`: Localized German paths (e.g., `/reservierungen`, `/wartung/uebersicht`, `/personalwesen/mitarbeiter`, `/restaurant-kasse/speisekarte`, `/haushaltsplan/uebersicht`, `/einkauf/uebersicht`, `/buchhaltung/eigentuemer`).
+- **Automatic Aliasing**:
+  - `routes` resolves to the active language's route map, while `alternateRoutes` resolves to the other language.
+  - `App.tsx` generates `<Navigate to={to} replace />` redirect routes for all `alternateRoutes` across PMS, POS, Laundry, HRM, HK, and Maintenance so links or bookmarks in either language always resolve cleanly.
+
+---
+
+## 2. Layout Wrappers & Route Guards
+
+All authenticated routes are wrapped in [AuthGuard.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/AuthGuard.tsx), which verifies authentication state before rendering child routes.
+
+| Layout Widget | File Path | Wrapped Module Routes |
+| :--- | :--- | :--- |
+| **DashboardLayout** | `app/src/widgets/layout/DashboardLayout/DashboardLayout.tsx` | PMS Front Office (`/dashboard`, `/reservations`, `/room-plan`, `/guests`, `/in-house-list`, `/room-allocation`, `/complaints`, `/services-requests`, `/sales-revenue/*`, `/policies/*`, `/reports`) |
+| **MaintenanceLayout** | `app/src/widgets/layout/MaintenanceLayout/MaintenanceLayout.tsx` | Maintenance (`/maintenance/*`) |
+| **LaundryLayout** | `app/src/widgets/layout/LaundryLayout/LaundryLayout.tsx` | Laundry (`/laundry/*`) |
+| **HousekeepingLayout** | `app/src/widgets/layout/HousekeepingLayout/HousekeepingLayout.tsx` | Housekeeping (`/HK/*`) |
+| **HRMLayout** | `app/src/widgets/layout/HRMLayout/HRMLayout.tsx` | Human Resources (`/HRM/*`) |
+| **Self-Contained Module Layouts** | Inside `RestaurantPOSPage`, `PurchasePages`, `AccountingPages`, `SalesAndRevenuePages` | `/POS/*`, `/purchase/*`, `/accounting/*`, `/sales-and-revenue/*` |
+
+---
+
+## 3. Internationalization (i18n) & Translation Boundaries
+
+Braun supports full **English (`en`)** and **German (`de`)** localization through two complementary mechanisms:
+1. **`i18next` & Namespace Dictionaries**:
+   - Configured in `app/src/i18n.ts` and domain `locales/de.ts` files (e.g., `HRMPages/locales/de.ts`, `laundry/locales/de.ts`, `maintenance/locales/de.ts`, `PMSPages/locales/de.ts`, `POSPages/restaurant/locales/de.ts`, `systems/locales/de.ts`).
+2. **Translation Boundary Components & `appTranslation.ts`**:
+   - Helper utilities in [appTranslation.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/appTranslation.ts) and [dateLocalization.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/dateLocalization.ts) provide exact, case-insensitive, and pattern-based translation lookup.
+   - Domain boundary wrappers (`PMSTranslationBoundary`, `HKTranslationBoundary`, `HRMTranslationBoundary`, `LaundryTranslationBoundary`, `MaintenanceTranslationBoundary`, `PosTranslationBoundary`, `AuthTranslationBoundary`, `SystemTranslationBoundary`) ensure all rendered UI text and dynamic labels are localized consistently.
+   - Translation completeness can be audited via `npm run audit:translations` (`app/scripts/audit-translations.mjs`).
+
+---
+
+## 4. Feature Flags & Shared UI Primitives
+
+- **Feature Flags ([app/src/config/features.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/config/features.ts))**:
+  - `features.enableNewModulesUI` (`boolean`): Controls whether newly developed module screens or client "Coming Soon" screens ([ComingSoonPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/components/ComingSoonPage.tsx)) are displayed from `/systems`.
+- **Feedback & Notification System (Sonner Standards)**:
+  - **Primary Notification Layer**: Powered by **Sonner** (`<Toaster richColors closeButton position="top-right" />` in [main.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/main.tsx)).
+  - **`toastFeedback.ts` ([app/src/shared/ui/toastFeedback.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/toastFeedback.ts))**: Standard helper module providing `showSuccessToast`, `showErrorToast`, `showWarningToast`, `showInfoToast`, and `showPromiseToast` with automatic translation support.
+  - **`AppAlert.tsx` ([app/src/shared/ui/AppAlert.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/AppAlert.tsx))**: Backward-compatible bridge converting legacy `appAlert.fire(...)` calls into lightweight Sonner toasts and interactive toast action buttons for confirmation queries.
+  - **`SuccessAlertModal.tsx`**: Deprecated modal wrapper that automatically forwards status alerts to Sonner toasts.
+  - **`ConfirmActionModal.tsx` ([app/src/shared/ui/ConfirmActionModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/ConfirmActionModal.tsx))**: Dedicated, purposeful confirmation dialog reserved exclusively for explicit user confirmation before destructive actions (deletions, terminations).
+- **Shared UI Components (`app/src/shared/ui/`)**:
+  - `AuthGuard.tsx`, `ConfirmActionModal.tsx`, `IconImage.tsx`, `Modal.tsx`.
+- **Shared Utilities (`app/src/shared/utils/`)**:
+  - `authUtils.ts` (token storage & clearing), `resolveMediaUrl.ts` (backend image/file URL normalization), `sound.ts` (notification audio alerts).

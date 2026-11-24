@@ -7,7 +7,6 @@ import {
   ShiftAssignmentReadDto
 } from '../../../models/HRMmodels/ShiftAssignments';
 
-const basePath = '/hr/HRShifts';
 
 export function getShiftAssignments(params?: ShiftAssignmentQueryParams, signal?: AbortSignal) {
   // Map params to query string
@@ -25,7 +24,7 @@ export function getShiftAssignments(params?: ShiftAssignmentQueryParams, signal?
 
   return apiRequest<unknown>({ 
     method: 'GET', 
-    path: `${basePath}/assignments${queryString}`, 
+    path: `/hr/HRShifts/assignments${queryString}`, 
     signal 
   }).then((r: any) => unwrapApiResponse<PaginatedShiftAssignment>(r));
 }
@@ -33,7 +32,7 @@ export function getShiftAssignments(params?: ShiftAssignmentQueryParams, signal?
 export function assignShift(payload: ShiftAssignmentCreateDto, signal?: AbortSignal) {
   return apiRequest<unknown>({ 
     method: 'POST', 
-    path: `${basePath}/assign`, 
+    path: `/hr/HRShifts/assign`, 
     body: payload, 
     signal 
   }).then((r: any) => unwrapApiResponse<void>(r));
@@ -42,7 +41,7 @@ export function assignShift(payload: ShiftAssignmentCreateDto, signal?: AbortSig
 export function updateShiftAssignment(id: string, payload: ShiftAssignmentUpdateDto, signal?: AbortSignal) {
   return apiRequest<unknown>({ 
     method: 'PUT', 
-    path: `${basePath}/assign/${id}`, 
+    path: `/hr/HRShifts/assign/${id}`, 
     body: payload, 
     signal 
   }).then((r: any) => unwrapApiResponse<ShiftAssignmentReadDto>(r));
@@ -51,7 +50,7 @@ export function updateShiftAssignment(id: string, payload: ShiftAssignmentUpdate
 export function deleteShiftAssignment(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({ 
     method: 'DELETE', 
-    path: `${basePath}/assign/${id}`, 
+    path: `/hr/HRShifts/assign/${id}`, 
     signal 
   }).then((r: any) => unwrapApiResponse<void>(r));
 }

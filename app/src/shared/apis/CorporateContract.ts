@@ -14,8 +14,6 @@ import type {
   GenerateCorporateInventoryResponse,
 } from '../../models/CorporateContract'
 
-const basePath = '/corporate-contracts'
-const corporatePackagesBasePath = '/corporate-packages'
 
 function normalizeContract(contract: CorporateContract): CorporateContract {
   return {
@@ -80,7 +78,7 @@ function normalizePackagesResponse(value: unknown): CorporateContractPackage[] {
 export async function getCorporateContractById(id: string, signal?: AbortSignal): Promise<CorporateContract> {
   const response = await apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `/corporate-contracts/${id}`,
     signal,
   })
   return normalizeContractResponse(response)
@@ -92,7 +90,7 @@ export async function getCorporateContractsByAccountId(
 ): Promise<CorporateContract[]> {
   const response = await apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/by-account/${accountId}`,
+    path: `/corporate-contracts/by-account/${accountId}`,
     signal,
   })
   return normalizeContractsResponse(response)
@@ -104,7 +102,7 @@ export async function createCorporateContract(
 ): Promise<CorporateContract> {
   const response = await apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: '/corporate-contracts',
     body: payload,
     signal,
   })
@@ -118,7 +116,7 @@ export async function updateCorporateContract(
 ): Promise<CorporateContract> {
   const response = await apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `/corporate-contracts/${id}`,
     body: payload,
     signal,
   })
@@ -156,7 +154,7 @@ export async function getCorporateContractPackages(
 ): Promise<CorporateContractPackage[]> {
   const response = await apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${contractId}/packages${buildPackageQuery(params)}`,
+    path: `/corporate-contracts/${contractId}/packages${buildPackageQuery(params)}`,
     signal,
   })
   return normalizePackagesResponse(response)
@@ -169,7 +167,7 @@ export async function createCorporateContractPackage(
 ): Promise<CorporateContractPackage> {
   const response = await apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${contractId}/packages`,
+    path: `/corporate-contracts/${contractId}/packages`,
     body: payload,
     signal,
   })
@@ -185,7 +183,7 @@ export async function removePackageFromCorporateContract(
 ): Promise<void> {
   await apiRequest<void>({
     method: 'DELETE',
-    path: `${basePath}/${contractId}/packages/${contractPackageId}`,
+    path: `/corporate-contracts/${contractId}/packages/${contractPackageId}`,
     signal,
   })
 }
@@ -200,7 +198,7 @@ export async function generateCorporatePackageInventory(
 ): Promise<GenerateCorporateInventoryResponse> {
   const response = await apiRequest<unknown>({
     method: 'POST',
-    path: `${corporatePackagesBasePath}/${packageId}/versions/${versionId}/inventory/generate`,
+    path: `/corporate-packages/${packageId}/versions/${versionId}/inventory/generate`,
     body: payload,
     signal,
   })
@@ -219,7 +217,7 @@ export async function getCorporateContractInventory(
 ): Promise<CorporateInventoryResponse> {
   const response = await apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${contractId}/inventory${buildInventoryQuery(params)}`,
+    path: `/corporate-contracts/${contractId}/inventory${buildInventoryQuery(params)}`,
     signal,
   })
   const result = unwrapApiResponse<CorporateInventoryResponse>(response)
@@ -239,7 +237,7 @@ export async function getCorporateContractSummary(
 ): Promise<CorporateContractSummary> {
   const response = await apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${contractId}/summary`,
+    path: `/corporate-contracts/${contractId}/summary`,
     signal,
   })
   const result = unwrapApiResponse<Partial<CorporateContractSummary>>(response)

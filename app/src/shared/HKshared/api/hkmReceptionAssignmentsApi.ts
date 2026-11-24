@@ -7,7 +7,6 @@ import type {
   HkmReceptionAssignmentsParams,
 } from '../../../models/HKmodels/HkmReceptionAssignment'
 
-const basePath = 'hkm/reception-assignments'
 
 function buildQuery(params?: HkmReceptionAssignmentsParams): string {
   if (!params) return ''
@@ -22,19 +21,19 @@ function buildQuery(params?: HkmReceptionAssignmentsParams): string {
 }
 
 export function getHkmReceptionAssignments(params?: HkmReceptionAssignmentsParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${buildQuery(params)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/reception-assignments${buildQuery(params)}`, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentsListDto>(r)
   )
 }
 
 export function createHkmReceptionAssignment(payload: HkmReceptionAssignmentCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hkm/reception-assignments', body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentReadDto>(r)
   )
 }
 
 export function getHkmReceptionAssignmentById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/reception-assignments/${id}`, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentReadDto>(r)
   )
 }
@@ -44,25 +43,25 @@ export function updateHkmReceptionAssignment(
   payload: HkmReceptionAssignmentUpdateDto,
   signal?: AbortSignal
 ) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hkm/reception-assignments/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentReadDto>(r)
   )
 }
 
 export function deleteHkmReceptionAssignment(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hkm/reception-assignments/${id}`, signal }).then((r) =>
     unwrapApiResponse<string>(r)
   )
 }
 
 export function setHkmReceptionAssignmentProgress(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}/set-progress`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hkm/reception-assignments/${id}/set-progress`, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentReadDto>(r)
   )
 }
 
 export function completeHkmReceptionAssignment(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}/completed`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hkm/reception-assignments/${id}/completed`, signal }).then((r) =>
     unwrapApiResponse<HkmReceptionAssignmentReadDto>(r)
   )
 }

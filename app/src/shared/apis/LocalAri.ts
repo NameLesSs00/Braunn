@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 import type { LocalARIRate, GetLocalARIRatesParams, CreateLocalARIRatePayload, CreateLocalARIAvailabilityPayload, GetLocalARIAvailabilityParams, LocalARIAvailability, UpdateLocalARISingleDayRatePayload, CreateLocalARIRestrictionPayload, GetLocalARIRatesHistoryParams, LocalARIRateHistory, ARIRequestIdResponse, ARIRatePlan, ARIUpdateRatesPayload, ARIUpdateRatesResponse, ARIRateRecord, GetARIRatesParams } from '../../models/LocalAri'
 
-const basePath = '/local/ari'
 
 export function getLocalARIRates(params: GetLocalARIRatesParams, signal?: AbortSignal) {
   // Build query params in the explicit order required by the backend
@@ -24,7 +23,7 @@ export function getLocalARIRates(params: GetLocalARIRatesParams, signal?: AbortS
   })
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/rates?${qp}`,
+    path: `/local/ari/rates?${qp}`,
     signal
   }).then((r) => unwrapApiResponse<LocalARIRate[]>(r))
 }
@@ -32,7 +31,7 @@ export function getLocalARIRates(params: GetLocalARIRatesParams, signal?: AbortS
 export function saveLocalARIRates(payload: CreateLocalARIRatePayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/rates`,
+    path: `/local/ari/rates`,
     body: payload,
     signal
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -40,7 +39,7 @@ export function saveLocalARIRates(payload: CreateLocalARIRatePayload, signal?: A
 export function saveLocalARIAvailability(payload: CreateLocalARIAvailabilityPayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/availability`,
+    path: `/local/ari/availability`,
     body: payload,
     signal
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -57,7 +56,7 @@ export function getLocalARIAvailability(params: GetLocalARIAvailabilityParams, s
   const qp = new URLSearchParams(cleanedParams).toString()
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/availability?${qp}`,
+    path: `/local/ari/availability?${qp}`,
     signal
   }).then((r) => unwrapApiResponse<LocalARIAvailability[]>(r))
 }
@@ -65,7 +64,7 @@ export function getLocalARIAvailability(params: GetLocalARIAvailabilityParams, s
 export function updateLocalARISingleDayRate(payload: UpdateLocalARISingleDayRatePayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/rates/single-day`,
+    path: `/local/ari/rates/single-day`,
     body: payload,
     signal
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -74,7 +73,7 @@ export function updateLocalARISingleDayRate(payload: UpdateLocalARISingleDayRate
 export function createLocalARIRestrictions(payload: CreateLocalARIRestrictionPayload, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/restrictions`,
+    path: `/local/ari/restrictions`,
     body: payload,
     signal
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -92,7 +91,7 @@ export function getLocalARIRatesHistory(params: GetLocalARIRatesHistoryParams, s
   const urlParams = qp ? `?${qp}` : ''
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/rates/history${urlParams}`,
+    path: `/local/ari/rates/history${urlParams}`,
     signal
   }).then((r) => unwrapApiResponse<LocalARIRateHistory[]>(r))
 }

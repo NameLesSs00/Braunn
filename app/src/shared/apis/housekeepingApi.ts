@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 import type { ChangeHousekeepingStatusRequest, GetHousekeepingRoomsParams, HousekeepingRoom } from '../../models/Housekeeping'
 
-const basePath = 'pms/Housekeeping'
 
 function toQuery(params?: GetHousekeepingRoomsParams) {
   if (!params) return ''
@@ -14,9 +13,9 @@ function toQuery(params?: GetHousekeepingRoomsParams) {
 }
 
 export function getHousekeepingRooms(params?: GetHousekeepingRoomsParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/rooms${toQuery(params)}`, signal }).then((r) => unwrapApiResponse<HousekeepingRoom[]>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `pms/Housekeeping/rooms${toQuery(params)}`, signal }).then((r) => unwrapApiResponse<HousekeepingRoom[]>(r))
 }
 
 export function changeHousekeepingStatus(payload: ChangeHousekeepingStatusRequest, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'POST', path: `${basePath}/change-status`, body: payload, signal })
+  return apiRequest<void>({ method: 'POST', path: `pms/Housekeeping/change-status`, body: payload, signal })
 }

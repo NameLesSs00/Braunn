@@ -5,7 +5,6 @@ import type {
   UpdateCorporateCancellationPolicyDto 
 } from '../../models/CorporateCancellationPolicy'
 
-const basePath = '/admin/corporate-cancellation-policies'
 
 export interface GetCorporateCancellationPoliciesParams {
   Search?: string
@@ -22,27 +21,27 @@ export function getCorporateCancellationPolicies(params?: GetCorporateCancellati
   if (params?.EffectiveOn) query.append('EffectiveOn', params.EffectiveOn)
 
   const queryString = query.toString()
-  const path = queryString ? `${basePath}?${queryString}` : basePath
+  const path = queryString ? `/admin/corporate-cancellation-policies?${queryString}` : '/admin/corporate-cancellation-policies'
 
   return apiRequest<unknown>({ method: 'GET', path, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy[]>(r))
 }
 
 export function getCorporateCancellationPolicyById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `/admin/corporate-cancellation-policies/${id}`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
 }
 
 export function createCorporateCancellationPolicy(data: CreateCorporateCancellationPolicyDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: data, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
+  return apiRequest<unknown>({ method: 'POST', path: '/admin/corporate-cancellation-policies', body: data, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
 }
 
 export function updateCorporateCancellationPolicy(id: number, data: UpdateCorporateCancellationPolicyDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: data, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
+  return apiRequest<unknown>({ method: 'PUT', path: `/admin/corporate-cancellation-policies/${id}`, body: data, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
 }
 
 export function activateCorporateCancellationPolicy(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: `${basePath}/${id}/activate`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
+  return apiRequest<unknown>({ method: 'POST', path: `/admin/corporate-cancellation-policies/${id}/activate`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
 }
 
 export function deactivateCorporateCancellationPolicy(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: `${basePath}/${id}/deactivate`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
+  return apiRequest<unknown>({ method: 'POST', path: `/admin/corporate-cancellation-policies/${id}/deactivate`, signal }).then(r => unwrapApiResponse<CorporateCancellationPolicy>(r))
 }

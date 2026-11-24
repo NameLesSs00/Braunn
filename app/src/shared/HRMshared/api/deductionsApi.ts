@@ -7,7 +7,6 @@ import type {
   PaginatedBonusDeduction,
 } from '../../../models/HRMmodels/BonusesAndDeductions'
 
-const basePath = 'hr/HRManagement/deductions'
 
 export function getDeductions(params?: BonusDeductionQueryParams, signal?: AbortSignal) {
   let query = ''
@@ -24,25 +23,25 @@ export function getDeductions(params?: BonusDeductionQueryParams, signal?: Abort
     const qStr = searchParams.toString()
     if (qStr) query = `?${qStr}`
   }
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${query}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hr/HRManagement/deductions${query}`, signal }).then((r) =>
     unwrapApiResponse<PaginatedBonusDeduction>(r)
   )
 }
 
 export function createDeduction(payload: BonusDeductionCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hr/HRManagement/deductions', body: payload, signal }).then((r) =>
     unwrapApiResponse<BonusDeductionReadDto>(r)
   )
 }
 
 export function updateDeduction(id: string, payload: BonusDeductionUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hr/HRManagement/deductions/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<BonusDeductionReadDto>(r)
   )
 }
 
 export function deleteDeduction(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hr/HRManagement/deductions/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

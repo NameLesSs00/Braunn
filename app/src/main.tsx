@@ -13,9 +13,17 @@ createRoot(document.getElementById('root')!).render(
     <NotificationProvider>
       <AppAlertProvider>
         <App />
-        <Toaster richColors closeButton position="top-right" />
+        <Toaster
+          richColors
+          closeButton
+          position="top-right"
+          expand={false}
+          duration={4000}
+          toastOptions={{
+            className: 'rounded-xl shadow-lg border border-slate-200 text-sm font-medium',
+          }}
+        />
       </AppAlertProvider>
     </NotificationProvider>
   </Provider>,
 )
-

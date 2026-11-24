@@ -7,7 +7,6 @@ import type {
   LaundryIssuesListDto,
 } from '../../../models/Laundrymodels/LaundryIssue'
 
-const basePath = 'laundry/issues'
 
 function buildQuery(params?: LaundryIssuesParams): string {
   if (!params) return ''
@@ -21,31 +20,31 @@ function buildQuery(params?: LaundryIssuesParams): string {
 }
 
 export function getLaundryIssues(params?: LaundryIssuesParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${buildQuery(params)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `laundry/issues${buildQuery(params)}`, signal }).then((r) =>
     unwrapApiResponse<LaundryIssuesListDto>(r)
   )
 }
 
 export function getLaundryIssueById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `laundry/issues/${id}`, signal }).then((r) =>
     unwrapApiResponse<LaundryIssueReadDto>(r)
   )
 }
 
 export function createLaundryIssue(payload: LaundryIssueCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'laundry/issues', body: payload, signal }).then((r) =>
     unwrapApiResponse<LaundryIssueReadDto>(r)
   )
 }
 
 export function updateLaundryIssue(id: number, payload: LaundryIssueUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `laundry/issues/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<LaundryIssueReadDto>(r)
   )
 }
 
 export function deleteLaundryIssue(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `laundry/issues/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

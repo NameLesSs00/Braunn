@@ -10,7 +10,6 @@ import type {
   OperationSuccessResponse,
 } from '../../../models/Purchasemodels/SupplierPurchase';
 
-const BASE_PATH = 'purchasing/supplier-purchases';
 
 export const supplierPurchasesApi = {
   /**
@@ -43,7 +42,7 @@ export const supplierPurchasesApi = {
     const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
     const res = await apiRequest<unknown>({
       method: 'GET',
-      path: `/${BASE_PATH}${query}`,
+      path: `/purchasing/supplier-purchases${query}`,
       signal,
     });
     const parsed = unwrapApiResponse<PaginatedSupplierPurchases>(res);
@@ -77,7 +76,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<SupplierPurchaseListItem>(
       await apiRequest<SupplierPurchaseListItem>({
         method: 'GET',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/supplier-purchases/${id}`,
         signal,
       })
     );
@@ -93,7 +92,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<SupplierPurchaseDetails>(
       await apiRequest<SupplierPurchaseDetails>({
         method: 'GET',
-        path: `/${BASE_PATH}/${id}/details`,
+        path: `/purchasing/supplier-purchases/${id}/details`,
         signal,
       })
     );
@@ -109,7 +108,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<CreateSupplierPurchaseResponse>(
       await apiRequest<CreateSupplierPurchaseResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}`,
+        path: `/purchasing/supplier-purchases`,
         body: payload,
         signal,
       })
@@ -127,7 +126,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'PUT',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/supplier-purchases/${id}`,
         body: payload,
         signal,
       })
@@ -144,7 +143,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'DELETE',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/supplier-purchases/${id}`,
         signal,
       })
     );
@@ -160,7 +159,7 @@ export const supplierPurchasesApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}/${id}/receive`,
+        path: `/purchasing/supplier-purchases/${id}/receive`,
         body: '',
         signal,
       })

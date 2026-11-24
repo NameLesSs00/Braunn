@@ -7,7 +7,6 @@ import type {
   FinanceTransactionListItem,
 } from '../../../models/Purchasemodels/SupplierFinance';
 
-const BASE_PATH = 'purchasing/supplier-finance';
 
 export const supplierFinanceApi = {
   /**
@@ -20,7 +19,7 @@ export const supplierFinanceApi = {
     return unwrapApiResponse<InstallmentWithPayments>(
       await apiRequest<InstallmentWithPayments>({
         method: 'GET',
-        path: `/${BASE_PATH}/installments/${id}`,
+        path: `/purchasing/supplier-finance/installments/${id}`,
         signal,
       })
     );
@@ -36,7 +35,7 @@ export const supplierFinanceApi = {
     return unwrapApiResponse<PurchasePaymentSummary>(
       await apiRequest<PurchasePaymentSummary>({
         method: 'POST',
-        path: `/${BASE_PATH}/analytics/purchase-payment-summary`,
+        path: `/purchasing/supplier-finance/analytics/purchase-payment-summary`,
         body: { supplierPurchaseId },
         signal,
       })
@@ -95,7 +94,7 @@ export const supplierFinanceApi = {
 
     const raw = await apiRequest<any>({
       method: 'GET',
-      path: `/${BASE_PATH}/transactions${query}`,
+      path: `/purchasing/supplier-finance/transactions${query}`,
       signal,
     });
 

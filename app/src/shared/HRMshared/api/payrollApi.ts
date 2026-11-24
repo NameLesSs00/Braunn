@@ -8,13 +8,12 @@ import type {
   PaginatedPayrollSnapshots,
 } from '../../../models/HRMmodels/Payroll';
 
-const BASE_PATH = 'hr/HRPayroll';
 
 export const payrollApi = {
   generatePayroll: async (payload: PayrollGenerateDto, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'POST',
-      path: `${BASE_PATH}/generate`,
+      path: `hr/HRPayroll/generate`,
       body: payload,
       signal,
     });
@@ -24,7 +23,7 @@ export const payrollApi = {
   reviewPayroll: async (id: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'PUT',
-      path: `${BASE_PATH}/${id}/review`,
+      path: `hr/HRPayroll/${id}/review`,
       signal,
     });
     return unwrapApiResponse<void>(response);
@@ -50,7 +49,7 @@ export const payrollApi = {
 
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}${query}`,
+      path: `hr/HRPayroll${query}`,
       signal,
     });
     return unwrapApiResponse<PaginatedPayroll>(response);
@@ -83,7 +82,7 @@ export const payrollApi = {
 
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}/snapshots${query}`,
+      path: `hr/HRPayroll/snapshots${query}`,
       signal,
     });
     return unwrapApiResponse<PaginatedPayrollSnapshots>(response);
@@ -92,7 +91,7 @@ export const payrollApi = {
   getPayrollSnapshotById: async (id: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}/snapshots/${id}`,
+      path: `hr/HRPayroll/snapshots/${id}`,
       signal,
     });
     return unwrapApiResponse<HRPayrollSnapshotReadDto>(response);

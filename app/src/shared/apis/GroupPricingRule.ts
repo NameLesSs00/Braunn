@@ -31,12 +31,11 @@ export interface UpdateGroupPricingRuleRequest {
   isActive: boolean
 }
 
-const basePath = 'local/group-pricing'
 
 export function getGroupPricingRules(signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: basePath,
+    path: 'local/group-pricing',
     signal,
   }).then((r) => unwrapApiResponse<GroupPricingRule[]>(r))
 }
@@ -44,7 +43,7 @@ export function getGroupPricingRules(signal?: AbortSignal) {
 export function createGroupPricingRule(payload: CreateGroupPricingRuleRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'local/group-pricing',
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<GroupPricingRule>(r))
@@ -53,7 +52,7 @@ export function createGroupPricingRule(payload: CreateGroupPricingRuleRequest, s
 export function getGroupPricingRuleById(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `local/group-pricing/${id}`,
     signal,
   }).then((r) => unwrapApiResponse<GroupPricingRule>(r))
 }
@@ -61,7 +60,7 @@ export function getGroupPricingRuleById(id: string, signal?: AbortSignal) {
 export function updateGroupPricingRule(id: string, payload: UpdateGroupPricingRuleRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `local/group-pricing/${id}`,
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -70,7 +69,7 @@ export function updateGroupPricingRule(id: string, payload: UpdateGroupPricingRu
 export function deleteGroupPricingRule(id: string, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'DELETE',
-    path: `${basePath}/${id}`,
+    path: `local/group-pricing/${id}`,
     signal,
   })
 }

@@ -7,7 +7,6 @@ import type {
   PaginatedLostAndFound,
 } from '../../../models/HKmodels/LostAndFound'
 
-const basePath = 'lost-found'
 
 export function getLostAndFound(params?: LostAndFoundQueryParams, signal?: AbortSignal) {
   let query = ''
@@ -31,31 +30,31 @@ export function getLostAndFound(params?: LostAndFoundQueryParams, signal?: Abort
     const qStr = searchParams.toString()
     if (qStr) query = `?${qStr}`
   }
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${query}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `lost-found${query}`, signal }).then((r) =>
     unwrapApiResponse<PaginatedLostAndFound>(r)
   )
 }
 
 export function createLostAndFound(payload: LostAndFoundCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'lost-found', body: payload, signal }).then((r) =>
     unwrapApiResponse<LostAndFoundReadDto>(r)
   )
 }
 
 export function getLostAndFoundById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `lost-found/${id}`, signal }).then((r) =>
     unwrapApiResponse<LostAndFoundReadDto>(r)
   )
 }
 
 export function updateLostAndFound(id: number, payload: LostAndFoundUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `lost-found/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<LostAndFoundReadDto>(r)
   )
 }
 
 export function deleteLostAndFound(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `lost-found/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }
@@ -63,7 +62,7 @@ export function deleteLostAndFound(id: number, signal?: AbortSignal) {
 export function claimLostItem(id: number, employeeId: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/lost/${id}/claim`,
+    path: `lost-found/lost/${id}/claim`,
     body: { employeeId },
     signal,
   }).then((r) => unwrapApiResponse<LostAndFoundReadDto>(r))
@@ -72,7 +71,7 @@ export function claimLostItem(id: number, employeeId: string, signal?: AbortSign
 export function claimFoundItem(id: number, guestId: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/found/${id}/claim`,
+    path: `lost-found/found/${id}/claim`,
     body: { guestId },
     signal,
   }).then((r) => unwrapApiResponse<LostAndFoundReadDto>(r))

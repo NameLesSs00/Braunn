@@ -7,7 +7,6 @@ import type {
   HkmInventoryItemsParams,
 } from '../../../models/HKmodels/HkmInventoryItem'
 
-const basePath = 'hkm/inventory/items'
 
 function buildQuery(params?: HkmInventoryItemsParams): string {
   if (!params) return ''
@@ -22,31 +21,31 @@ function buildQuery(params?: HkmInventoryItemsParams): string {
 }
 
 export function getHkmInventoryItems(params?: HkmInventoryItemsParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${buildQuery(params)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/inventory/items${buildQuery(params)}`, signal }).then((r) =>
     unwrapApiResponse<HkmInventoryItemsListDto>(r)
   )
 }
 
 export function createHkmInventoryItem(payload: HkmInventoryItemCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hkm/inventory/items', body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmInventoryItemReadDto>(r)
   )
 }
 
 export function getHkmInventoryItemById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/inventory/items/${id}`, signal }).then((r) =>
     unwrapApiResponse<HkmInventoryItemReadDto>(r)
   )
 }
 
 export function updateHkmInventoryItem(id: number, payload: HkmInventoryItemUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hkm/inventory/items/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmInventoryItemReadDto>(r)
   )
 }
 
 export function deleteHkmInventoryItem(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hkm/inventory/items/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

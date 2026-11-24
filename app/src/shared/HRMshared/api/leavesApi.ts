@@ -8,7 +8,6 @@ import type {
   PaginatedLeaveBalances
 } from '../../../models/HRMmodels/Leave'
 
-const basePath = 'hr/HRManagement/leaves'
 
 export function getLeaves(params?: LeavesQueryParams, signal?: AbortSignal) {
   let query = ''
@@ -28,13 +27,13 @@ export function getLeaves(params?: LeavesQueryParams, signal?: AbortSignal) {
     if (qStr) query = `?${qStr}`
   }
 
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${query}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hr/HRManagement/leaves${query}`, signal }).then((r) =>
     unwrapApiResponse<PaginatedLeaves>(r)
   )
 }
 
 export function createLeave(payload: LeaveCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hr/HRManagement/leaves', body: payload, signal }).then((r) =>
     unwrapApiResponse<LeaveReadDto>(r)
   )
 }
@@ -42,14 +41,14 @@ export function createLeave(payload: LeaveCreateDto, signal?: AbortSignal) {
 export function updateLeaveStatus(id: string, payload: LeaveUpdateStatusDto, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}/status`,
+    path: `hr/HRManagement/leaves/${id}/status`,
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<void>(r))
 }
 
 export function deleteLeave(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hr/HRManagement/leaves/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

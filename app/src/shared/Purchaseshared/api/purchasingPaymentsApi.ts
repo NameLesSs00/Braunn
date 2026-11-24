@@ -8,7 +8,6 @@ import type {
   MixedPaymentResponse,
 } from '../../../models/Purchasemodels/PurchasingPayment';
 
-const BASE_PATH = 'purchasing/payments';
 
 export const purchasingPaymentsApi = {
   /**
@@ -21,7 +20,7 @@ export const purchasingPaymentsApi = {
     return unwrapApiResponse<CashPaymentResponse>(
       await apiRequest<CashPaymentResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}/cash`,
+        path: `/purchasing/payments/cash`,
         body: payload,
         signal,
       })
@@ -38,7 +37,7 @@ export const purchasingPaymentsApi = {
     return unwrapApiResponse<AdvancePaymentResponse>(
       await apiRequest<AdvancePaymentResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}/advance`,
+        path: `/purchasing/payments/advance`,
         body: payload,
         signal,
       })
@@ -55,7 +54,7 @@ export const purchasingPaymentsApi = {
     return unwrapApiResponse<MixedPaymentResponse>(
       await apiRequest<MixedPaymentResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}/mixed`,
+        path: `/purchasing/payments/mixed`,
         body: payload,
         signal,
       })

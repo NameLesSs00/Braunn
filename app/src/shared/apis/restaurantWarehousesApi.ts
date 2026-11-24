@@ -6,7 +6,6 @@ import type {
   WarehouseTransaction,
 } from '../../models/RestaurantAdmin'
 
-const basePath = 'restaurant/Warehouses'
 
 export type WarehouseTransactionsQuery = {
   pageNumber?: number
@@ -39,42 +38,42 @@ function toTransactionsQuery(params?: WarehouseTransactionsQuery) {
 
 export const restaurantWarehousesApi = {
   getById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Warehouses/${id}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantWarehouse>(r),
     ),
 
   update: (id: number, data: UpdateRestaurantWarehouseRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PUT', path: `restaurant/Warehouses/${id}`, body: data, signal }).then((r) =>
       unwrapApiResponse<RestaurantWarehouse>(r),
     ),
 
   getDetails: (signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/details`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Warehouses/details`, signal }).then((r) =>
       unwrapApiResponse<WarehouseDetails[]>(r),
     ),
 
   getDetailsById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/details/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Warehouses/details/${id}`, signal }).then((r) =>
       unwrapApiResponse<WarehouseDetails>(r),
     ),
 
   getByRestaurant: (restaurantId: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/by-restaurant/${restaurantId}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Warehouses/by-restaurant/${restaurantId}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantWarehouse>(r),
     ),
 
   activate: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PATCH', path: `${basePath}/${id}/activate`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PATCH', path: `restaurant/Warehouses/${id}/activate`, signal }).then((r) =>
       unwrapApiResponse<void>(r),
     ),
 
   deactivate: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PATCH', path: `${basePath}/${id}/deactivate`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PATCH', path: `restaurant/Warehouses/${id}/deactivate`, signal }).then((r) =>
       unwrapApiResponse<void>(r),
     ),
 
   getTransactions: (id: number, params?: WarehouseTransactionsQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}/transactions${toTransactionsQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Warehouses/${id}/transactions${toTransactionsQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<WarehouseTransaction>>(r),
     ),
 }

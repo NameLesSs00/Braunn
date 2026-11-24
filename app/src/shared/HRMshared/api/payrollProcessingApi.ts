@@ -8,7 +8,6 @@ import type {
   PayrollProcessingReadDto,
 } from '../../../models/HRMmodels/Payroll';
 
-const BASE_PATH = 'payroll-processing';
 
 function buildQuery(params?: PayrollProcessingQueryParams) {
   const query = new URLSearchParams();
@@ -32,7 +31,7 @@ export const payrollProcessingApi = {
   processPayrolls: async (payload: PayrollProcessRequestDto, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'POST',
-      path: `${BASE_PATH}/process`,
+      path: `payroll-processing/process`,
       body: payload,
       signal,
     });
@@ -42,7 +41,7 @@ export const payrollProcessingApi = {
   getProcessingRecords: async (params?: PayrollProcessingQueryParams, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}${buildQuery(params)}`,
+      path: `payroll-processing${buildQuery(params)}`,
       signal,
     });
     return unwrapApiResponse<PaginatedPayrollProcessing>(response);
@@ -51,7 +50,7 @@ export const payrollProcessingApi = {
   getProcessingById: async (id: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}/${id}`,
+      path: `payroll-processing/${id}`,
       signal,
     });
     return unwrapApiResponse<PayrollProcessingReadDto>(response);
@@ -60,7 +59,7 @@ export const payrollProcessingApi = {
   getProcessingByPayrollId: async (payrollId: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}/payroll/${payrollId}`,
+      path: `payroll-processing/payroll/${payrollId}`,
       signal,
     });
     return unwrapApiResponse<PayrollProcessingReadDto>(response);
@@ -69,7 +68,7 @@ export const payrollProcessingApi = {
   getProcessingBatch: async (processingBatchId: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}/batch/${processingBatchId}`,
+      path: `payroll-processing/batch/${processingBatchId}`,
       signal,
     });
     return unwrapApiResponse<PayrollProcessingBatchReadDto>(response);

@@ -1,6 +1,5 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 
-const basePath = 'pms/ops'
 
 export interface AssignRoomParams {
   reservationId: string
@@ -15,7 +14,7 @@ export interface EarlyCheckOutParams {
 export function assignRoom(params: AssignRoomParams, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'POST',
-    path: `${basePath}/assign-room`,
+    path: `pms/ops/assign-room`,
     body: params,
     signal,
   }).then((r) => unwrapApiResponse<void>(r))
@@ -39,7 +38,7 @@ export function assignReservationRoom(params: AssignReservationRoomParams, signa
 export function earlyCheckOut(params: EarlyCheckOutParams, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'POST',
-    path: `${basePath}/early-check-out`,
+    path: `pms/ops/early-check-out`,
     body: params,
     signal,
   }).then((r) => unwrapApiResponse<void>(r))

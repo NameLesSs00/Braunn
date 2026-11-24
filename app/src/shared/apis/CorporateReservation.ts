@@ -4,13 +4,12 @@ import type {
   CreateCorporateReservationV2Response,
 } from '../../models/CorporateReservation'
 
-const basePath = '/corporate-reservations/v2'
 
 export function createCorporateReservationV2(
   payload: CreateCorporateReservationV2Request,
   signal?: AbortSignal,
 ) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: '/corporate-reservations/v2', body: payload, signal }).then((r) =>
     unwrapApiResponse<CreateCorporateReservationV2Response>(r),
   )
 }

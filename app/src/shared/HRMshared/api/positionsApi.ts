@@ -5,7 +5,6 @@ import type {
   PositionUpdateDto 
 } from '../../../models/HRMmodels/Position';
 
-const BASE_PATH = 'hr/HRPositions';
 
 export const positionsApi = {
   /**
@@ -30,7 +29,7 @@ export const positionsApi = {
     if (params?.DepartmentId) query.append('DepartmentId', params.DepartmentId);
 
     const qs = query.toString();
-    const fullPath = qs ? `${BASE_PATH}?${qs}` : BASE_PATH;
+    const fullPath = qs ? `hr/HRPositions?${qs}` : 'hr/HRPositions';
 
     const response = await apiRequest<{
       pageNumber: number;
@@ -50,7 +49,7 @@ export const positionsApi = {
    * Fetch a single position by ID
    */
   fetchPositionById: async (id: string) => {
-    const response = await apiRequest<PositionReadDto>({ method: 'GET', path: `${BASE_PATH}/${id}` });
+    const response = await apiRequest<PositionReadDto>({ method: 'GET', path: `hr/HRPositions/${id}` });
     return unwrapApiResponse<PositionReadDto>(response);
   },
 
@@ -58,7 +57,7 @@ export const positionsApi = {
    * Create a new position
    */
   createPosition: async (payload: PositionCreateDto) => {
-    const response = await apiRequest<PositionReadDto>({ method: 'POST', path: BASE_PATH, body: payload });
+    const response = await apiRequest<PositionReadDto>({ method: 'POST', path: 'hr/HRPositions', body: payload });
     return unwrapApiResponse<PositionReadDto>(response);
   },
 
@@ -66,7 +65,7 @@ export const positionsApi = {
    * Update an existing position
    */
   updatePosition: async (id: string, payload: PositionUpdateDto) => {
-    const response = await apiRequest<PositionReadDto>({ method: 'PUT', path: `${BASE_PATH}/${id}`, body: payload });
+    const response = await apiRequest<PositionReadDto>({ method: 'PUT', path: `hr/HRPositions/${id}`, body: payload });
     return unwrapApiResponse<PositionReadDto>(response);
   },
 
@@ -74,7 +73,7 @@ export const positionsApi = {
    * Delete a position
    */
   deletePosition: async (id: string) => {
-    const response = await apiRequest<void>({ method: 'DELETE', path: `${BASE_PATH}/${id}` });
+    const response = await apiRequest<void>({ method: 'DELETE', path: `hr/HRPositions/${id}` });
     return unwrapApiResponse<void>(response);
   }
 };

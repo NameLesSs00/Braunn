@@ -1,11 +1,10 @@
-import { ReactNode, useEffect, useState } from 'react'
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
+import { ReactNode } from 'react'
+import { toast } from 'sonner'
 import { translateAppText } from '../lib/appTranslation'
-import { Modal } from './Modal'
 
-type AlertIcon = 'success' | 'error' | 'warning' | 'info' | 'question'
+export type AlertIcon = 'success' | 'error' | 'warning' | 'info' | 'question'
 
-type AlertOptions = {
+export type AlertOptions = {
   icon?: AlertIcon
   title?: ReactNode
   text?: ReactNode
@@ -13,20 +12,18 @@ type AlertOptions = {
   timer?: number
   showConfirmButton?: boolean
   confirmButtonText?: string
+  showCancelButton?: boolean
+  cancelButtonText?: string
+  toast?: boolean
+  position?: string
 }
 
-type AlertResult = {
+export type AlertResult = {
   isConfirmed: boolean
   isDismissed: boolean
 }
 
-type AlertState = AlertOptions & {
-  resolve: (result: AlertResult) => void
-}
-
-type FireArgs = [AlertOptions] | [ReactNode, ReactNode?, AlertIcon?]
-
-let showAlert: ((options: AlertOptions) => Promise<AlertResult>) | null = null
+export type FireArgs = [AlertOptions] | [ReactNode, ReactNode?, AlertIcon?]
 
 function normalizeArgs(args: FireArgs): AlertOptions {
   if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null && !Array.isArray(args[0])) {
@@ -37,140 +34,89 @@ function normalizeArgs(args: FireArgs): AlertOptions {
   return { title, text, icon }
 }
 
-function translateNode(node: ReactNode) {
+function translateNode(node: ReactNode): ReactNode {
   return typeof node === 'string' ? translateAppText(node) : node
 }
 
-function translateAlertOptions(options: AlertOptions): AlertOptions {
-  return {
-    ...options,
-    title: translateNode(options.title),
-    text: translateNode(options.text),
-    html: translateNode(options.html),
-    confirmButtonText: options.confirmButtonText ? translateAppText(options.confirmButtonText) : options.confirmButtonText,
-  }
-}
-
-function iconConfig(icon: AlertIcon | undefined) {
-  switch (icon) {
-    case 'success':
-      return {
-        Icon: CheckCircle2,
-        wrap: 'bg-emerald-50 text-emerald-600',
-        button: 'bg-[#004bb4] hover:bg-blue-800 focus:ring-blue-100',
-      }
-    case 'error':
-      return {
-        Icon: AlertCircle,
-        wrap: 'bg-red-50 text-red-600',
-        button: 'bg-red-600 hover:bg-red-700 focus:ring-red-100',
-      }
-    case 'warning':
-    case 'question':
-      return {
-        Icon: AlertTriangle,
-        wrap: 'bg-amber-50 text-amber-600',
-        button: 'bg-amber-500 hover:bg-amber-600 focus:ring-amber-100',
-      }
-    case 'info':
-    default:
-      return {
-        Icon: Info,
-        wrap: 'bg-blue-50 text-[#004bb4]',
-        button: 'bg-[#004bb4] hover:bg-blue-800 focus:ring-blue-100',
-      }
-  }
+function nodeToString(node: ReactNode): string {
+  if (typeof node === 'string') return node
+  if (typeof node === 'number') return String(node)
+  return ''
 }
 
 export const appAlert = {
-  fire: (...args: FireArgs) => {
-    const options = translateAlertOptions(normalizeArgs(args))
-    if (!showAlert) {
-      window.alert(String(options.text ?? options.title ?? ''))
-      return Promise.resolve({ isConfirmed: true, isDismissed: false })
+  fire: (...args: FireArgs): Promise<AlertResult> => {
+    const rawOptions = normalizeArgs(args)
+    const options: AlertOptions = {
+      ...rawOptions,
+      title: translateNode(rawOptions.title),
+      text: translateNode(rawOptions.text),
+      html: translateNode(rawOptions.html),
+      confirmButtonText: rawOptions.confirmButtonText
+        ? translateAppText(rawOptions.confirmButtonText)
+        : rawOptions.confirmButtonText,
+      cancelButtonText: rawOptions.cancelButtonText
+        ? translateAppText(rawOptions.cancelButtonText)
+        : rawOptions.cancelButtonText,
     }
-    return showAlert(options)
+
+    const titleStr = nodeToString(options.title)
+    const textStr = nodeToString(options.text ?? options.html)
+    const heading = titleStr || textStr || 'Notification'
+    const description = titleStr && textStr ? textStr : undefined
+
+    // Check if this alert requires user confirmation (e.g. Yes/No, Delete, Cancel with action button)
+    const isConfirmation =
+      Boolean(options.showCancelButton) ||
+      (Boolean(options.confirmButtonText) &&
+        !['ok', 'okay', 'close', 'dismiss'].includes(String(options.confirmButtonText).toLowerCase().trim())) ||
+      options.icon === 'question'
+
+    if (isConfirmation) {
+      return new Promise<AlertResult>((resolve) => {
+        const confirmLabel = options.confirmButtonText || 'Confirm'
+        const cancelLabel = options.cancelButtonText || 'Cancel'
+
+        toast(heading, {
+          description,
+          duration: options.timer ?? 12000,
+          action: {
+            label: confirmLabel,
+            onClick: () => resolve({ isConfirmed: true, isDismissed: false }),
+          },
+          cancel: {
+            label: cancelLabel,
+            onClick: () => resolve({ isConfirmed: false, isDismissed: true }),
+          },
+          onDismiss: () => resolve({ isConfirmed: false, isDismissed: true }),
+          onAutoClose: () => resolve({ isConfirmed: false, isDismissed: true }),
+        })
+      })
+    }
+
+    // Standard notification toasts
+    const duration = options.timer ?? (options.icon === 'error' ? 5000 : 3500)
+
+    switch (options.icon) {
+      case 'success':
+        toast.success(heading, { description, duration })
+        break
+      case 'error':
+        toast.error(heading, { description, duration })
+        break
+      case 'warning':
+        toast.warning(heading, { description, duration })
+        break
+      case 'info':
+      default:
+        toast.info(heading, { description, duration })
+        break
+    }
+
+    return Promise.resolve({ isConfirmed: true, isDismissed: false })
   },
 }
 
 export function AppAlertProvider({ children }: { children: ReactNode }) {
-  const [alertState, setAlertState] = useState<AlertState | null>(null)
-
-  useEffect(() => {
-    showAlert = (options) => new Promise((resolve) => {
-      setAlertState({ ...options, resolve })
-    })
-
-    return () => {
-      showAlert = null
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!alertState?.timer) return
-
-    const timer = window.setTimeout(() => {
-      alertState.resolve({ isConfirmed: true, isDismissed: false })
-      setAlertState(null)
-    }, alertState.timer)
-
-    return () => window.clearTimeout(timer)
-  }, [alertState])
-
-  const closeAlert = (result: AlertResult) => {
-    alertState?.resolve(result)
-    setAlertState(null)
-  }
-
-  const config = iconConfig(alertState?.icon)
-  const Icon = config.Icon
-  const showConfirmButton = alertState?.showConfirmButton !== false
-
-  return (
-    <>
-      {children}
-      <Modal open={Boolean(alertState)} onClose={() => closeAlert({ isConfirmed: false, isDismissed: true })} lockScroll>
-        <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-2xl">
-          <div className="relative px-6 py-6">
-            <button
-              type="button"
-              onClick={() => closeAlert({ isConfirmed: false, isDismissed: true })}
-              className="absolute right-4 top-4 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
-              aria-label={translateAppText('Close')}
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="flex items-start gap-4 pr-8">
-              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${config.wrap}`}>
-                <Icon className="h-6 w-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                {alertState?.title && (
-                  <h2 className="text-base font-bold text-slate-900">{alertState.title}</h2>
-                )}
-                {(alertState?.text || alertState?.html) && (
-                  <div className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-500">
-                    {alertState.html ?? alertState.text}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {showConfirmButton && (
-            <div className="flex items-center justify-end border-t border-slate-100 px-6 py-4">
-              <button
-                type="button"
-                onClick={() => closeAlert({ isConfirmed: true, isDismissed: false })}
-                className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-colors focus:outline-none focus:ring-4 ${config.button}`}
-              >
-                {alertState?.confirmButtonText ?? 'OK'}
-              </button>
-            </div>
-          )}
-        </div>
-      </Modal>
-    </>
-  )
+  return <>{children}</>
 }

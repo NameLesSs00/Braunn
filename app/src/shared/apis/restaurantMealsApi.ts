@@ -6,7 +6,6 @@ import type {
   UpdateRestaurantMealRequest,
 } from '../../models/RestaurantMeal'
 
-const basePath = 'restaurant/meals'
 
 export type RestaurantMealsQuery = {
   search?: string
@@ -29,27 +28,27 @@ function toQuery(params?: RestaurantMealsQuery) {
 
 export const restaurantMealsApi = {
   getAll: (params?: RestaurantMealsQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}${toQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/meals${toQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<RestaurantMeal>>(r),
     ),
 
   getById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/meals/${id}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantMeal>(r),
     ),
 
   create: (data: CreateRestaurantMealRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'POST', path: basePath, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'POST', path: 'restaurant/meals', body: data, signal }).then((r) =>
       unwrapApiResponse<RestaurantMeal>(r),
     ),
 
   update: (id: number, data: UpdateRestaurantMealRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PUT', path: `restaurant/meals/${id}`, body: data, signal }).then((r) =>
       unwrapApiResponse<RestaurantMeal>(r),
     ),
 
   delete: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'DELETE', path: `restaurant/meals/${id}`, signal }).then((r) =>
       unwrapApiResponse<void>(r),
     ),
 }

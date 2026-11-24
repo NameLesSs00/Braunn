@@ -12,7 +12,6 @@ import type {
   ConversionPreviewResponse,
 } from '../../models/OptionalReservation'
 
-const basePath = 'optional-reservations'
 
 function buildQuery(filters: OptionalReservationFilters): string {
   const params = new URLSearchParams()
@@ -29,7 +28,7 @@ function buildQuery(filters: OptionalReservationFilters): string {
   if (filters.Page !== undefined) params.set('Page', String(filters.Page))
   if (filters.PageSize !== undefined) params.set('PageSize', String(filters.PageSize))
   const qs = params.toString()
-  return qs ? `${basePath}?${qs}` : basePath
+  return qs ? `optional-reservations?${qs}` : 'optional-reservations'
 }
 
 /** GET /api/optional-reservations — paginated list with optional filters */
@@ -51,7 +50,7 @@ export function getOptionalReservationById(
 ): Promise<OptionalReservationDetail> {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `optional-reservations/${id}`,
     signal,
   }).then((r) => unwrapApiResponse<OptionalReservationDetail>(r))
 }
@@ -62,7 +61,7 @@ export function createOptionalReservation(
 ): Promise<OptionalReservationListItem> {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'optional-reservations',
     body: data,
   }).then((r) => unwrapApiResponse<OptionalReservationListItem>(r))
 }
@@ -74,7 +73,7 @@ export function updateOptionalReservation(
 ): Promise<OptionalReservationDetail> {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `optional-reservations/${id}`,
     body: data,
   }).then((r) => unwrapApiResponse<OptionalReservationDetail>(r))
 }
@@ -86,7 +85,7 @@ export function deleteOptionalReservation(
 ): Promise<void> {
   return apiRequest<unknown>({
     method: 'DELETE',
-    path: `${basePath}/${id}`,
+    path: `optional-reservations/${id}`,
     body,
   }).then(() => undefined)
 }
@@ -98,7 +97,7 @@ export function extendOptionalReservationExpiry(
 ): Promise<void> {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${id}/extend-expiry`,
+    path: `optional-reservations/${id}/extend-expiry`,
     body: data,
   }).then(() => undefined)
 }
@@ -108,7 +107,7 @@ export const getOptionalReservations = (signal?: AbortSignal) =>
   getOptionalReservationsList({}, signal).then((r) => r.items)
 
 export const confirmOptionalReservation = (id: string) =>
-  apiRequest<unknown>({ method: 'POST', path: `${basePath}/${id}/confirm` }).then(() => undefined)
+  apiRequest<unknown>({ method: 'POST', path: `optional-reservations/${id}/confirm` }).then(() => undefined)
 
 /** POST /api/optional-reservations/{id}/conversion-preview */
 export function previewOptionalReservationConversion(
@@ -117,7 +116,7 @@ export function previewOptionalReservationConversion(
 ): Promise<ConversionPreviewResponse> {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${id}/conversion-preview`,
+    path: `optional-reservations/${id}/conversion-preview`,
     body: data,
   }).then((r) => unwrapApiResponse<ConversionPreviewResponse>(r))
 }
@@ -129,7 +128,7 @@ export function convertOptionalReservation(
 ): Promise<void> {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${id}/convert`,
+    path: `optional-reservations/${id}/convert`,
     body: data,
   }).then(() => undefined)
 }

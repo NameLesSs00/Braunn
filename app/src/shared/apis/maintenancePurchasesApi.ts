@@ -7,7 +7,6 @@ import type {
   PurchaseStatus,
 } from '../../models/MaintenancePurchase'
 
-const basePath = 'maintenance-purchases'
 
 export type PaginatedMaintenancePurchases = {
   items: MaintenancePurchaseSummary[]
@@ -45,29 +44,29 @@ export function getMaintenancePurchases(params?: GetMaintenancePurchasesParams, 
   }
   
   const queryString = query.toString() ? `?${query.toString()}` : ''
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${queryString}`, signal })
+  return apiRequest<unknown>({ method: 'GET', path: `maintenance-purchases${queryString}`, signal })
     .then((r) => unwrapApiResponse<PaginatedMaintenancePurchases>(r))
 }
 
 export function getMaintenancePurchaseById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal })
+  return apiRequest<unknown>({ method: 'GET', path: `maintenance-purchases/${id}`, signal })
     .then((r) => unwrapApiResponse<MaintenancePurchaseDetail>(r))
 }
 
 export function createMaintenancePurchase(payload: CreateMaintenancePurchaseRequest, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal })
+  return apiRequest<unknown>({ method: 'POST', path: 'maintenance-purchases', body: payload, signal })
     .then((r) => unwrapApiResponse<MaintenancePurchaseDetail>(r))
 }
 
 export function updateMaintenancePurchase(id: number, payload: UpdateMaintenancePurchaseRequest, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal })
+  return apiRequest<unknown>({ method: 'PUT', path: `maintenance-purchases/${id}`, body: payload, signal })
     .then((r) => unwrapApiResponse<MaintenancePurchaseDetail>(r))
 }
 
 export function deleteMaintenancePurchase(id: number, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'DELETE', path: `${basePath}/${id}`, signal })
+  return apiRequest<void>({ method: 'DELETE', path: `maintenance-purchases/${id}`, signal })
 }
 
 export function updateMaintenancePurchaseStatus(id: number, statusAction: string, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'PUT', path: `${basePath}/${id}/status?action=${encodeURIComponent(statusAction)}`, signal })
+  return apiRequest<void>({ method: 'PUT', path: `maintenance-purchases/${id}/status?action=${encodeURIComponent(statusAction)}`, signal })
 }

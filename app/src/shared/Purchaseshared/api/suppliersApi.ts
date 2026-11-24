@@ -11,7 +11,6 @@ import type {
   OperationSuccessResponse,
 } from '../../../models/Purchasemodels/Supplier';
 
-const BASE_PATH = 'purchasing/suppliers';
 
 export const suppliersApi = {
   /**
@@ -28,7 +27,7 @@ export const suppliersApi = {
     const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
     const res = await apiRequest<unknown>({
       method: 'GET',
-      path: `/${BASE_PATH}${query}`,
+      path: `/purchasing/suppliers${query}`,
       signal,
     });
     const parsed = unwrapApiResponse<PaginatedSuppliers>(res);
@@ -67,7 +66,7 @@ export const suppliersApi = {
     return unwrapApiResponse<Supplier>(
       await apiRequest<Supplier>({
         method: 'GET',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/suppliers/${id}`,
         signal,
       })
     );
@@ -83,7 +82,7 @@ export const suppliersApi = {
     return unwrapApiResponse<Supplier[]>(
       await apiRequest<Supplier[]>({
         method: 'GET',
-        path: `/${BASE_PATH}/by-department/${encodeURIComponent(department)}`,
+        path: `/purchasing/suppliers/by-department/${encodeURIComponent(department)}`,
         signal,
       })
     );
@@ -96,7 +95,7 @@ export const suppliersApi = {
     return unwrapApiResponse<CreateSupplierResponse>(
       await apiRequest<CreateSupplierResponse>({
         method: 'POST',
-        path: `/${BASE_PATH}`,
+        path: `/purchasing/suppliers`,
         body: payload,
         signal,
       })
@@ -114,7 +113,7 @@ export const suppliersApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'PUT',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/suppliers/${id}`,
         body: payload,
         signal,
       })
@@ -132,7 +131,7 @@ export const suppliersApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'PUT',
-        path: `/${BASE_PATH}/${id}/departments`,
+        path: `/purchasing/suppliers/${id}/departments`,
         body: payload,
         signal,
       })
@@ -146,7 +145,7 @@ export const suppliersApi = {
     return unwrapApiResponse<OperationSuccessResponse>(
       await apiRequest<OperationSuccessResponse>({
         method: 'DELETE',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/suppliers/${id}`,
         signal,
       })
     );

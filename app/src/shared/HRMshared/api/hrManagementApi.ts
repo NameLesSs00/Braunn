@@ -6,14 +6,13 @@ import type {
   ShiftManagementOverviewData,
 } from '../../../models/HRMmodels/HRManagementOverview';
 
-const BASE_PATH = 'hr/HRManagement';
 
 export const hrManagementApi = {
   fetchOverviewHRM: async (signal?: AbortSignal): Promise<HRMOverviewData> => {
     return unwrapApiResponse<HRMOverviewData>(
       await apiRequest<HRMOverviewResponse>({
         method: 'GET',
-        path: `/${BASE_PATH}/overview-HRM`,
+        path: `/hr/HRManagement/overview-HRM`,
         signal,
       })
     );
@@ -23,7 +22,7 @@ export const hrManagementApi = {
     return unwrapApiResponse<ShiftManagementOverviewData>(
       await apiRequest<ShiftManagementOverviewResponse>({
         method: 'GET',
-        path: `/${BASE_PATH}/ShiftManagement-overview`,
+        path: `/hr/HRManagement/ShiftManagement-overview`,
         signal,
       })
     );

@@ -7,7 +7,6 @@ import type {
   HkmIssuesParams,
 } from '../../../models/HKmodels/HkmIssue'
 
-const basePath = 'hkm/issues'
 
 function buildQuery(params?: HkmIssuesParams): string {
   if (!params) return ''
@@ -22,31 +21,31 @@ function buildQuery(params?: HkmIssuesParams): string {
 }
 
 export function getHkmIssues(params?: HkmIssuesParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${buildQuery(params)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/issues${buildQuery(params)}`, signal }).then((r) =>
     unwrapApiResponse<HkmIssuesListDto>(r)
   )
 }
 
 export function createHkmIssue(payload: HkmIssueCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hkm/issues', body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmIssueReadDto>(r)
   )
 }
 
 export function getHkmIssueById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/issues/${id}`, signal }).then((r) =>
     unwrapApiResponse<HkmIssueReadDto>(r)
   )
 }
 
 export function updateHkmIssue(id: number, payload: HkmIssueUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hkm/issues/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<HkmIssueReadDto>(r)
   )
 }
 
 export function deleteHkmIssue(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hkm/issues/${id}`, signal }).then((r) =>
     unwrapApiResponse<string>(r)
   )
 }

@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
 import type { MaintenanceItem, CreateMaintenanceItemRequest, UpdateMaintenanceItemRequest } from '../../models/MaintenanceItem'
 
-const basePath = 'maintenance/Items'
 
 export type PaginatedMaintenanceItems = {
   items: MaintenanceItem[]
@@ -33,21 +32,21 @@ export function getMaintenanceItems(
   if (params?.isDescending !== undefined) query.append('isDescending', params.isDescending.toString())
 
   const queryString = query.toString() ? `?${query.toString()}` : ''
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${queryString}`, signal }).then((r) => unwrapApiResponse<PaginatedMaintenanceItems>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `maintenance/Items${queryString}`, signal }).then((r) => unwrapApiResponse<PaginatedMaintenanceItems>(r))
 }
 
 export function getMaintenanceItemById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `maintenance/Items/${id}`, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
 }
 
 export function createMaintenanceItem(payload: CreateMaintenanceItemRequest, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
+  return apiRequest<unknown>({ method: 'POST', path: 'maintenance/Items', body: payload, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
 }
 
 export function updateMaintenanceItem(id: number, payload: UpdateMaintenanceItemRequest, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
+  return apiRequest<unknown>({ method: 'PUT', path: `maintenance/Items/${id}`, body: payload, signal }).then((r) => unwrapApiResponse<MaintenanceItem>(r))
 }
 
 export function deleteMaintenanceItem(id: number, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'DELETE', path: `${basePath}/${id}`, signal })
+  return apiRequest<void>({ method: 'DELETE', path: `maintenance/Items/${id}`, signal })
 }

@@ -6,13 +6,12 @@ import type {
   TerminationQueryParams,
 } from '../../../models/HRMmodels/Termination';
 
-const BASE_PATH = 'hr/HRManagement/terminations';
 
 export const terminationsApi = {
   createTermination: async (payload: TerminationCreateDto, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'POST',
-      path: BASE_PATH,
+      path: 'hr/HRManagement/terminations',
       body: payload,
       signal,
     });
@@ -38,7 +37,7 @@ export const terminationsApi = {
 
     const response = await apiRequest<unknown>({
       method: 'GET',
-      path: `${BASE_PATH}${query}`,
+      path: `hr/HRManagement/terminations${query}`,
       signal,
     });
     return unwrapApiResponse<PaginatedTerminations>(response);
@@ -47,7 +46,7 @@ export const terminationsApi = {
   deleteTermination: async (id: string, signal?: AbortSignal) => {
     const response = await apiRequest<unknown>({
       method: 'DELETE',
-      path: `${BASE_PATH}/${id}`,
+      path: `hr/HRManagement/terminations/${id}`,
       signal,
     });
     return unwrapApiResponse<void>(response);

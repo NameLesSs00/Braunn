@@ -1,7 +1,6 @@
 import { apiRequest, unwrapApiResponse, PaginatedResponse } from './apiClient'
 import type { CreateGuestRequest, Guest, UpdateGuestRequest } from '../../models/Guest'
 
-const basePath = '/guests'
 
 export function getGuests(params?: { pageNumber?: number; pageSize?: number; search?: string; status?: string; guestType?: string; roomType?: string; checkInFrom?: string; checkInTo?: string }, signal?: AbortSignal) {
   const p = params || { pageNumber: 1, pageSize: 50 }
@@ -15,15 +14,15 @@ export function getGuests(params?: { pageNumber?: number; pageSize?: number; sea
   if (p.checkInFrom) urlParams.append('checkInFrom', p.checkInFrom)
   if (p.checkInTo) urlParams.append('checkInTo', p.checkInTo)
 
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}?${urlParams.toString()}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Guest>>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `/guests?${urlParams.toString()}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Guest>>(r))
 }
 
 export function getGuestById(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) => unwrapApiResponse<Guest>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `/guests/${id}`, signal }).then((r) => unwrapApiResponse<Guest>(r))
 }
 
 export function getGuestByNationalId(idNumber: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/by-national-id/${encodeURIComponent(idNumber)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `/guests/by-national-id/${encodeURIComponent(idNumber)}`, signal }).then((r) =>
     unwrapApiResponse<Guest>(r),
   )
 }
@@ -31,25 +30,25 @@ export function getGuestByNationalId(idNumber: string, signal?: AbortSignal) {
 export function searchGuests(query: string, limit: number = 10, signal?: AbortSignal) {
   return apiRequest<unknown>({ 
     method: 'GET', 
-    path: `${basePath}/search?query=${encodeURIComponent(query)}&limit=${limit}`, 
+    path: `/guests/search?query=${encodeURIComponent(query)}&limit=${limit}`, 
     signal 
   }).then((r) => unwrapApiResponse<Guest[]>(r))
 }
 
 export function getGuestByPhoneNumber(phnNumber: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/by-phone-number-id/${encodeURIComponent(phnNumber)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `/guests/by-phone-number-id/${encodeURIComponent(phnNumber)}`, signal }).then((r) =>
     unwrapApiResponse<Guest[]>(r),
   )
 }
 
 export function createGuest(payload: CreateGuestRequest, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) => unwrapApiResponse<Guest>(r))
+  return apiRequest<unknown>({ method: 'POST', path: '/guests', body: payload, signal }).then((r) => unwrapApiResponse<Guest>(r))
 }
 
 export function updateGuest(id: string, payload: UpdateGuestRequest, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal })
+  return apiRequest<void>({ method: 'PUT', path: `/guests/${id}`, body: payload, signal })
 }
 
 export function deleteGuest(id: string, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'DELETE', path: `${basePath}/${id}`, signal })
+  return apiRequest<void>({ method: 'DELETE', path: `/guests/${id}`, signal })
 }

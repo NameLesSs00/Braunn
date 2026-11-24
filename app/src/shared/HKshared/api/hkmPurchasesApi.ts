@@ -7,7 +7,6 @@ import type {
   HkmPurchasesParams,
 } from '../../../models/HKmodels/HkmPurchase'
 
-const basePath = 'hkm/purchases'
 
 function buildQuery(params?: HkmPurchasesParams): string {
   if (!params) return ''
@@ -37,7 +36,7 @@ export function getHkmPurchases(
 ): Promise<HkmPurchasesListDto> {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}${buildQuery(params)}`,
+    path: `hkm/purchases${buildQuery(params)}`,
     signal,
   }).then((r) => {
     const parsed = unwrapApiResponse<any>(r)
@@ -121,7 +120,7 @@ export function getHkmPurchases(
 }
 
 export function getHkmPurchaseById(id: number, signal?: AbortSignal): Promise<HkmPurchaseReadDto> {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) => {
+  return apiRequest<unknown>({ method: 'GET', path: `hkm/purchases/${id}`, signal }).then((r) => {
     const raw = unwrapApiResponse<any>(r)
     const p = raw?.data ?? raw
     const lineItems = Array.isArray(p?.items)
@@ -165,7 +164,7 @@ export function createHkmPurchase(
 
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'hkm/purchases',
     body: requestBody,
     signal,
   }).then((r) => unwrapApiResponse<HkmPurchaseReadDto>(r))
@@ -188,14 +187,14 @@ export function updateHkmPurchase(
 
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `hkm/purchases/${id}`,
     body: requestBody,
     signal,
   }).then((r) => unwrapApiResponse<HkmPurchaseReadDto>(r))
 }
 
 export function deleteHkmPurchase(id: number, signal?: AbortSignal): Promise<string> {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hkm/purchases/${id}`, signal }).then((r) =>
     unwrapApiResponse<string>(r)
   )
 }
@@ -211,7 +210,7 @@ export function updateHkmPurchaseStatus(
 ): Promise<void> {
   return apiRequest<void>({
     method: 'POST',
-    path: `${basePath}/${id}/status?action=${encodeURIComponent(action)}`,
+    path: `hkm/purchases/${id}/status?action=${encodeURIComponent(action)}`,
     signal,
   })
 }

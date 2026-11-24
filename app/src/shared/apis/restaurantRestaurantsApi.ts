@@ -6,7 +6,6 @@ import type {
   UpdateRestaurantWarehouseRequest,
 } from '../../models/RestaurantAdmin'
 
-const basePath = 'restaurant/Restaurants'
 
 export type RestaurantsQuery = {
   pageNumber?: number
@@ -27,32 +26,32 @@ function toQuery(params?: RestaurantsQuery) {
 
 export const restaurantRestaurantsApi = {
   getAll: (params?: RestaurantsQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}${toQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Restaurants${toQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<RestaurantAdmin>>(r),
     ),
 
   getById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/Restaurants/${id}`, signal }).then((r) =>
       unwrapApiResponse<RestaurantAdmin>(r),
     ),
 
   update: (id: number, data: UpdateRestaurantRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PUT', path: `restaurant/Restaurants/${id}`, body: data, signal }).then((r) =>
       unwrapApiResponse<RestaurantAdmin>(r),
     ),
 
   updateWarehouse: (id: number, data: UpdateRestaurantWarehouseRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}/warehouse`, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PUT', path: `restaurant/Restaurants/${id}/warehouse`, body: data, signal }).then((r) =>
       unwrapApiResponse<RestaurantWarehouse>(r),
     ),
 
   activate: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PATCH', path: `${basePath}/${id}/activate`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PATCH', path: `restaurant/Restaurants/${id}/activate`, signal }).then((r) =>
       unwrapApiResponse<void>(r),
     ),
 
   deactivate: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PATCH', path: `${basePath}/${id}/deactivate`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PATCH', path: `restaurant/Restaurants/${id}/deactivate`, signal }).then((r) =>
       unwrapApiResponse<void>(r),
     ),
 }

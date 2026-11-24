@@ -7,7 +7,6 @@ import type {
   LaundryInventoryItemsParams,
 } from '../../../models/Laundrymodels/LaundryInventoryItem'
 
-const basePath = 'laundry/inventory/items'
 
 function buildQuery(params?: LaundryInventoryItemsParams): string {
   if (!params) return ''
@@ -23,31 +22,31 @@ function buildQuery(params?: LaundryInventoryItemsParams): string {
 }
 
 export function getLaundryInventoryItems(params?: LaundryInventoryItemsParams, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${buildQuery(params)}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `laundry/inventory/items${buildQuery(params)}`, signal }).then((r) =>
     unwrapApiResponse<LaundryInventoryItemsListDto>(r)
   )
 }
 
 export function createLaundryInventoryItem(payload: LaundryInventoryItemCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'laundry/inventory/items', body: payload, signal }).then((r) =>
     unwrapApiResponse<LaundryInventoryItemReadDto>(r)
   )
 }
 
 export function getLaundryInventoryItemById(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `laundry/inventory/items/${id}`, signal }).then((r) =>
     unwrapApiResponse<LaundryInventoryItemReadDto>(r)
   )
 }
 
 export function updateLaundryInventoryItem(id: number, payload: LaundryInventoryItemUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `laundry/inventory/items/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<LaundryInventoryItemReadDto>(r)
   )
 }
 
 export function deleteLaundryInventoryItem(id: number, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `laundry/inventory/items/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

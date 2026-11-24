@@ -23,12 +23,11 @@ export interface CreatePerPersonPricingRequest {
   isActive: boolean
 }
 
-const basePath = 'local/per-person-pricing'
 
 export function getPerPersonPricing(signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: basePath,
+    path: 'local/per-person-pricing',
     signal,
   }).then((r) => unwrapApiResponse<PerPersonPricing[]>(r))
 }
@@ -36,7 +35,7 @@ export function getPerPersonPricing(signal?: AbortSignal) {
 export function createPerPersonPricing(payload: CreatePerPersonPricingRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'local/per-person-pricing',
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<PerPersonPricing>(r))
@@ -45,7 +44,7 @@ export function createPerPersonPricing(payload: CreatePerPersonPricingRequest, s
 export function getPerPersonPricingById(id: string, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/${id}`,
+    path: `local/per-person-pricing/${id}`,
     signal,
   }).then((r) => unwrapApiResponse<PerPersonPricing>(r))
 }
@@ -64,7 +63,7 @@ export interface UpdatePerPersonPricingRequest {
 export function updatePerPersonPricing(id: string, payload: UpdatePerPersonPricingRequest, signal?: AbortSignal) {
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `local/per-person-pricing/${id}`,
     body: payload,
     signal,
   }).then((r) => unwrapApiResponse<unknown>(r))
@@ -73,7 +72,7 @@ export function updatePerPersonPricing(id: string, payload: UpdatePerPersonPrici
 export function deletePerPersonPricing(id: string, signal?: AbortSignal) {
   return apiRequest<void>({
     method: 'DELETE',
-    path: `${basePath}/${id}`,
+    path: `local/per-person-pricing/${id}`,
     signal,
   })
 }

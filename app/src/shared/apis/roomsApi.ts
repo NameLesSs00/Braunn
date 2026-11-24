@@ -1,12 +1,11 @@
 import { apiRequest, unwrapApiResponse, PaginatedResponse } from './apiClient'
 import type { Room, RoomAvailability } from '../../models/Room'
 
-const basePath = '/rooms'
 
 export function getRooms(params?: { pageNumber?: number; pageSize?: number }, signal?: AbortSignal) {
   const p = params || { pageNumber: 1, pageSize: 1000 }
   const qp = new URLSearchParams({ pageNumber: String(p.pageNumber || 1), pageSize: String(p.pageSize || 1000) }).toString()
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}?${qp}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Room>>(r))
+  return apiRequest<unknown>({ method: 'GET', path: `/rooms?${qp}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Room>>(r))
 }
 
 export interface GetRoomsAvailabilityParams {
@@ -35,7 +34,7 @@ export function getRoomsAvailability(params: GetRoomsAvailabilityParams, signal?
   const queryString = qp.toString()
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}/availability${queryString ? `?${queryString}` : ''}`,
+    path: `/rooms/availability${queryString ? `?${queryString}` : ''}`,
     signal,
   }).then((r) => unwrapApiResponse<RoomAvailability[]>(r))
 }

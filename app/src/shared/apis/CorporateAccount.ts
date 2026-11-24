@@ -5,11 +5,10 @@ import type {
   UpdateCorporateAccountRequest,
 } from '../../models/CorporateAccount'
 
-const basePath = '/local/corporate-accounts'
 
 /** GET /api/local/corporate-accounts — returns all accounts with embedded contracts */
 export function getCorporateAccounts(signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: basePath, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: '/local/corporate-accounts', signal }).then((r) =>
     unwrapApiResponse<CorporateAccount[]>(r)
   )
 }
@@ -27,14 +26,14 @@ export function createCorporateAccount(
     address: payload.address,
     isActive: payload.isActive,
   }
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: '/local/corporate-accounts', body, signal }).then((r) =>
     unwrapApiResponse<string>(r)
   )
 }
 
 /** GET /api/local/corporate-accounts/{id} — returns a single account with embedded contracts */
 export function getCorporateAccountById(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `/local/corporate-accounts/${id}`, signal }).then((r) =>
     unwrapApiResponse<CorporateAccount>(r)
   )
 }
@@ -53,10 +52,10 @@ export function updateCorporateAccount(
     address: payload.address,
     isActive: payload.isActive,
   }
-  return apiRequest<void>({ method: 'PUT', path: `${basePath}/${id}`, body, signal })
+  return apiRequest<void>({ method: 'PUT', path: `/local/corporate-accounts/${id}`, body, signal })
 }
 
 /** DELETE /api/local/corporate-accounts/{id} — returns 204 (no body) */
 export function deleteCorporateAccount(id: string, signal?: AbortSignal) {
-  return apiRequest<void>({ method: 'DELETE', path: `${basePath}/${id}`, signal })
+  return apiRequest<void>({ method: 'DELETE', path: `/local/corporate-accounts/${id}`, signal })
 }

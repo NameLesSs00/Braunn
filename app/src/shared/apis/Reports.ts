@@ -10,13 +10,12 @@ import type {
   CancellationReportData,
 } from '../../models/Report'
 
-const basePath = 'pms/reports'
 
 export function getDailyCheckinsReport(date: string, signal?: AbortSignal) {
   const qp = `date=${encodeURIComponent(date)}`
   return apiRequest<unknown>({ 
     method: 'GET', 
-    path: `${basePath}/daily-checkins?${qp}`, 
+    path: `pms/reports/daily-checkins?${qp}`, 
     signal 
   }).then((r) => unwrapApiResponse<DailyCheckinsData>(r))
 }
@@ -25,7 +24,7 @@ export function getFinancialSummaryReport(startDate: string, endDate: string, si
   const qp = `startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
   return apiRequest<unknown>({ 
     method: 'GET', 
-    path: `${basePath}/financial-summary?${qp}`, 
+    path: `pms/reports/financial-summary?${qp}`, 
     signal 
   }).then((r) => unwrapApiResponse<FinancialSummaryData>(r))
 }

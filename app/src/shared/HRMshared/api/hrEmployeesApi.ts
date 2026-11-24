@@ -8,7 +8,6 @@ import type {
   PaginatedHREmployees,
 } from '../../../models/HRMmodels/HREmployee';
 
-const BASE_PATH = 'hr/HREmployees';
 
 export const hrEmployeesApi = {
   fetchEmployees: async (params?: HREmployeesQueryParams, signal?: AbortSignal) => {
@@ -33,12 +32,12 @@ export const hrEmployeesApi = {
       }
     }
 
-    const response = await apiRequest<PaginatedHREmployees>({ method: 'GET', path: `${BASE_PATH}${query}`, signal });
+    const response = await apiRequest<PaginatedHREmployees>({ method: 'GET', path: `hr/HREmployees${query}`, signal });
     return unwrapApiResponse(response);
   },
 
   fetchEmployeeById: async (id: string, signal?: AbortSignal) => {
-    const response = await apiRequest<HREmployeeReadDto>({ method: 'GET', path: `${BASE_PATH}/${id}`, signal });
+    const response = await apiRequest<HREmployeeReadDto>({ method: 'GET', path: `hr/HREmployees/${id}`, signal });
     return unwrapApiResponse(response);
   },
 
@@ -49,22 +48,22 @@ export const hrEmployeesApi = {
       sanitizedPayload.password = '';
     }
 
-    const response = await apiRequest<HREmployeeReadDto>({ method: 'POST', path: BASE_PATH, body: sanitizedPayload, signal });
+    const response = await apiRequest<HREmployeeReadDto>({ method: 'POST', path: 'hr/HREmployees', body: sanitizedPayload, signal });
     return unwrapApiResponse(response);
   },
 
   updateEmployee: async (id: string, payload: HREmployeeUpdateDto, signal?: AbortSignal) => {
-    const response = await apiRequest<HREmployeeReadDto>({ method: 'PUT', path: `${BASE_PATH}/${id}`, body: payload, signal });
+    const response = await apiRequest<HREmployeeReadDto>({ method: 'PUT', path: `hr/HREmployees/${id}`, body: payload, signal });
     return unwrapApiResponse(response);
   },
 
   deleteEmployee: async (id: string, signal?: AbortSignal) => {
-    const response = await apiRequest<void>({ method: 'DELETE', path: `${BASE_PATH}/${id}`, signal });
+    const response = await apiRequest<void>({ method: 'DELETE', path: `hr/HREmployees/${id}`, signal });
     return unwrapApiResponse(response);
   },
 
   updateEmployeeSalary: async (id: string, payload: SalaryUpdateDto, signal?: AbortSignal) => {
-    const response = await apiRequest<void>({ method: 'POST', path: `${BASE_PATH}/${id}/salary`, body: payload, signal });
+    const response = await apiRequest<void>({ method: 'POST', path: `hr/HREmployees/${id}/salary`, body: payload, signal });
     return unwrapApiResponse(response);
   },
 
@@ -73,7 +72,7 @@ export const hrEmployeesApi = {
     // Note: apiRequest from apiClient.ts currently doesn't natively support FormData cleanly without overriding headers
     // We will construct the fetch request directly here or adapt apiRequest if possible.
     const url = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
-    const endpoint = url.endsWith('/') ? `${url.slice(0, -1)}/${BASE_PATH}/upload` : `${url}/${BASE_PATH}/upload`;
+    const endpoint = url.endsWith('/') ? `${url.slice(0, -1)}/hr/HREmployees/upload` : `${url}/hr/HREmployees/upload`;
     
     const formData = new FormData();
     formData.append('EmployeeId', employeeId);
@@ -117,7 +116,7 @@ export const hrEmployeesApi = {
         query = `?${qStr}`;
       }
     }
-    const response = await apiRequest<unknown>({ method: 'GET', path: `${BASE_PATH}/${id}/salary-history${query}`, signal });
+    const response = await apiRequest<unknown>({ method: 'GET', path: `hr/HREmployees/${id}/salary-history${query}`, signal });
     return unwrapApiResponse(response);
   }
 };

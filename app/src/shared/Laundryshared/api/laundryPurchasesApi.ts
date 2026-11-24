@@ -7,7 +7,6 @@ import type {
   LaundryPurchasesListDto,
 } from '../../../models/Laundrymodels/LaundryPurchase'
 
-const basePath = 'laundry/purchases'
 
 function buildQuery(params?: LaundryPurchasesParams): string {
   if (!params) return ''
@@ -36,7 +35,7 @@ export function getLaundryPurchases(
 ): Promise<LaundryPurchasesListDto> {
   return apiRequest<unknown>({
     method: 'GET',
-    path: `${basePath}${buildQuery(params)}`,
+    path: `laundry/purchases${buildQuery(params)}`,
     signal,
   }).then((r) => {
     const parsed = unwrapApiResponse<any>(r)
@@ -125,7 +124,7 @@ export function getLaundryPurchaseById(
   id: number,
   signal?: AbortSignal
 ): Promise<LaundryPurchaseReadDto> {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) => {
+  return apiRequest<unknown>({ method: 'GET', path: `laundry/purchases/${id}`, signal }).then((r) => {
     const raw = unwrapApiResponse<any>(r)
     const p = raw?.data ?? raw
     const lineItems = Array.isArray(p?.items)
@@ -168,7 +167,7 @@ export function createLaundryPurchase(
 
   return apiRequest<unknown>({
     method: 'POST',
-    path: basePath,
+    path: 'laundry/purchases',
     body: requestBody,
     signal,
   }).then((r) => unwrapApiResponse<LaundryPurchaseReadDto>(r))
@@ -191,14 +190,14 @@ export function updateLaundryPurchase(
 
   return apiRequest<unknown>({
     method: 'PUT',
-    path: `${basePath}/${id}`,
+    path: `laundry/purchases/${id}`,
     body: requestBody,
     signal,
   }).then((r) => unwrapApiResponse<LaundryPurchaseReadDto>(r))
 }
 
 export function deleteLaundryPurchase(id: number, signal?: AbortSignal): Promise<void> {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `laundry/purchases/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }
@@ -210,7 +209,7 @@ export function changeLaundryPurchaseStatus(
 ): Promise<void> {
   return apiRequest<unknown>({
     method: 'POST',
-    path: `${basePath}/${id}/status?action=${encodeURIComponent(action)}`,
+    path: `laundry/purchases/${id}/status?action=${encodeURIComponent(action)}`,
     signal,
   }).then((r) => unwrapApiResponse<void>(r))
 }

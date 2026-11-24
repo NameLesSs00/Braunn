@@ -5,7 +5,6 @@ import type {
   FrontOfficeComplaintUpdateStatusDto 
 } from '../../models/FrontOfficeComplaint';
 
-const BASE_PATH = 'frontoffice/complaints';
 
 export const frontOfficeComplaintsApi = {
   fetchComplaints: async (params?: {
@@ -25,24 +24,24 @@ export const frontOfficeComplaintsApi = {
     if (params?.GuestId) query.append('GuestId', params.GuestId);
 
     const qs = query.toString();
-    const fullPath = qs ? `${BASE_PATH}?${qs}` : BASE_PATH;
+    const fullPath = qs ? `frontoffice/complaints?${qs}` : 'frontoffice/complaints';
 
     const response = await apiRequest<FrontOfficeComplaintReadDto[]>({ method: 'GET', path: fullPath });
     return unwrapApiResponse<FrontOfficeComplaintReadDto[]>(response);
   },
 
   fetchComplaintById: async (id: string) => {
-    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'GET', path: `${BASE_PATH}/${id}` });
+    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'GET', path: `frontoffice/complaints/${id}` });
     return unwrapApiResponse<FrontOfficeComplaintReadDto>(response);
   },
 
   createComplaint: async (payload: FrontOfficeComplaintCreateDto) => {
-    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'POST', path: BASE_PATH, body: payload });
+    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'POST', path: 'frontoffice/complaints', body: payload });
     return unwrapApiResponse<FrontOfficeComplaintReadDto>(response);
   },
 
   updateComplaintStatus: async (id: string, payload: FrontOfficeComplaintUpdateStatusDto) => {
-    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'PATCH', path: `${BASE_PATH}/${id}/status`, body: payload });
+    const response = await apiRequest<FrontOfficeComplaintReadDto>({ method: 'PATCH', path: `frontoffice/complaints/${id}/status`, body: payload });
     return unwrapApiResponse<FrontOfficeComplaintReadDto>(response);
   }
 };

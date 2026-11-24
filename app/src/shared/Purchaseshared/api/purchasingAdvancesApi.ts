@@ -7,7 +7,6 @@ import type {
   UpdatePurchasingAdvanceDto,
 } from '../../../models/Purchasemodels/PurchasingAdvance';
 
-const BASE_PATH = 'purchasing/advances';
 
 export const purchasingAdvancesApi = {
   /**
@@ -50,7 +49,7 @@ export const purchasingAdvancesApi = {
 
     const raw = await apiRequest<any>({
       method: 'GET',
-      path: `/${BASE_PATH}${query}`,
+      path: `/purchasing/advances${query}`,
       signal,
     });
 
@@ -150,7 +149,7 @@ export const purchasingAdvancesApi = {
     return unwrapApiResponse<PurchasingAdvance>(
       await apiRequest<PurchasingAdvance>({
         method: 'GET',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/advances/${id}`,
         signal,
       })
     );
@@ -166,7 +165,7 @@ export const purchasingAdvancesApi = {
     return unwrapApiResponse<PurchasingAdvance>(
       await apiRequest<PurchasingAdvance>({
         method: 'POST',
-        path: `/${BASE_PATH}`,
+        path: `/purchasing/advances`,
         body: payload,
         signal,
       })
@@ -184,7 +183,7 @@ export const purchasingAdvancesApi = {
     return unwrapApiResponse<void>(
       await apiRequest<void>({
         method: 'PUT',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/advances/${id}`,
         body: payload,
         signal,
       })
@@ -201,7 +200,7 @@ export const purchasingAdvancesApi = {
     return unwrapApiResponse<void>(
       await apiRequest<void>({
         method: 'POST',
-        path: `/${BASE_PATH}/${id}/cancel`,
+        path: `/purchasing/advances/${id}/cancel`,
         body: '',
         signal,
       })
@@ -218,7 +217,7 @@ export const purchasingAdvancesApi = {
     return unwrapApiResponse<void>(
       await apiRequest<void>({
         method: 'DELETE',
-        path: `/${BASE_PATH}/${id}`,
+        path: `/purchasing/advances/${id}`,
         signal,
       })
     );

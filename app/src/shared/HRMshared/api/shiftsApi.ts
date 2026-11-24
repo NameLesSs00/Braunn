@@ -7,7 +7,6 @@ import type {
   PaginatedShifts,
 } from '../../../models/HRMmodels/Shift'
 
-const basePath = 'hr/HRShifts'
 
 export function getShifts(params?: ShiftsQueryParams, signal?: AbortSignal) {
   let query = ''
@@ -25,31 +24,31 @@ export function getShifts(params?: ShiftsQueryParams, signal?: AbortSignal) {
     }
   }
 
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}${query}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hr/HRShifts${query}`, signal }).then((r) =>
     unwrapApiResponse<PaginatedShifts>(r)
   )
 }
 
 export function createShift(payload: ShiftCreateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'POST', path: basePath, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'POST', path: 'hr/HRShifts', body: payload, signal }).then((r) =>
     unwrapApiResponse<ShiftReadDto>(r)
   )
 }
 
 export function getShiftById(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'GET', path: `hr/HRShifts/${id}`, signal }).then((r) =>
     unwrapApiResponse<ShiftReadDto>(r)
   )
 }
 
 export function updateShift(id: string, payload: ShiftUpdateDto, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: payload, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'PUT', path: `hr/HRShifts/${id}`, body: payload, signal }).then((r) =>
     unwrapApiResponse<ShiftReadDto>(r)
   )
 }
 
 export function deleteShift(id: string, signal?: AbortSignal) {
-  return apiRequest<unknown>({ method: 'DELETE', path: `${basePath}/${id}`, signal }).then((r) =>
+  return apiRequest<unknown>({ method: 'DELETE', path: `hr/HRShifts/${id}`, signal }).then((r) =>
     unwrapApiResponse<void>(r)
   )
 }

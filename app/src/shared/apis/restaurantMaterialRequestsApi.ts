@@ -5,7 +5,6 @@ import type {
   UpdateMaterialRequestRequest,
 } from '../../models/RestaurantMaterialRequest'
 
-const basePath = 'restaurant/material-requests'
 
 export type MaterialRequestsQuery = {
   pageNumber?: number
@@ -32,27 +31,27 @@ function toQuery(params?: MaterialRequestsQuery) {
 
 export const restaurantMaterialRequestsApi = {
   create: (data: CreateMaterialRequestRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'POST', path: basePath, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'POST', path: 'restaurant/material-requests', body: data, signal }).then((r) =>
       unwrapApiResponse<MaterialRequest>(r),
     ),
 
   getAll: (params?: MaterialRequestsQuery, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}${toQuery(params)}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/material-requests${toQuery(params)}`, signal }).then((r) =>
       unwrapApiResponse<PaginatedResponse<MaterialRequest>>(r),
     ),
 
   getById: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'GET', path: `${basePath}/${id}`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'GET', path: `restaurant/material-requests/${id}`, signal }).then((r) =>
       unwrapApiResponse<MaterialRequest>(r),
     ),
 
   update: (id: number, data: UpdateMaterialRequestRequest, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'PUT', path: `${basePath}/${id}`, body: data, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'PUT', path: `restaurant/material-requests/${id}`, body: data, signal }).then((r) =>
       unwrapApiResponse<MaterialRequest>(r),
     ),
 
   cancel: (id: number, signal?: AbortSignal) =>
-    apiRequest<unknown>({ method: 'POST', path: `${basePath}/${id}/cancel`, signal }).then((r) =>
+    apiRequest<unknown>({ method: 'POST', path: `restaurant/material-requests/${id}/cancel`, signal }).then((r) =>
       unwrapApiResponse<MaterialRequest>(r),
     ),
 }

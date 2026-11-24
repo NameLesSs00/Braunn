@@ -8,7 +8,6 @@ import type {
   PurchasingInstallmentListItem,
 } from '../../../models/Purchasemodels/PurchasingInstallment';
 
-const BASE_PATH = 'purchasing/installments';
 
 export const purchasingInstallmentsApi = {
   /**
@@ -21,7 +20,7 @@ export const purchasingInstallmentsApi = {
     return unwrapApiResponse<void>(
       await apiRequest<void>({
         method: 'POST',
-        path: `/${BASE_PATH}/plan`,
+        path: `/purchasing/installments/plan`,
         body: payload,
         signal,
       })
@@ -38,7 +37,7 @@ export const purchasingInstallmentsApi = {
     return unwrapApiResponse<void>(
       await apiRequest<void>({
         method: 'POST',
-        path: `/${BASE_PATH}/pay`,
+        path: `/purchasing/installments/pay`,
         body: payload,
         signal,
       })
@@ -55,7 +54,7 @@ export const purchasingInstallmentsApi = {
     return unwrapApiResponse<InstallmentPlanDetails>(
       await apiRequest<InstallmentPlanDetails>({
         method: 'GET',
-        path: `/${BASE_PATH}/plan/${id}`,
+        path: `/purchasing/installments/plan/${id}`,
         signal,
       })
     );
@@ -110,7 +109,7 @@ export const purchasingInstallmentsApi = {
 
     const raw = await apiRequest<any>({
       method: 'GET',
-      path: `/${BASE_PATH}${query}`,
+      path: `/purchasing/installments${query}`,
       signal,
     });
 

@@ -1,7 +1,6 @@
 import type { GetRoomPlanParams, RoomPlanResponse } from '../../models/RoomPlan'
 import { apiRequest, unwrapApiResponse } from './apiClient'
 
-const basePath = 'frontoffice/room-plan'
 
 export function getRoomPlan(params: GetRoomPlanParams = {}, signal?: AbortSignal) {
   const query = new URLSearchParams()
@@ -18,7 +17,7 @@ export function getRoomPlan(params: GetRoomPlanParams = {}, signal?: AbortSignal
   const queryString = query.toString()
   return apiRequest<RoomPlanResponse>({
     method: 'GET',
-    path: `${basePath}${queryString ? `?${queryString}` : ''}`,
+    path: `frontoffice/room-plan${queryString ? `?${queryString}` : ''}`,
     signal,
   }).then((response) => unwrapApiResponse<RoomPlanResponse>(response))
 }
