@@ -12,6 +12,7 @@ import type { HREmployeeReadDto } from '../../../models/HRMmodels/HREmployee';
 import { getRooms } from '../../../shared/apis/roomsApi';
 import type { Room } from '../../../models/Room';
 import { showSuccessToast, showErrorToast } from '../../../shared/ui/toastFeedback';
+import { appAlert } from '../../../shared/ui/AppAlert';
 import { CleaningTasksHeader, CleaningTasksFilters } from './components/CleaningTasksFilters';
 import { CleaningTasksTable } from './components/CleaningTasksTable';
 import { EditAssignmentModal } from './components/modals/EditAssignmentModal';
@@ -118,7 +119,15 @@ export function CleaningTasksHKPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this cleaning assignment?')) {
+    const res = await appAlert.fire({
+      title: 'Delete cleaning assignment?',
+      text: 'This action cannot be undone.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+    });
+    if (!res.isConfirmed) {
       return;
     }
     setLoadingActionId(id);

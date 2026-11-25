@@ -13,6 +13,7 @@ import { fetchRoomsAvailability } from '../../../features/rooms/roomsSlice'
 import { useAppDispatch, useAppSelector } from '../../../shared/apis/hooks'
 import { Modal } from '../../../shared/ui/Modal'
 import { SuccessAlertModal } from '../../../shared/ui/SuccessAlertModal'
+import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
 import {
   changeReservationRoom,
   evaluateRoomChange,
@@ -254,7 +255,9 @@ export function MoveRoomModal({ open, onClose, reservation, onSuccess }: Props) 
       setEvaluation(result)
       setStep(2)
     } catch (error) {
-      setEvaluationError(getErrorMessage(error, 'Failed to evaluate room change.'))
+      const msg = getErrorMessage(error, 'Failed to evaluate room change.')
+      setEvaluationError(msg)
+      showErrorToast(msg, 'Failed to evaluate room change')
     } finally {
       evaluatingRef.current = false
       setEvaluating(false)
@@ -283,9 +286,12 @@ export function MoveRoomModal({ open, onClose, reservation, onSuccess }: Props) 
         manualChargeAmount: chargeAmount > 0 ? chargeAmount : null,
         manualRefundAmount: refundAmount > 0 ? refundAmount : null,
       })
+      showSuccessToast('Room changed successfully')
       setShowSuccess(true)
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Failed to change room.'))
+      const msg = getErrorMessage(error, 'Failed to change room.')
+      setSubmitError(msg)
+      showErrorToast(msg, 'Failed to change room')
     } finally {
       submittingRef.current = false
       setSubmitting(false)

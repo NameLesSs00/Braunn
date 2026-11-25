@@ -10,6 +10,7 @@ import type {
 import { evaluateExtendStay, executeExtendStay, getPmsReservationById } from '../../../shared/apis/PmsReservation'
 import { useAppSelector } from '../../../shared/apis/hooks'
 import { Modal } from '../../../shared/ui/Modal'
+import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
 import { ExtendStayStep1 } from './extendStay/steps/ExtendStayStep1'
 import { ExtendStayStep2 } from './extendStay/steps/ExtendStayStep2'
 import { ExtendStayStep3 } from './extendStay/steps/ExtendStayStep3'
@@ -203,9 +204,12 @@ export function ExtendStayPopup({ open, onClose, reservationId, onSuccess }: Pro
         forceManualApprovalOverride: true,
       })
       setResult(response)
+      showSuccessToast('Stay extended successfully')
       setStep(3)
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Failed to extend stay.'))
+      const msg = getErrorMessage(error, 'Failed to extend stay.')
+      setSubmitError(msg)
+      showErrorToast(msg, 'Failed to extend stay')
     } finally {
       submittingRef.current = false
       setSubmitting(false)

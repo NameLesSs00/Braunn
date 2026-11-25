@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReservationDraft } from '../../../features/reservations/draftSlice'
 
 import { CheckInProcessModal } from '../../../widgets/reservations/CheckInProcessModal/CheckInProcessModal'
+import type { CheckInPaymentSubmission } from '../../../widgets/reservations/CheckInProcessModal/CheckInProcessModal'
 import type { Pricing } from '../../../widgets/reservations/CheckInProcessModal/types'
 
 import { getRoomTypeById } from '../../../shared/apis/roomTypesApi'
-import { getPmsReservationFolio } from '../../../shared/apis/PmsReservation'
+import { createReservationPayment, getPmsReservationFolio } from '../../../shared/apis/PmsReservation'
 import { getRoomsAvailability } from '../../../shared/apis/roomsApi'
 import { useAppDispatch, useAppSelector } from '../../../shared/apis/hooks'
 import { fetchLocalReservationById } from '../../../features/localReservations/localReservationsSlice'
@@ -17,6 +18,7 @@ import type { PmsReservationFolio } from '../../../models/PmsReservation'
 import type { RoomAvailability } from '../../../models/Room'
 import { Modal } from '../../../shared/ui/Modal'
 import { SuccessAlertModal } from '../../../shared/ui/SuccessAlertModal'
+import { showErrorToast, showSuccessToast, withBatchFeedback } from '../../../shared/ui/toastFeedback'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 
 type Props = {
@@ -73,7 +75,7 @@ function reservationToDraft(res: LocalReservation): ReservationDraft {
     specialRequests: '',
     depositAmountReceived: '',
     paymentMethod: '',
-    paidAmount: String(res.finance?.paidAmount ?? 0),
+    paidAmount: '0',
     coupon: '',
     otherPayments: [],
   } as unknown as ReservationDraft
@@ -152,6 +154,7 @@ export function CheckInProcessPopup({ open, onClose, reservationId, onSuccess }:
   const [alertVariant, setAlertVariant] = useState<'success' | 'error'>('success')
   const [folio, setFolio] = useState<PmsReservationFolio | null>(null)
   const [folioLoading, setFolioLoading] = useState(false)
+  const [submittingPayments, setSubmittingPayments] = useState(false)
   const [roomAvailabilityByReservationRoom, setRoomAvailabilityByReservationRoom] = useState<Record<string, RoomAvailability[]>>({})
 
   const [draft, setDraft] = useState<ReservationDraft>(staticDraft)
@@ -231,23 +234,33 @@ export function CheckInProcessPopup({ open, onClose, reservationId, onSuccess }:
   }, [pmsSelected])
 
   const pricing = useMemo<Pricing>(() => {
+    const baseTotal = folio?.totals?.roomChargesTotal ?? folio?.totalRoomRate ?? pmsSelected?.finance?.baseRoomAmount ?? 0
+    const mealPlansTotal = folio?.totals?.mealChargesTotal ?? folio?.totalMealPlanCost ?? pmsSelected?.finance?.mealPlansTotal ?? 0
+    const extrasTotal = folio?.totals?.serviceChargesTotal ?? folio?.totalAdditionalServices ?? pmsSelected?.finance?.servicesTotal ?? 0
+    const taxesAmount = folio?.totals?.taxTotal ?? pmsSelected?.finance?.taxAmount ?? 0
+    const discountValue = folio?.totalDiscounts ?? pmsSelected?.finance?.discountAmount ?? 0
     const totalAmount = folio?.grandTotal ?? pmsSelected?.finance?.grandTotal ?? 0
+    const paidAmount = folio?.paidAmount ?? pmsSelected?.finance?.paidAmount ?? 0
+    const remainingBalance = folio?.remainingBalance ?? pmsSelected?.finance?.remainingBalance ?? Math.max(0, totalAmount - paidAmount)
+
     return {
-      baseTotal: totalAmount,
+      baseTotal,
       extraAdultTotal: 0,
-      adultTotal: totalAmount,
+      adultTotal: baseTotal,
       childTotal: 0,
       infantTotal: 0,
-      extrasTotal: 0,
-      mealPlansTotal: 0,
-      subtotal: totalAmount,
-      taxesAmount: 0,
-      discountValue: 0,
+      extrasTotal,
+      mealPlansTotal,
+      subtotal: baseTotal + mealPlansTotal + extrasTotal,
+      taxesAmount,
+      discountValue,
       totalAmount,
-      requiredDeposit: 0,
+      requiredDeposit: paidAmount,
+      paidAmount,
+      remainingBalance,
       currency: folio?.currency ?? pmsSelected?.finance?.currency ?? '$',
     }
-  }, [folio?.currency, folio?.grandTotal, pmsSelected?.finance?.grandTotal, pmsSelected?.finance?.currency])
+  }, [folio, pmsSelected?.finance])
 
   const companionsText = useMemo(() => {
     const names = pmsSelected?.companions?.map((c: any) => c.fullName).filter(Boolean) ?? []
@@ -326,6 +339,46 @@ export function CheckInProcessPopup({ open, onClose, reservationId, onSuccess }:
     setDraft((prev) => ({ ...prev, ...patch }))
   }
 
+  const onSubmitPayments = async (payments: CheckInPaymentSubmission[]) => {
+    if (!reservationId || payments.length === 0) return
+
+    setSubmittingPayments(true)
+    try {
+      const currencyCode = folio?.currency ?? pmsSelected?.finance?.currency ?? 'USD'
+      await withBatchFeedback(async () => {
+        for (const p of payments) {
+          await createReservationPayment(reservationId, {
+            amount: p.amount,
+            currency: currencyCode,
+            paymentMethod: p.method,
+            paymentReference: p.reference.trim() || null,
+            paymentDate: new Date().toISOString(),
+            paymentType: p.paymentType,
+            method: p.method,
+            reference: p.reference.trim() || null,
+          })
+        }
+      })
+
+      const totalPaidNow = payments.reduce((sum, p) => sum + p.amount, 0)
+      const [refreshedFolio] = await Promise.all([
+        getPmsReservationFolio(reservationId),
+        dispatch(fetchLocalReservationById(reservationId)).unwrap().catch(() => null),
+      ])
+      setFolio(refreshedFolio)
+      showSuccessToast(
+        'Payment recorded successfully',
+        `${currencyCode} ${totalPaidNow.toFixed(2)} posted to guest folio.`,
+      )
+      onSuccess?.()
+    } catch (e) {
+      showErrorToast(e, 'Failed to record payment')
+      throw e
+    } finally {
+      setSubmittingPayments(false)
+    }
+  }
+
   const onSubmitCheckIn = async (notes: string = '') => {
     if (!reservationId || checkInTargets.length === 0) return
     if (checkInBlockedReason) {
@@ -336,9 +389,11 @@ export function CheckInProcessPopup({ open, onClose, reservationId, onSuccess }:
     }
 
     try {
-      for (const reservationRoomId of checkInTargets) {
-        await dispatch(checkInRoom({ reservationRoomId, notes })).unwrap()
-      }
+      await withBatchFeedback(async () => {
+        for (const reservationRoomId of checkInTargets) {
+          await dispatch(checkInRoom({ reservationRoomId, notes })).unwrap()
+        }
+      })
       
       setAlertVariant('success')
       setAlertMessage(checkInTargets.length > 1 ? `Checked in ${checkInTargets.length} rooms successfully.` : `Checked in successfully to Room ${reservationDetails.roomNumber ?? ''}`.trim())
@@ -419,6 +474,8 @@ export function CheckInProcessPopup({ open, onClose, reservationId, onSuccess }:
               setFolioLoading(false)
             }
           }}
+          onSubmitPayments={onSubmitPayments}
+          submittingPayments={submittingPayments}
           onSubmitCheckIn={onSubmitCheckIn}
           submittingCheckIn={submittingCheckIn}
           checkInBlockedReason={checkInBlockedReason}

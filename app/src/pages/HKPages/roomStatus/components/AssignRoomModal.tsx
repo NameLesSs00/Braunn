@@ -4,6 +4,7 @@ import { Modal } from '../../foundsAndLost/components/modals/Modal'
 import { useAppDispatch } from '../../../../store/hooks'
 import { createHkmReceptionAssignment } from '../../../../features/HKfeatures/hkmReceptionAssignments/hkmReceptionAssignmentsSlice'
 import { hrEmployeesApi } from '../../../../shared/HRMshared/api/hrEmployeesApi'
+import { showErrorToast, showSuccessToast } from '../../../../shared/ui/toastFeedback'
 import type { HREmployeeReadDto } from '../../../../models/HRMmodels/HREmployee'
 
 interface AssignRoomModalProps {
@@ -63,6 +64,7 @@ export function AssignRoomModal({ isOpen, onClose, roomId, roomNumber, onSuccess
         note
       })).unwrap()
       
+      showSuccessToast('Room assigned successfully', `Room ${roomNumber} assigned to ${selectedEmployee.fullName}.`)
       onSuccess?.()
       
       // Reset & Close
@@ -73,7 +75,7 @@ export function AssignRoomModal({ isOpen, onClose, roomId, roomNumber, onSuccess
       onClose()
     } catch (e: any) {
       console.error('Failed to assign room:', e)
-      alert(e.message || 'Failed to assign room')
+      showErrorToast(e, 'Failed to assign room')
     } finally {
       setIsSubmitting(false)
     }

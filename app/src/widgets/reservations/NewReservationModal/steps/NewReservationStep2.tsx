@@ -45,6 +45,7 @@ type ControlProps = {
   type?: 'text' | 'date'
   value?: string
   disabled?: boolean
+  readOnly?: boolean
   error?: boolean
   min?: string
   max?: string
@@ -58,6 +59,7 @@ function InputControl({
   type = 'text',
   value,
   disabled,
+  readOnly,
   error,
   min,
   max,
@@ -74,12 +76,17 @@ function InputControl({
       ) : null}
       <input
         className={[
-          'h-11 w-full rounded-xl border bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-400',
-          error ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-[#0B4EA2]',
+          'h-11 w-full rounded-xl border px-4 text-sm outline-none placeholder:text-slate-400',
+          readOnly
+            ? 'bg-slate-100/90 text-slate-700 font-semibold border-slate-200 caret-transparent cursor-default select-none focus:border-slate-200 focus:ring-0'
+            : disabled
+            ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed'
+            : error
+            ? 'border-rose-400 bg-white text-slate-800 focus:border-rose-500'
+            : 'border-slate-200 bg-white text-slate-800 focus:border-[#0B4EA2]',
           type === 'date' ? '[&::-webkit-calendar-picker-indicator]:opacity-0' : '',
           leftIconSrc ? 'pl-11' : '',
           right !== 'none' ? 'pr-11' : '',
-          disabled ? 'bg-slate-50 text-slate-500' : '',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -87,6 +94,8 @@ function InputControl({
         type={type}
         value={value}
         disabled={disabled}
+        readOnly={readOnly}
+        tabIndex={readOnly ? -1 : undefined}
         min={min}
         max={max}
         onChange={(e) => onChange?.(e.target.value)}
@@ -201,6 +210,13 @@ type Props = {
 
 export function NewReservationStep2({ value, onChange, validationErrors = {} }: Props) {
   const dispatch = useAppDispatch()
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const checkOutMinDate = useMemo(() => {
+    if (value.checkInDate && value.checkInDate >= todayStr) {
+      return value.checkInDate
+    }
+    return todayStr
+  }, [value.checkInDate, todayStr])
   const roomTypesState = useAppSelector((state) => state.roomTypes)
   const localAriState = useAppSelector((state) => state.localAri)
   const roomsState = useAppSelector((state) => state.rooms)
@@ -438,9 +454,16 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
                 leftIconSrc={MdDateRange}
                 right="caret"
                 type="date"
+                min={todayStr}
                 value={value.checkInDate}
                 error={Boolean(validationErrors.checkInDate)}
-                onChange={(v) => onChange({ checkInDate: v })}
+                onChange={(v) => {
+                  const patch: Partial<ReservationDraft> = { checkInDate: v }
+                  if (v && value.checkOutDate && value.checkOutDate < v) {
+                    patch.checkOutDate = v
+                  }
+                  onChange(patch)
+                }}
               />
             </Labeled>
           </div>
@@ -451,6 +474,7 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
                 leftIconSrc={MdDateRange}
                 right="caret"
                 type="date"
+                min={checkOutMinDate}
                 value={value.checkOutDate}
                 error={Boolean(validationErrors.checkOutDate)}
                 onChange={(v) => onChange({ checkOutDate: v })}
@@ -459,7 +483,12 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
           </div>
           <div className="md:col-span-2">
             <Labeled label="Nights" required error={validationErrors.nights}>
-              <InputControl placeholder="0" value={value.nights} error={Boolean(validationErrors.nights)} onChange={(v) => onChange({ nights: v })} />
+              <InputControl
+                placeholder="0"
+                value={value.nights}
+                readOnly
+                error={Boolean(validationErrors.nights)}
+              />
             </Labeled>
           </div>
           <div className="md:col-span-4">

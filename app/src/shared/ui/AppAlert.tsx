@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { translateAppText } from '../lib/appTranslation'
+import { markManualToastFired } from './toastFeedback'
 
 export type AlertIcon = 'success' | 'error' | 'warning' | 'info' | 'question'
 
@@ -99,16 +100,20 @@ export const appAlert = {
 
     switch (options.icon) {
       case 'success':
+        markManualToastFired('success')
         toast.success(heading, { description, duration })
         break
       case 'error':
+        markManualToastFired('error')
         toast.error(heading, { description, duration })
         break
       case 'warning':
+        markManualToastFired('warning')
         toast.warning(heading, { description, duration })
         break
       case 'info':
       default:
+        markManualToastFired('info')
         toast.info(heading, { description, duration })
         break
     }

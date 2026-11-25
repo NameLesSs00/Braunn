@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, X } from 'lucide-react'
 
 import { Modal } from '../../../shared/ui/Modal'
+import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
 import {
   cancelPmsReservation,
   createReservationPayment,
@@ -166,8 +167,11 @@ export function CancelReservationProcessPopup({ open, onClose, reservation, onSu
       }))
 
       setStep('payment')
+      showSuccessToast('Reservation cancelled', 'Proceed to settle any remaining balance.')
     } catch (error: unknown) {
-      setActionError(error instanceof Error ? error.message : 'Failed to cancel reservation.')
+      const msg = error instanceof Error ? error.message : 'Failed to cancel reservation.'
+      setActionError(msg)
+      showErrorToast(msg, 'Failed to cancel reservation')
     } finally {
       setCancelling(false)
     }
@@ -197,9 +201,12 @@ export function CancelReservationProcessPopup({ open, onClose, reservation, onSu
         reference: paymentData.paymentReference || null,
       })
       await refreshFolio().catch(() => null)
+      showSuccessToast('Cancellation payment recorded')
       setStep('success')
     } catch (error: unknown) {
-      setActionError(error instanceof Error ? error.message : 'Failed to submit cancellation payment.')
+      const msg = error instanceof Error ? error.message : 'Failed to submit cancellation payment.'
+      setActionError(msg)
+      showErrorToast(msg, 'Failed to submit cancellation payment')
     } finally {
       setSubmittingPayment(false)
     }

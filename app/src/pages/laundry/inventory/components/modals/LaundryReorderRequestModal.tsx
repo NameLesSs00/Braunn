@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { FiTrash2, FiPlus } from 'react-icons/fi';
 import { Modal } from '../../../../HKPages/inventory/components/modals/Modal';
 import { useAppDispatch } from '../../../../../shared/apis/hooks';
-import { translateAppText } from '../../../../../shared/lib/appTranslation';
 import { getLaundryInventoryItems } from '../../../../../shared/Laundryshared/api/laundryInventoryItemsApi';
 import { createLaundryPurchase } from '../../../../../features/Laundryfeatures/laundryPurchases/laundryPurchasesSlice';
+import { showErrorToast, showSuccessToast, showWarningToast } from '../../../../../shared/ui/toastFeedback';
 import type { LaundryInventoryItemReadDto } from '../../../../../models/Laundrymodels/LaundryInventoryItem';
 
 interface LaundryReorderRequestModalProps {
@@ -76,7 +76,7 @@ export function LaundryReorderRequestModal({ isOpen, onClose, initialItem }: Lau
     e.preventDefault();
     const validItems = purchaseItems.filter((i) => i.selectedItem && i.quantity > 0);
     if (validItems.length === 0) {
-      alert(translateAppText('At least one item is required'));
+      showWarningToast('At least one item is required');
       return;
     }
 
@@ -92,10 +92,11 @@ export function LaundryReorderRequestModal({ isOpen, onClose, initialItem }: Lau
           })),
         })
       ).unwrap();
+      showSuccessToast('Reorder request submitted successfully');
       onClose();
     } catch (error) {
       console.error(error);
-      alert(translateAppText('Failed to submit request.'));
+      showErrorToast(error, 'Failed to submit request.');
     } finally {
       setIsLoading(false);
     }

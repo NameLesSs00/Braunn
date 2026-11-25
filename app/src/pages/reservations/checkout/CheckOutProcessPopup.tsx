@@ -7,6 +7,7 @@ import { LateCheckoutEvaluationStep } from './LateCheckoutEvaluationStep'
 import { EarlyCheckoutEvaluationStep } from './EarlyCheckoutEvaluationStep'
 import type { EvaluateEarlyCheckoutResponse, EvaluateLateCheckoutResponse, PmsReservation, PmsReservationDetails, PmsReservationFolio } from '../../../models/PmsReservation'
 import { CheckCircle2 } from 'lucide-react'
+import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
 import {
   checkOutReservationRoom,
   completeEarlyCheckout,
@@ -246,9 +247,12 @@ export function CheckOutProcessPopup({ open, onClose, reservation, onSuccess, mo
         reference: paymentReference || null,
       })
       await loadCheckoutData(reservation.id)
+      showSuccessToast('Check-out payment recorded')
       setStep(3)
     } catch (e: unknown) {
-      setPaymentError(e instanceof Error ? e.message : 'Failed to submit check-out payment.')
+      const msg = e instanceof Error ? e.message : 'Failed to submit check-out payment.'
+      setPaymentError(msg)
+      showErrorToast(msg, 'Failed to submit check-out payment.')
     } finally {
       setIsSubmittingPayment(false)
     }
@@ -292,9 +296,15 @@ export function CheckOutProcessPopup({ open, onClose, reservation, onSuccess, mo
         })
       }
       await loadCheckoutData(reservation.id).catch(() => undefined)
+      showSuccessToast(
+        isLateCheckout ? 'Late check-out completed' : isEarlyCheckout ? 'Early check-out completed' : 'Check-out completed',
+        reservation.guestName ? `Guest ${reservation.guestName} has been checked out.` : undefined,
+      )
       setShowSuccess(true)
     } catch (e: unknown) {
-      setPaymentError(e instanceof Error ? e.message : isLateCheckout ? 'Failed to complete late check-out.' : isEarlyCheckout ? 'Failed to complete early check-out.' : 'Failed to complete check-out.')
+      const msg = e instanceof Error ? e.message : isLateCheckout ? 'Failed to complete late check-out.' : isEarlyCheckout ? 'Failed to complete early check-out.' : 'Failed to complete check-out.'
+      setPaymentError(msg)
+      showErrorToast(msg, 'Failed to complete check-out')
       setStep(2)
     } finally {
       setIsCompletingCheckout(false)

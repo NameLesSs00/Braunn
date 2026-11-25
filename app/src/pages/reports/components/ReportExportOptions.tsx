@@ -1,5 +1,6 @@
 
 import { recentReservations } from '../dummyData'
+import { showInfoToast } from '../../../shared/ui/toastFeedback'
 import {
   MdGridOn,
   MdPictureAsPdf,
@@ -52,7 +53,7 @@ export function ReportExportOptions() {
         <div className="flex items-center gap-6 justify-center">
           {/* Excel */}
           <button
-            onClick={() => alert('Exporting to Excel... (Dummy Action)')}
+            onClick={() => showInfoToast('Preparing Excel export...')}
             className="flex flex-col items-center gap-2 group"
           >
             <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm transition group-hover:border-green-400 group-hover:bg-green-50">
@@ -63,7 +64,7 @@ export function ReportExportOptions() {
 
           {/* PDF */}
           <button
-            onClick={() => alert('Exporting to PDF... (Dummy Action)')}
+            onClick={() => showInfoToast('Preparing PDF export...')}
             className="flex flex-col items-center gap-2 group"
           >
             <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm transition group-hover:border-red-400 group-hover:bg-red-50">

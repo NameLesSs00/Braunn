@@ -25,6 +25,39 @@ export type PaginatedResponse<T> = {
 }
 
 import { getAccessToken, clearAuth } from '../utils/authUtils'
+import { scheduleAutoErrorToast, scheduleAutoSuccessToast } from '../ui/toastFeedback'
+
+function isMutationFeedbackCandidate(method: HttpMethod, path: string): boolean {
+  if (method === 'GET') return false
+  const lower = path.toLowerCase()
+  const excluded = [
+    '/authenticate',
+    '/auth/',
+    '/rt/auth',
+    '/login',
+    '/logout',
+    '/evaluate',
+    '/preview',
+    '/calculate',
+    '/search',
+    '/validate',
+  ]
+  return !excluded.some((fragment) => lower.includes(fragment))
+}
+
+function defaultSuccessLabelForMethod(method: HttpMethod): string {
+  switch (method) {
+    case 'POST':
+      return 'Action completed successfully'
+    case 'PUT':
+    case 'PATCH':
+      return 'Updated successfully'
+    case 'DELETE':
+      return 'Deleted successfully'
+    default:
+      return 'Operation completed'
+  }
+}
 
 export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
@@ -90,12 +123,22 @@ export async function apiRequest<T>({ method, path, body, signal }: RequestOptio
     headers['Content-Type'] = 'application/json'
   }
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
-    signal,
-  })
+  const trackFeedback = isMutationFeedbackCandidate(method, path)
+
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
+      signal,
+    })
+  } catch (networkErr: any) {
+    if (trackFeedback && !signal?.aborted && networkErr?.name !== 'AbortError') {
+      scheduleAutoErrorToast(networkErr, 'Network error. Please try again.', 'api')
+    }
+    throw networkErr
+  }
 
   console.log(`[API] response ${res.status} from ${url}`)
 
@@ -144,14 +187,44 @@ export async function apiRequest<T>({ method, path, body, signal }: RequestOptio
         : errorMessage
           ? errorMessage
           : `Request failed (${res.status})`
+    if (trackFeedback && res.status !== 401 && !signal?.aborted) {
+      scheduleAutoErrorToast(message, 'Operation failed', 'api')
+    }
     throw new Error(message)
   }
 
   if (res.status === 204) {
+    if (trackFeedback && !signal?.aborted) {
+      scheduleAutoSuccessToast(defaultSuccessLabelForMethod(method), 'api')
+    }
     return undefined as T
   }
 
   const text = await res.text()
-  if (!text) return undefined as T
-  return JSON.parse(text) as T
+  if (!text) {
+    if (trackFeedback && !signal?.aborted) {
+      scheduleAutoSuccessToast(defaultSuccessLabelForMethod(method), 'api')
+    }
+    return undefined as T
+  }
+  const parsed = JSON.parse(text) as T
+  if (trackFeedback && !signal?.aborted && parsed && typeof parsed === 'object') {
+    const p = parsed as any
+    const isSuccess = p.isSuccess ?? p.IsSuccess
+    if (isSuccess === false) {
+      const errMsg = p.message || p.Message || 'Operation failed'
+      scheduleAutoErrorToast(errMsg, 'Operation failed', 'api')
+    } else {
+      const msg =
+        typeof (p.message ?? p.Message) === 'string' &&
+        (p.message ?? p.Message).trim() &&
+        (p.message ?? p.Message).trim().toLowerCase() !== 'success'
+          ? (p.message ?? p.Message).trim()
+          : defaultSuccessLabelForMethod(method)
+      scheduleAutoSuccessToast(msg, 'api')
+    }
+  } else if (trackFeedback && !signal?.aborted) {
+    scheduleAutoSuccessToast(defaultSuccessLabelForMethod(method), 'api')
+  }
+  return parsed
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'motion/react'
 import { TabNav } from './components/TabNav'
-import { Calendar, ChevronDown, Plus, Edit2, BarChart2, Eye, MapPin, Tag } from 'lucide-react'
+import { Calendar, ChevronDown, Plus, Edit2, Eye, MapPin, Tag } from 'lucide-react'
 
 import { AddInclusionPricingPopup } from './popups/pricing/AddInclusionPricingPopup'
 import { EditInclusionPricingPopup } from './popups/pricing/EditInclusionPricingPopup'
@@ -99,6 +99,21 @@ export function PricingPage() {
       dispatch(fetchARIRatePlans())
     }
   }, [dispatch, activeTab])
+
+  const handleRefreshLocalRates = () => {
+    if (localStartDate && localEndDate && localRoomTypeId) {
+      dispatch(fetchLocalARIRates({
+        startDate: localStartDate,
+        endDate: localEndDate,
+        roomTypeId: localRoomTypeId,
+        ratePlanCode: localRatePlanCode || '',
+        roomCount: 1,
+        adults: localAdults,
+        children: localChildren,
+        extraBeds: 0,
+      }))
+    }
+  }
 
 
   const dynamicInclusionsData = useMemo(() => {
@@ -266,9 +281,9 @@ export function PricingPage() {
       </motion.div>
 
       {/* Main Content container */}
-      <motion.div variants={itemVariants} className="flex flex-col xl:flex-row gap-6 items-start pt-2">
+      <motion.div variants={itemVariants} className="pt-2">
         {/* Table Area */}
-        <div className="flex-1 w-full bg-white border border-slate-200 rounded-xl overflow-hidden shadow-[0_2px_12px_-4px_rgba(0,0,0,0.02)]">
+        <div className="w-full bg-white border border-slate-200 rounded-xl overflow-hidden shadow-[0_2px_12px_-4px_rgba(0,0,0,0.02)]">
 
           {activeTab === 'rates' && (
             <RatesSection />
@@ -435,7 +450,6 @@ export function PricingPage() {
                         <th className="px-5 py-4 font-bold text-slate-500 text-xs tracking-wider uppercase whitespace-nowrap">Extra Adult</th>
                         <th className="px-5 py-4 font-bold text-slate-500 text-xs tracking-wider uppercase whitespace-nowrap">Children Base</th>
                         <th className="px-5 py-4 font-bold text-slate-500 text-xs tracking-wider uppercase whitespace-nowrap">Final Rate</th>
-                        <th className="px-5 py-4 font-bold text-slate-500 text-xs tracking-wider uppercase whitespace-nowrap">Modified By</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -448,7 +462,7 @@ export function PricingPage() {
                                 {rate.date ? new Date(rate.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                               </td>
                               {isUnconfigured ? (
-                                <td colSpan={7} className="px-5 py-4">
+                                <td colSpan={6} className="px-5 py-4">
                                   <div className="flex items-center gap-2.5">
                                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap">
                                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
@@ -465,17 +479,13 @@ export function PricingPage() {
                                   <td className="px-5 py-4 font-semibold text-slate-600 text-sm"><span className="text-[10px] font-bold text-slate-400 mr-0.5">{rate.currency || 'EUR'}</span>{rate.extraAdultPriceAfterTax?.toLocaleString() ?? '-'}</td>
                                   <td className="px-5 py-4 font-semibold text-slate-600 text-sm"><span className="text-[10px] font-bold text-slate-400 mr-0.5">{rate.currency || 'EUR'}</span>{rate.childrenPriceAfterTax?.toLocaleString() ?? '-'}</td>
                                   <td className="px-5 py-4 font-bold text-emerald-600 text-sm"><span className="text-[10px] font-bold text-emerald-600/60 mr-0.5">{rate.currency || 'EUR'}</span>{rate.finalRateAfterTax?.toLocaleString() ?? '-'}</td>
-                                  <td className="px-5 py-4 text-xs text-slate-400">
-                                    <div className="font-medium text-slate-500">{rate.modifiedBy ?? '-'}</div>
-                                    <div>{rate.modifiedAt ? new Date(rate.modifiedAt).toLocaleDateString() : ''}</div>
-                                  </td>
                                 </>
                               )}
                             </tr>
                             {!isUnconfigured && rate.childPolicies && rate.childPolicies.length > 0 && (
                               <tr className="bg-slate-50/30">
                                 <td className="px-5 py-3 border-t border-slate-100"></td>
-                                <td colSpan={7} className="px-5 py-3 border-t border-slate-100">
+                                <td colSpan={6} className="px-5 py-3 border-t border-slate-100">
                                   <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Child Policies</div>
                                   <div className="flex flex-wrap gap-2">
                                     {rate.childPolicies.map((p, i) => (
@@ -496,7 +506,7 @@ export function PricingPage() {
                         )
                       }) : (
                         <tr>
-                          <td colSpan={8} className="px-5 py-14 text-center">
+                          <td colSpan={7} className="px-5 py-14 text-center">
                             <MapPin className="w-9 h-9 text-slate-300 mx-auto mb-3" />
                             <p className="text-slate-500 font-medium text-sm">No rates found for the selected filters.</p>
                             <p className="text-slate-400 text-xs mt-1">Try a different date range or rate plan code, or click "Add Pricing" to create one.</p>
@@ -635,89 +645,6 @@ export function PricingPage() {
             </div>
           )}
         </div>
-
-        {/* Pricing Logic Details (Fixed width Right Panel) decreased width */}
-        <div className="w-full xl:w-[270px] shrink-0 space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <BarChart2 className="w-6 h-6 text-[#1e293b]" />
-              <h2 className="text-lg font-bold text-slate-800">Pricing Logic</h2>
-            </div>
-            <p className="text-slate-500 mb-5 text-[13px] leading-relaxed font-medium">
-              Final price is calculated based on:
-            </p>
-
-            <div className="space-y-3">
-              {/* Blue Pill Card */}
-              <div className="p-3 bg-[#f0f7ff] border border-[#dbeafe] rounded-xl text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#004bb4]"></div>
-                  <span className="font-bold text-[#1e293b] text-[14px]">Room Type</span>
-                </div>
-                <p className="text-slate-500 text-[13px] pl-4 leading-relaxed">Single, Double, Twin, Triple, Suite</p>
-              </div>
-
-              {/* Green Pill Card */}
-              <div className="p-3 bg-[#f0fdf4] border border-[#dcfce7] rounded-xl text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#10b981]"></div>
-                  <span className="font-bold text-[#1e293b] text-[14px]">Guest Type</span>
-                </div>
-                <p className="text-slate-500 text-[13px] pl-4 leading-relaxed">Adult / Child pricing variations</p>
-              </div>
-
-              {/* Purple Pill Card */}
-              <div className="p-3 bg-[#faf5ff] border border-[#f3e8ff] rounded-xl text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#9333ea]"></div>
-                  <span className="font-bold text-[#1e293b] text-[14px]">Occupancy</span>
-                </div>
-                <p className="text-slate-500 text-[13px] pl-4 leading-relaxed">Number of guests + extra beds</p>
-              </div>
-
-              {/* Orange Pill Card */}
-              <div className="p-3 bg-[#fff7ed] border border-[#ffedd5] rounded-xl text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#f97316]"></div>
-                  <span className="font-bold text-[#1e293b] text-[14px]">Season</span>
-                </div>
-                <p className="text-slate-500 text-[13px] pl-4 leading-relaxed">Peak, High, Low season rates</p>
-              </div>
-
-              {/* Inclusion Pill Card */}
-              <div className="p-3 bg-[#fff1f2] border border-[#ffe4e6] rounded-xl text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></div>
-                  <span className="font-bold text-[#1e293b] text-[14px]">Inclusions</span>
-                </div>
-                <p className="text-slate-500 text-[13px] pl-4 leading-relaxed">BB, HB, FB, AI, Ultra All-Inc</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Example Preview Notice */}
-          <div className="bg-[#fbfcfd] border border-slate-200 border-dashed rounded-xl p-5 shadow-sm">
-            <h3 className="font-bold text-slate-800 mb-4 text-[13px]">Example Preview:</h3>
-            <div className="space-y-3.5 text-[13px]">
-              <div className="flex justify-between items-center text-slate-500 font-medium">
-                <span>Double Room</span>
-                <span className="font-bold text-slate-800">$180</span>
-              </div>
-              <div className="flex justify-between items-center text-slate-500 font-medium">
-                <span>Adult:</span>
-                <span className="font-bold text-[#004bb4]">$120</span>
-              </div>
-              <div className="flex justify-between items-center text-slate-500 font-medium border-b border-slate-200 pb-3">
-                <span>Child:</span>
-                <span className="font-bold text-[#10b981]">$70</span>
-              </div>
-              <div className="flex justify-between items-center pt-1.5">
-                <span className="font-bold text-slate-700">Room Price:</span>
-                <span className="font-bold text-[#004bb4] text-[15px]">$180</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </motion.div>
 
       {isAddPopupOpen && activeTab === 'inclusions' && (
@@ -736,7 +663,14 @@ export function PricingPage() {
       )}
 
       {isBulkEditPopupOpen && (
-        <BulkEditPricingPopup onClose={() => setIsBulkEditPopupOpen(false)} />
+        <BulkEditPricingPopup
+          onClose={() => setIsBulkEditPopupOpen(false)}
+          initialStartDate={localStartDate}
+          initialEndDate={localEndDate}
+          initialRoomTypeId={localRoomTypeId}
+          initialRatePlanCode={localRatePlanCode}
+          onSuccess={handleRefreshLocalRates}
+        />
       )}
 
       {isAddPopupOpen && activeTab === 'local-pricing' && (

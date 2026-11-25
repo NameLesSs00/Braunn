@@ -1,4 +1,5 @@
 import React from 'react'
+import { showInfoToast } from '../../../shared/ui/toastFeedback'
 import {
   AreaChart,
   Area,
@@ -341,10 +342,10 @@ function RevenueMarketSegmentTable() {
 function RevenueExportRow() {
   return (
     <div className="flex items-center justify-end gap-3">
-      <button onClick={() => alert('Export Excel')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-green-400 hover:bg-green-50 hover:text-green-600 transition">
+      <button onClick={() => showInfoToast('Preparing Excel export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-green-400 hover:bg-green-50 hover:text-green-600 transition">
         <MdGridOn size={18} className="text-green-600" /> Export Excel
       </button>
-      <button onClick={() => alert('Export PDF')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-red-400 hover:bg-red-50 hover:text-red-500 transition">
+      <button onClick={() => showInfoToast('Preparing PDF export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-red-400 hover:bg-red-50 hover:text-red-500 transition">
         <MdPictureAsPdf size={18} className="text-red-500" /> Export PDF
       </button>
       <button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-[#0B4EA2] hover:bg-blue-50 hover:text-[#0B4EA2] transition">

@@ -6,6 +6,7 @@ import { AssignRoomModal } from './AssignRoomModal'
 import { getHkmReceptionAssignments, completeHkmReceptionAssignment } from '../../../../shared/HKshared/api/hkmReceptionAssignmentsApi'
 import { useAppDispatch } from '../../../../store/hooks'
 import { fetchAllRooms } from '../../../../features/housekeeping/housekeepingSlice'
+import { showErrorToast, showSuccessToast, showWarningToast } from '../../../../shared/ui/toastFeedback'
 
 interface RoomCardHKProps {
   room: Room
@@ -27,17 +28,18 @@ export function RoomCardHK({ room, onRefresh }: RoomCardHKProps) {
       const assignment = res.items.find(a => a.roomId === room.id)
       
       if (!assignment) {
-        alert('Could not find active assignment for this room.')
+        showWarningToast('Could not find active assignment for this room.')
         setIsCompleting(false)
         return
       }
 
       await completeHkmReceptionAssignment(assignment.id)
+      showSuccessToast('Cleaning assignment completed', `Room ${room.number} marked as completed.`)
       onRefresh?.()
       dispatch(fetchAllRooms())
     } catch (e: any) {
       console.error('Failed to complete room:', e)
-      alert(e.message || 'Failed to complete assignment')
+      showErrorToast(e, 'Failed to complete assignment')
     } finally {
       setIsCompleting(false)
     }

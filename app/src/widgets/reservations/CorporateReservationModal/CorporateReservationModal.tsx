@@ -165,6 +165,7 @@ function Field({
   required,
   error,
   placeholder,
+  min,
 }: {
   label: string
   value: string
@@ -173,6 +174,7 @@ function Field({
   required?: boolean
   error?: string
   placeholder?: string
+  min?: string
 }) {
   return (
     <label className="block">
@@ -183,6 +185,7 @@ function Field({
       <input
         type={type}
         value={value}
+        min={min}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         className={[
@@ -797,8 +800,27 @@ export function CorporateReservationModal({ open, onClose }: { open: boolean; on
           {step === 2 ? (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field label="Check-in Date" type="date" required value={checkInDate} onChange={setCheckInDate} />
-                <Field label="Check-out Date" type="date" required value={checkOutDate} onChange={setCheckOutDate} />
+                <Field
+                  label="Check-in Date"
+                  type="date"
+                  required
+                  min={todayDate()}
+                  value={checkInDate}
+                  onChange={(v) => {
+                    setCheckInDate(v)
+                    if (v && checkOutDate && checkOutDate < v) {
+                      setCheckOutDate(v)
+                    }
+                  }}
+                />
+                <Field
+                  label="Check-out Date"
+                  type="date"
+                  required
+                  min={checkInDate && checkInDate >= todayDate() ? checkInDate : todayDate()}
+                  value={checkOutDate}
+                  onChange={setCheckOutDate}
+                />
               </div>
 
               <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4">

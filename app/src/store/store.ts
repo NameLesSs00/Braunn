@@ -83,6 +83,7 @@ import { restaurantRestaurantsReducer } from '../features/restaurant/restaurantR
 import { restaurantWarehousesReducer } from '../features/restaurant/restaurantWarehousesSlice'
 import { restaurantInventoryReducer } from '../features/restaurant/restaurantInventorySlice'
 import { restaurantMaterialRequestsReducer } from '../features/restaurant/restaurantMaterialRequestsSlice'
+import { mutationToastMiddleware } from './mutationToastMiddleware'
 export const store = configureStore({
   reducer: {
     roomTypes: roomTypesReducer,
@@ -170,6 +171,8 @@ export const store = configureStore({
     supplierFinance: supplierFinanceReducer,
     inventoryTransfers: inventoryTransfersReducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(mutationToastMiddleware),
 })
 
 export type RootState = ReturnType<typeof store.getState>

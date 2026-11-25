@@ -5,6 +5,7 @@ import { updateHkmReceptionAssignment } from '../../../../../features/HKfeatures
 import { hrEmployeesApi } from '../../../../../shared/HRMshared/api/hrEmployeesApi';
 import type { HREmployeeReadDto } from '../../../../../models/HRMmodels/HREmployee';
 import type { HkmReceptionAssignmentReadDto } from '../../../../../models/HKmodels/HkmReceptionAssignment';
+import { showErrorToast, showSuccessToast } from '../../../../../shared/ui/toastFeedback';
 
 interface EditAssignmentModalProps {
   isOpen: boolean;
@@ -81,11 +82,12 @@ export function EditAssignmentModal({
         })
       ).unwrap();
 
+      showSuccessToast('Cleaning assignment updated');
       onSuccess?.();
       onClose();
     } catch (e: any) {
       console.error('Failed to update assignment:', e);
-      alert(e.message || 'Failed to update assignment');
+      showErrorToast(e, 'Failed to update assignment');
     } finally {
       setIsSubmitting(false);
     }

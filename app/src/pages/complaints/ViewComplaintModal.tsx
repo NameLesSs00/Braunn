@@ -5,6 +5,7 @@ import { Modal } from '../../shared/ui/Modal'
 import { useAppDispatch } from '../../store/hooks'
 import { updateComplaintStatus } from '../../features/frontOfficeComplaints/frontOfficeComplaintsSlice'
 import type { FrontOfficeComplaintReadDto, ComplaintStatus } from '../../models/FrontOfficeComplaint'
+import { showErrorToast, showSuccessToast } from '../../shared/ui/toastFeedback'
 
 type Props = {
   complaint: FrontOfficeComplaintReadDto | null
@@ -86,10 +87,11 @@ export function ViewComplaintModal({ complaint, onClose }: Props) {
           resolutionNotes: resolutionNotes || undefined,
         }
       })).unwrap()
+      showSuccessToast('Complaint updated successfully')
       onClose()
     } catch (e) {
       console.error('Failed to update complaint', e)
-      alert('Failed to update complaint')
+      showErrorToast(e, 'Failed to update complaint')
     } finally {
       setIsSaving(false)
     }

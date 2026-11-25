@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ChevronDown, Search, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Loader2, Search, Sparkles, Users } from 'lucide-react'
 import { routes } from '../../shared/lib/routes'
+import { showInfoToast, showSuccessToast, showWarningToast } from '../../shared/ui/toastFeedback'
 
 type Guest = {
   id: number
@@ -15,10 +16,11 @@ type Room = {
   number: string
   floor: string
   type: string
+  status: string
   preAssignedTo?: string
 }
 
-const guests: Guest[] = [
+const initialGuests: Guest[] = [
   { id: 1, name: 'Michael Brown', roomType: 'Double' },
   { id: 2, name: 'Michael Brown', roomType: 'Double' },
   { id: 3, name: 'Michael Brown', roomType: 'Double' },
@@ -29,25 +31,39 @@ const guests: Guest[] = [
   { id: 8, name: 'Sarah Johnson', roomType: 'Double', roomNumber: '105' },
 ]
 
-const rooms: Room[] = [
-  { id: 101, number: '101', floor: 'Floor 1', type: 'Single' },
-  { id: 102, number: '102', floor: 'Floor 1', type: 'Single' },
-  { id: 103, number: '103', floor: 'Floor 1', type: 'Single' },
-  { id: 104, number: '104', floor: 'Floor 1', type: 'Single' },
-  { id: 105, number: '105', floor: 'Floor 1', type: 'Single', preAssignedTo: 'Sarah Johnson' },
-  { id: 106, number: '106', floor: 'Floor 1', type: 'Single' },
-  { id: 107, number: '107', floor: 'Floor 1', type: 'Single' },
-  { id: 108, number: '108', floor: 'Floor 1', type: 'Single' },
-  { id: 109, number: '109', floor: 'Floor 1', type: 'Single', preAssignedTo: 'Sarah Johnson' },
+const initialRooms: Room[] = [
+  { id: 101, number: '101', floor: 'Floor 1', type: 'Single', status: 'Vacant Clean' },
+  { id: 102, number: '102', floor: 'Floor 1', type: 'Single', status: 'Vacant Clean' },
+  { id: 103, number: '103', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
+  { id: 104, number: '104', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
+  { id: 105, number: '105', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean', preAssignedTo: 'Sarah Johnson' },
+  { id: 106, number: '106', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
+  { id: 107, number: '107', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
+  { id: 108, number: '108', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
+  { id: 109, number: '109', floor: 'Floor 1', type: 'Double', status: 'Vacant Clean' },
 ]
 
-function GuestRow({ guest }: { guest: Guest }) {
+function GuestRow({
+  guest,
+  selected,
+  onSelect,
+}: {
+  guest: Guest
+  selected: boolean
+  onSelect: () => void
+}) {
   const isAssigned = Boolean(guest.roomNumber)
 
   return (
     <button
       type="button"
-      className="flex min-h-[74px] w-full items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 text-left transition-colors hover:border-[#0B4EA2]/30 hover:bg-[#F8FBFF]"
+      onClick={onSelect}
+      className={[
+        'flex min-h-[74px] w-full items-center gap-4 rounded-lg border px-4 text-left transition-colors',
+        selected
+          ? 'border-[#0B4EA2] bg-[#EFF6FF] ring-1 ring-[#0B4EA2]/20'
+          : 'border-slate-200 bg-white hover:border-[#0B4EA2]/30 hover:bg-[#F8FBFF]',
+      ].join(' ')}
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500">
         <Users className="h-5 w-5" />
@@ -80,17 +96,31 @@ function GuestRow({ guest }: { guest: Guest }) {
   )
 }
 
-function RoomCard({ room }: { room: Room }) {
+function RoomCard({
+  room,
+  assignedToSelected,
+  onSelect,
+}: {
+  room: Room
+  assignedToSelected: boolean
+  onSelect: () => void
+}) {
   return (
     <button
       type="button"
-      className="min-h-[146px] rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-left transition-colors hover:border-emerald-400 hover:bg-emerald-50"
+      onClick={onSelect}
+      className={[
+        'min-h-[146px] rounded-lg border p-4 text-left transition-all',
+        assignedToSelected
+          ? 'border-[#0B4EA2] bg-[#EFF6FF] ring-2 ring-[#0B4EA2]/20'
+          : 'border-emerald-200 bg-emerald-50/70 hover:border-emerald-400 hover:bg-emerald-50',
+      ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="text-[26px] font-bold leading-none text-slate-800">{room.number}</div>
         <div className="mt-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-emerald-700">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Vacant Clean
+          {room.status}
         </div>
       </div>
       <div className="mt-3 text-sm text-slate-500">{room.floor}</div>
@@ -107,15 +137,105 @@ function RoomCard({ room }: { room: Room }) {
 
 export function GroupRoomAllocationPage() {
   const [query, setQuery] = useState('')
+  const [roomTypeFilter, setRoomTypeFilter] = useState('')
+  const [floorFilter, setFloorFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [guestsList, setGuestsList] = useState<Guest[]>(initialGuests)
+  const [selectedGuestId, setSelectedGuestId] = useState<number>(initialGuests[0]?.id ?? 1)
+  const [isConfirming, setIsConfirming] = useState(false)
+
+  const selectedGuest = useMemo(
+    () => guestsList.find((g) => g.id === selectedGuestId) ?? null,
+    [guestsList, selectedGuestId],
+  )
+
+  const roomsWithAssignments = useMemo(() => {
+    const byRoomNumber = new Map<string, string>()
+    guestsList.forEach((g) => {
+      if (g.roomNumber) byRoomNumber.set(g.roomNumber, g.name)
+    })
+    return initialRooms.map((r) => ({
+      ...r,
+      preAssignedTo: byRoomNumber.get(r.number),
+    }))
+  }, [guestsList])
 
   const filteredRooms = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return rooms
-    return rooms.filter((room) => room.number.includes(q) || room.type.toLowerCase().includes(q))
-  }, [query])
+    return roomsWithAssignments.filter((room) => {
+      if (q && !room.number.includes(q) && !room.type.toLowerCase().includes(q)) return false
+      if (roomTypeFilter && room.type !== roomTypeFilter) return false
+      if (floorFilter && room.floor !== floorFilter) return false
+      if (statusFilter && room.status !== statusFilter) return false
+      return true
+    })
+  }, [floorFilter, query, roomTypeFilter, roomsWithAssignments, statusFilter])
 
-  const assignedCount = guests.filter((guest) => guest.roomNumber).length
-  const unassignedCount = guests.length - assignedCount
+  const assignedCount = guestsList.filter((guest) => guest.roomNumber).length
+  const unassignedCount = guestsList.length - assignedCount
+
+  const handleAssignRoom = (room: Room) => {
+    if (!selectedGuest) {
+      showWarningToast('Select a guest row first before choosing a room.')
+      return
+    }
+    const assignedToOther = guestsList.find(
+      (g) => g.id !== selectedGuest.id && g.roomNumber === room.number,
+    )
+    if (assignedToOther) {
+      showWarningToast(`Room ${room.number} is already assigned to ${assignedToOther.name}.`)
+      return
+    }
+
+    const nextGuests = guestsList.map((g) =>
+      g.id === selectedGuest.id ? { ...g, roomNumber: room.number } : g,
+    )
+    setGuestsList(nextGuests)
+    showSuccessToast(`Room ${room.number} assigned`, `Assigned to ${selectedGuest.name}`)
+
+    const nextUnassigned = nextGuests.find((g) => g.id !== selectedGuest.id && !g.roomNumber)
+    if (nextUnassigned) {
+      setSelectedGuestId(nextUnassigned.id)
+    }
+  }
+
+  const handleAutoAssign = () => {
+    const usedRooms = new Set(guestsList.map((g) => g.roomNumber).filter(Boolean) as string[])
+    let autoAssigned = 0
+    const nextGuests = guestsList.map((guest) => {
+      if (guest.roomNumber) return guest
+      const match =
+        initialRooms.find((r) => r.type === guest.roomType && !usedRooms.has(r.number)) ??
+        initialRooms.find((r) => !usedRooms.has(r.number))
+      if (match) {
+        usedRooms.add(match.number)
+        autoAssigned += 1
+        return { ...guest, roomNumber: match.number }
+      }
+      return guest
+    })
+    setGuestsList(nextGuests)
+    if (autoAssigned > 0) {
+      showSuccessToast(`Auto-assigned ${autoAssigned} room${autoAssigned === 1 ? '' : 's'}`)
+    } else {
+      showInfoToast('All guests already have assigned rooms')
+    }
+  }
+
+  const handleConfirmAllocation = () => {
+    if (assignedCount === 0) {
+      showWarningToast('Please assign at least one room before confirming.')
+      return
+    }
+    setIsConfirming(true)
+    setTimeout(() => {
+      setIsConfirming(false)
+      showSuccessToast(
+        'Group room allocation confirmed',
+        `${assignedCount} of ${guestsList.length} guest rooms allocated.`,
+      )
+    }, 300)
+  }
 
   const selectClass =
     'h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 pr-9 text-sm text-slate-500 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10'
@@ -150,15 +270,20 @@ export function GroupRoomAllocationPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#0B4EA2] bg-white px-4 text-sm font-semibold text-[#0B4EA2] transition-colors hover:bg-[#EEF4FF]"
+              onClick={handleAutoAssign}
+              disabled={isConfirming}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#0B4EA2] bg-white px-4 text-sm font-semibold text-[#0B4EA2] transition-colors hover:bg-[#EEF4FF] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               Auto Assign Rooms
             </button>
             <button
               type="button"
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-[#0B4EA2] px-8 text-sm font-semibold text-white transition-colors hover:bg-[#093d81]"
+              onClick={handleConfirmAllocation}
+              disabled={isConfirming}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#0B4EA2] px-8 text-sm font-semibold text-white transition-colors hover:bg-[#093d81] disabled:opacity-60"
             >
+              {isConfirming ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Confirm Allocation
             </button>
           </div>
@@ -167,10 +292,15 @@ export function GroupRoomAllocationPage() {
         <div className="mt-8 grid gap-8 xl:grid-cols-[396px_minmax(0,1fr)]">
           <div className="min-w-0">
             <p className="mb-8 text-[15px] text-slate-800">Select a guest then choose an available room</p>
-            <h3 className="mb-4 text-base font-bold text-slate-800">Guests List ({guests.length})</h3>
+            <h3 className="mb-4 text-base font-bold text-slate-800">Guests List ({guestsList.length})</h3>
             <div className="space-y-5">
-              {guests.map((guest) => (
-                <GuestRow key={guest.id} guest={guest} />
+              {guestsList.map((guest) => (
+                <GuestRow
+                  key={guest.id}
+                  guest={guest}
+                  selected={guest.id === selectedGuestId}
+                  onSelect={() => setSelectedGuestId(guest.id)}
+                />
               ))}
             </div>
           </div>
@@ -187,17 +317,39 @@ export function GroupRoomAllocationPage() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               </div>
 
-              {['Room Type', 'Floor', 'Room Status'].map((label) => (
-                <label key={label} className="space-y-2">
-                  <span className="block text-xs font-medium text-slate-700">{label}</span>
-                  <span className="relative block">
-                    <select className={selectClass} defaultValue="">
-                      <option value="">select</option>
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  </span>
-                </label>
-              ))}
+              <label className="space-y-2">
+                <span className="block text-xs font-medium text-slate-700">Room Type</span>
+                <span className="relative block">
+                  <select className={selectClass} value={roomTypeFilter} onChange={(e) => setRoomTypeFilter(e.target.value)}>
+                    <option value="">All Types</option>
+                    <option value="Single">Single</option>
+                    <option value="Double">Double</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                </span>
+              </label>
+
+              <label className="space-y-2">
+                <span className="block text-xs font-medium text-slate-700">Floor</span>
+                <span className="relative block">
+                  <select className={selectClass} value={floorFilter} onChange={(e) => setFloorFilter(e.target.value)}>
+                    <option value="">All Floors</option>
+                    <option value="Floor 1">Floor 1</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                </span>
+              </label>
+
+              <label className="space-y-2">
+                <span className="block text-xs font-medium text-slate-700">Room Status</span>
+                <span className="relative block">
+                  <select className={selectClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="">All Statuses</option>
+                    <option value="Vacant Clean">Vacant Clean</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                </span>
+              </label>
             </div>
 
             <h3 className="mt-8 text-base font-semibold uppercase text-slate-500">
@@ -205,7 +357,12 @@ export function GroupRoomAllocationPage() {
             </h3>
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               {filteredRooms.map((room) => (
-                <RoomCard key={room.id} room={room} />
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  assignedToSelected={Boolean(selectedGuest?.roomNumber && selectedGuest.roomNumber === room.number)}
+                  onSelect={() => handleAssignRoom(room)}
+                />
               ))}
             </div>
           </div>

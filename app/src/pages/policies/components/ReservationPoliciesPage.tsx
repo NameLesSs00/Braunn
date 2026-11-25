@@ -461,6 +461,7 @@ export function ReservationPoliciesPage<TSettings extends Record<string, any>>({
       }, settings)
       const saved = await config.updatePolicy(fullPolicy.id, payload)
       handleSaved(saved)
+      appAlert.fire('Success', `Policy ${saved.isActive ? 'activated' : 'deactivated'} successfully.`, 'success')
     } catch (err) {
       appAlert.fire('Error', err instanceof Error ? err.message : 'Could not update policy status.', 'error')
     } finally {

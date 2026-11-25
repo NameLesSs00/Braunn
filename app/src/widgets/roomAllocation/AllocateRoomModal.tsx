@@ -6,6 +6,7 @@ import { useAppDispatch } from '../../shared/apis/hooks'
 import { assignReservationRoom } from '../../features/ops/opsSlice'
 import { getPmsReservationFolio } from '../../shared/apis/PmsReservation'
 import { getRoomsAvailability } from '../../shared/apis/roomsApi'
+import { showErrorToast, showSuccessToast, withBatchFeedback } from '../../shared/ui/toastFeedback'
 import type { PmsReservationDetails, PmsReservationRoom } from '../../models/PmsReservation'
 import type { RoomAvailability } from '../../models/Room'
 
@@ -191,18 +192,43 @@ export function AllocateRoomModal({ open, onClose, onAssigned, reservation }: Pr
     if (!allRowsAssigned || !hasPendingChanges) return
     setIsAssigning(true)
     try {
-      for (const row of rows) {
+      const pendingRows = rows.filter((row) => {
         const selectedRoomId = selectedRoomIds[row.reservationRoomId]
-        if (!selectedRoomId || selectedRoomId === row.roomId) continue
-        await dispatch(assignReservationRoom({
-          reservationRoomId: row.reservationRoomId,
-          roomId: selectedRoomId,
-        })).unwrap()
+        return Boolean(selectedRoomId && selectedRoomId !== row.roomId)
+      })
+
+      const assignedNumbers = await withBatchFeedback(async () => {
+        const nums: string[] = []
+        for (const row of pendingRows) {
+          const selectedRoomId = selectedRoomIds[row.reservationRoomId]
+          if (!selectedRoomId) continue
+          await dispatch(assignReservationRoom({
+            reservationRoomId: row.reservationRoomId,
+            roomId: selectedRoomId,
+          })).unwrap()
+          const matchedRoom = (availabilityByRow[row.reservationRoomId] ?? []).find((r) => r.roomId === selectedRoomId)
+          if (matchedRoom?.roomNumber) nums.push(matchedRoom.roomNumber)
+        }
+        return nums
+      })
+
+      const guestLabel = reservation.guestName ? ` for ${reservation.guestName}` : ''
+      if (pendingRows.length === 1) {
+        const roomLabel = assignedNumbers[0] ? `Room ${assignedNumbers[0]}` : 'Room'
+        showSuccessToast('Room assigned successfully', `${roomLabel} assigned${guestLabel}.`)
+      } else {
+        showSuccessToast(
+          `${pendingRows.length} rooms assigned successfully`,
+          assignedNumbers.length > 0
+            ? `Rooms ${assignedNumbers.join(', ')} allocated${guestLabel}.`
+            : `All selected rooms allocated${guestLabel}.`,
+        )
       }
+
       onAssigned?.()
       onClose()
     } catch (e) {
-      alert('Failed to assign room: ' + (typeof e === 'string' ? e : e instanceof Error ? e.message : 'Unknown error'))
+      showErrorToast(e, 'Failed to assign room')
     } finally {
       setIsAssigning(false)
     }
@@ -384,8 +410,19 @@ export function AllocateRoomModal({ open, onClose, onAssigned, reservation }: Pr
                       key={room.roomId}
                       type="button"
                       onClick={() => {
-                        if (!activeRow) return
-                        setSelectedRoomIds((prev) => ({ ...prev, [activeRow.reservationRoomId]: room.roomId }))
+                        if (!activeRow || isAssigning) return
+                        const nextSelected = { ...selectedRoomIds, [activeRow.reservationRoomId]: room.roomId }
+                        setSelectedRoomIds(nextSelected)
+                        // Auto-advance to the next unassigned row for faster multi-room allocation
+                        const nextUnassigned = rows.find(
+                          (r) =>
+                            r.reservationRoomId !== activeRow.reservationRoomId &&
+                            !hasAssignedRoom(r) &&
+                            !nextSelected[r.reservationRoomId],
+                        )
+                        if (nextUnassigned) {
+                          setActiveRowId(nextUnassigned.reservationRoomId)
+                        }
                       }}
                       className="relative flex h-[130px] flex-col justify-between rounded-xl border-2 p-4 text-left transition-all"
                       style={{

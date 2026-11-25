@@ -19,12 +19,13 @@ type FieldProps = {
   placeholder?: string
   as?: 'input' | 'select'
   type?: string
+  min?: string
   options?: { value: string; label: string }[]
   value?: string | number
   onChange?: (value: string) => void
 }
 
-function Field({ label, required, placeholder, as = 'input', type = 'text', options, value, onChange }: FieldProps) {
+function Field({ label, required, placeholder, as = 'input', type = 'text', min, options, value, onChange }: FieldProps) {
   const base = 'h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2] transition-colors'
 
   return (
@@ -50,6 +51,7 @@ function Field({ label, required, placeholder, as = 'input', type = 'text', opti
         <input
           className={base}
           type={type}
+          min={min}
           placeholder={placeholder}
           value={value as string | number}
           onChange={(e) => onChange?.(e.target.value)}
@@ -211,13 +213,36 @@ export function OtaReservationStep2({ value, onChange }: Props) {
     onChange({ comments: value.comments.filter((c: OtaComment) => c.id !== id) })
   }
 
+  const todayStr = new Date().toISOString().split('T')[0]
+  const checkOutMin = value.timeSpanStart && value.timeSpanStart >= todayStr ? value.timeSpanStart : todayStr
+
   return (
     <div className="space-y-5">
       {/* ── Time Span ── */}
       <Section title="Stay Duration" icon={MdDateRange} iconBg="bg-blue-100">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label="Check-in Date" required type="date" value={value.timeSpanStart} onChange={(v) => onChange({ timeSpanStart: v })} />
-          <Field label="Check-out Date" required type="date" value={value.timeSpanEnd} onChange={(v) => onChange({ timeSpanEnd: v })} />
+          <Field
+            label="Check-in Date"
+            required
+            type="date"
+            min={todayStr}
+            value={value.timeSpanStart}
+            onChange={(v) => {
+              const patch: any = { timeSpanStart: v }
+              if (v && value.timeSpanEnd && value.timeSpanEnd < v) {
+                patch.timeSpanEnd = v
+              }
+              onChange(patch)
+            }}
+          />
+          <Field
+            label="Check-out Date"
+            required
+            type="date"
+            min={checkOutMin}
+            value={value.timeSpanEnd}
+            onChange={(v) => onChange({ timeSpanEnd: v })}
+          />
         </div>
       </Section>
 

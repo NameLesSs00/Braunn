@@ -5,6 +5,7 @@ import { Modal } from './Modal';
 import { HkmInventoryItemReadDto } from '../../../../../models/HKmodels/HkmInventoryItem';
 import { getHkmInventoryItems } from '../../../../../shared/HKshared/api/hkmInventoryItemsApi';
 import { createHkmPurchase } from '../../../../../features/HKfeatures/hkmPurchases/hkmPurchasesSlice';
+import { showErrorToast, showSuccessToast, showWarningToast } from '../../../../../shared/ui/toastFeedback';
 
 interface ReorderRequestModalProps {
   isOpen: boolean;
@@ -70,7 +71,7 @@ export function ReorderRequestModal({ isOpen, onClose, initialItem }: ReorderReq
     e.preventDefault();
     const validItems = purchaseItems.filter(i => i.selectedItem && i.quantity > 0);
     if (validItems.length === 0) {
-      alert("At least one item is required");
+      showWarningToast('At least one item is required');
       return;
     }
 
@@ -87,10 +88,11 @@ export function ReorderRequestModal({ isOpen, onClose, initialItem }: ReorderReq
       };
       
       await dispatch(createHkmPurchase(payload)).unwrap();
+      showSuccessToast('Reorder request submitted successfully');
       onClose();
     } catch (error) {
       console.error(error);
-      alert("Failed to submit request.");
+      showErrorToast(error, 'Failed to submit request.');
     } finally {
       setIsLoading(false);
     }

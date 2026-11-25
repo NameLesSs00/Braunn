@@ -25,6 +25,7 @@ All relative API paths are joined onto `API_BASE_URL` (`/api`), which is proxied
   - `/login`
 - If no token is present on a non-public path, or if the upstream returns HTTP `401 Unauthorized`, `apiRequest` calls `clearAuth()` and redirects the browser to `/login`.
 - Supports both JSON bodies (`Content-Type: application/json`) and multipart file uploads (`FormData`, where browser sets the boundary automatically).
+- **Automatic Mutation Feedback Safety Net**: For non-read `POST`, `PUT`, `PATCH`, and `DELETE` requests (excluding auth and evaluation/preview endpoints), `apiRequest` schedules a fallback Sonner success or error toast (`scheduleAutoSuccessToast` / `scheduleAutoErrorToast`), which is automatically superseded if Redux middleware or the calling component fires a more specific toast.
 
 ### Response Envelope Unwrapping (`unwrapApiResponse<T>`)
 The ASP.NET backend often wraps payloads in a standard envelope (`{ isSuccess, message, data, errors }` or PascalCase `{ IsSuccess, Message, Data, Errors }`).
@@ -62,7 +63,7 @@ API modules are located in two places depending on domain evolution:
 
 ## 3. Redux Toolkit Store (`app/src/store/store.ts`)
 
-The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)) combines **84 feature slices** from `app/src/features/`. Typed hooks (`useAppDispatch`, `useAppSelector`) are exported from [hooks.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/hooks.ts).
+The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)) combines **84 feature slices** from `app/src/features/` and attaches `mutationToastMiddleware` ([mutationToastMiddleware.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/mutationToastMiddleware.ts)) to automatically surface Sonner feedback for any fulfilled or rejected mutation thunk when not manually handled by the UI. Typed hooks (`useAppDispatch`, `useAppSelector`) are exported from [hooks.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/hooks.ts).
 
 ### Store Slices by Domain
 

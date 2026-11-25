@@ -257,10 +257,21 @@ export function NewReservationModal({
       const nights = Number.parseInt(draft.nights, 10)
       const checkIn = draft.checkInDate ? new Date(draft.checkInDate) : null
       const checkOut = draft.checkOutDate ? new Date(draft.checkOutDate) : null
+      const todayStr = new Date().toISOString().split('T')[0]
 
-      if (!hasText(draft.checkInDate)) addError('checkInDate', 'Check-in Date')
-      if (!hasText(draft.checkOutDate)) addError('checkOutDate', 'Check-out Date')
-      if (checkIn && checkOut && checkOut <= checkIn) addError('checkOutDate', 'Check-out Date must be after Check-in Date')
+      if (!hasText(draft.checkInDate)) {
+        addError('checkInDate', 'Check-in Date')
+      } else if (draft.checkInDate < todayStr) {
+        addError('checkInDate', 'Check-in Date cannot be in the past')
+      }
+
+      if (!hasText(draft.checkOutDate)) {
+        addError('checkOutDate', 'Check-out Date')
+      } else if (draft.checkOutDate < todayStr) {
+        addError('checkOutDate', 'Check-out Date cannot be in the past')
+      } else if (checkIn && checkOut && checkOut <= checkIn) {
+        addError('checkOutDate', 'Check-out Date must be after Check-in Date')
+      }
       if (!Number.isFinite(nights) || nights <= 0) addError('nights', 'Nights')
       if (validRooms.length !== draft.rooms.length || validRooms.length === 0) addError('rooms', 'Room Type and Room Count')
       if (!hasText(draft.rateCode)) addError('rateCode', 'Rate Code')

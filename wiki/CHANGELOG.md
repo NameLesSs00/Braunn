@@ -25,6 +25,108 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-11-24] - Redesigned Check-In Payment UI & Wired Real Folio Payment Submission
+- **Type**: `Feature` | `Fix` | `UI/UX`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+- **Files Changed**:
+  - [app/src/widgets/reservations/CheckInProcessModal/CheckInProcessModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/CheckInProcessModal/CheckInProcessModal.tsx)
+  - [app/src/widgets/reservations/CheckInProcessModal/types.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/CheckInProcessModal/types.ts)
+  - [app/src/pages/reservations/pupops/CheckInProcessPopup.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/reservations/pupops/CheckInProcessPopup.tsx)
+- **Summary**:
+  - Replaced the broken Step 2 `Additional Payment (Optional)` UI (which had duplicate `$` / `Paid amount` fields and lowercase method values) with a clean `Collect Payment (Optional)` card supporting Cash/Card/Online, Payment/Deposit type, optional reference, split payments, one-click `Pay Full Balance`, and live remaining balance calculation.
+  - Wired `onSubmitPayments` in `CheckInProcessPopup.tsx` to post payments directly via `POST /reservations/{id}/finance/payments` (`createReservationPayment`), refresh the guest folio & local reservation state, and show Sonner toast feedback.
+  - Mapped accurate folio charges, taxes, discounts, `paidAmount`, and `remainingBalance` into `CheckInProcessModal`, prevented double-charging on Back navigation, and fixed the modal's `useEffect` from overwriting real stay dates on the Digital Access Card.
+- **Wiki Pages Updated**:
+  - [wiki/modules/01-pms-front-office.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+
+---
+
+### [2026-11-24] - App-Wide Sonner Action Feedback, Room Allocation UX & Zero Native Alerts
+- **Type**: `Feature` | `UI/UX` | `Refactor`
+- **Module(s)**: All Modules (`01` through `10`), [state-and-api](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md), [routing-i18n-ui](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/routing-i18n-ui.md), [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+- **Files Changed**:
+  - [app/src/shared/ui/toastFeedback.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/toastFeedback.ts)
+  - [app/src/shared/ui/AppAlert.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/AppAlert.tsx)
+  - [app/src/store/mutationToastMiddleware.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/mutationToastMiddleware.ts)
+  - [app/src/store/store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)
+  - [app/src/shared/apis/apiClient.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/apiClient.ts)
+  - [app/src/widgets/roomAllocation/AllocateRoomModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/roomAllocation/AllocateRoomModal.tsx)
+  - [app/src/pages/roomAllocation/GroupRoomAllocationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/roomAllocation/GroupRoomAllocationPage.tsx)
+  - Front Office & Policy popups (`CheckInProcessPopup.tsx`, `CheckOutProcessPopup.tsx`, `MoveRoomModal.tsx`, `ExtendStayPopup.tsx`, `CancelReservationProcessPopup.tsx`, `ReservationDetailsPopup.tsx`, `ViewComplaintModal.tsx`, `ReservationPoliciesPage.tsx`)
+  - Housekeeping, Laundry & Reports (`AssignRoomModal.tsx`, `RoomCardHK.tsx`, `EditAssignmentModal.tsx`, `CleaningTasksHKPage.tsx`, `ReorderRequestModal.tsx`, `LaundryReorderRequestModal.tsx`, and 6 `pages/reports/components/*.tsx` files)
+- **Summary**:
+  - Built a 3-tier deduplicated Sonner feedback system: component manual toasts take priority (`toastFeedback.ts` + `withBatchFeedback`), backed by `mutationToastMiddleware.ts` for all Redux mutation thunks and `apiClient.ts` for direct `POST`/`PUT`/`PATCH`/`DELETE` calls.
+  - Upgraded `AllocateRoomModal.tsx` with Sonner success/error feedback, batch suppression for multi-room assignment, and auto-advance to the next unassigned row upon room selection.
+  - Wired interactive guest/room selection, filters, Auto Assign, and Confirm Allocation with Sonner feedback in `GroupRoomAllocationPage.tsx`.
+  - Eliminated all 22 remaining native `window.alert()` calls and 1 `window.confirm()` call across PMS, Housekeeping, Laundry, and Reports.
+- **Wiki Pages Updated**:
+  - [wiki/architecture/state-and-api.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md)
+  - [wiki/architecture/routing-i18n-ui.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/routing-i18n-ui.md)
+  - [wiki/modules/01-pms-front-office.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+
+---
+
+### [2026-11-24] - Converted Nights in Stay Details to Calculated View-Only Field
+- **Type**: `UI/UX` | `Fix`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+- **Files Changed**:
+  - [app/src/widgets/reservations/NewReservationModal/steps/NewReservationStep2.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/NewReservationModal/steps/NewReservationStep2.tsx)
+- **Summary**:
+  - Made the Nights input in the Stay Details step non-editable/view-only (`readOnly`, `tabIndex={-1}`).
+  - Styled with a darker background (`bg-slate-100/90`), hidden text cursor/caret (`caret-transparent`), non-selectable text (`select-none`), and default cursor (`cursor-default`).
+  - Nights continues to calculate automatically from the selected check-in and check-out dates.
+- **Wiki Pages Updated**:
+  - [wiki/modules/01-pms-front-office.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+
+---
+
+### [2026-11-24] - Enforced Future/Present Date Selection in Reservation Flows
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md), [03-corporate-groups-sales](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/03-corporate-groups-sales.md)
+- **Files Changed**:
+  - [app/src/widgets/reservations/NewReservationModal/steps/NewReservationStep2.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/NewReservationModal/steps/NewReservationStep2.tsx)
+  - [app/src/widgets/reservations/NewReservationModal/NewReservationModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/NewReservationModal/NewReservationModal.tsx)
+  - [app/src/widgets/reservations/CorporateReservationModal/CorporateReservationModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/CorporateReservationModal/CorporateReservationModal.tsx)
+  - [app/src/widgets/reservations/OtaReservationModal/OtaReservationStep2.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/reservations/OtaReservationModal/OtaReservationStep2.tsx)
+- **Summary**:
+  - Disallowed selecting past dates in the Stay Details step of the Local Reservation flow (`NewReservationStep2.tsx`).
+  - Added HTML5 `min={todayStr}` to the Check-in Date picker, and `min={checkInDate || todayStr}` to the Check-out Date picker (with auto-adjustment of check-out if check-in moves past it).
+  - Added server/form validation in `NewReservationModal.tsx` ensuring Check-in and Check-out dates cannot precede today's date (`YYYY-MM-DD`).
+  - Extended the same past-date guard to `CorporateReservationModal.tsx` and `OtaReservationStep2.tsx`.
+- **Wiki Pages Updated**:
+  - [wiki/modules/01-pms-front-office.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+
+---
+
+### [2026-11-24] - Streamlined Pricing Page Layout & Cleaned Up Local Pricing Table
+- **Type**: `UI/UX` | `Refactor`
+- **Module(s)**: [02-rooms-rates-pricing](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/02-rooms-rates-pricing.md)
+- **Files Changed**:
+  - [app/src/pages/salesRevenue/PricingPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/salesRevenue/PricingPage.tsx)
+- **Summary**:
+  - Removed redundant "Modified By" column from the Local Pricing rates table and adjusted row colSpans.
+  - Removed the static "Pricing Logic" breakdown and "Example Preview" right-hand sidebar cards.
+  - Expanded the rates and pricing tables to 100% full container width, maximizing usable space.
+- **Wiki Pages Updated**:
+  - [wiki/modules/02-rooms-rates-pricing.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/02-rooms-rates-pricing.md)
+
+---
+
+### [2026-11-24] - Refined Bulk Edit Rates Popup (Single Room Select, Direct Visible Inputs & Clean English)
+- **Type**: `Refactor` | `UI/UX`
+- **Module(s)**: [02-rooms-rates-pricing](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/02-rooms-rates-pricing.md)
+- **Files Changed**:
+  - [app/src/pages/salesRevenue/popups/pricing/BulkEditPricingPopup.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/salesRevenue/popups/pricing/BulkEditPricingPopup.tsx)
+- **Summary**:
+  - Simplified Room selection from multi-select checkboxes to a single Room Type dropdown selector, aligning 1-to-1 with the endpoint payload (`roomTypeId: string`).
+  - Flattened "Advanced Pricing Options" (Extra Adult Price, Children Price, Tax Percentage) so they are directly visible input fields on the form without any dropdown or collapsible menu.
+  - Eliminated mixed-language artifacts (removed Arabic currency symbols `﷼` / `د.إ` and dynamic translation hooks) in favor of uniform, clean English text.
+  - Fixed outer modal border artifact by removing `border-slate-100` and adding `rounded-t-xl` to the blue header to ensure perfectly seamless rounded corners without gray/white border halos.
+- **Wiki Pages Updated**:
+  - [wiki/modules/02-rooms-rates-pricing.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/02-rooms-rates-pricing.md)
+
+---
+
 ### [2026-11-24] - Eliminated `basePath` Variables in Favor of Explicit Literal Endpoint Paths
 - **Type**: `Refactor` | `API/Model`
 - **Module(s)**: All Modules (`01` through `10`), [state-and-api](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md)

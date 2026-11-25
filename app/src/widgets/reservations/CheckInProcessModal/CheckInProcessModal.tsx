@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Minus, Plus, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Plus, CheckCircle2, AlertCircle, Trash2, CreditCard, Loader2, ChevronDown } from 'lucide-react'
 
 import { Modal } from '../../../shared/ui/Modal'
 import { IconImage } from '../../../shared/ui/IconImage'
@@ -8,7 +8,7 @@ import { useAppDispatch } from '../../../shared/apis/hooks'
 import type { ReservationDraft } from '../../../features/reservations/draftSlice'
 import { assignReservationRoom } from '../../../features/ops/opsSlice'
 import { SuccessAlertModal } from '../../../shared/ui/SuccessAlertModal'
-
+import { withBatchFeedback } from '../../../shared/ui/toastFeedback'
 
 import { FaCheck } from 'react-icons/fa'
 import { LuKey } from 'react-icons/lu'
@@ -17,7 +17,32 @@ import { MdOutlineWarningAmber } from 'react-icons/md'
 import { InfoRow } from './InfoRow'
 import type { Pricing } from './types'
 import { formatDateForDisplay, formatMoney, parseNumberOrZero } from './utils'
-import type { PmsCheckInParams } from '../../../shared/apis/PmsReservation'
+import type { ReservationPaymentMethod, ReservationPaymentType } from '../../../shared/apis/PmsReservation'
+
+export type CheckInPaymentSubmission = {
+  method: ReservationPaymentMethod
+  paymentType: ReservationPaymentType
+  amount: number
+  reference: string
+}
+
+type CheckInPaymentRow = {
+  id: number
+  method: ReservationPaymentMethod
+  paymentType: ReservationPaymentType
+  amount: string
+  reference: string
+}
+
+function createEmptyPaymentRow(id: number = Date.now()): CheckInPaymentRow {
+  return {
+    id,
+    method: 'Cash',
+    paymentType: 'Payment',
+    amount: '',
+    reference: '',
+  }
+}
 
 type CheckInRoomAssignmentRow = {
   reservationRoomId: string
@@ -46,6 +71,8 @@ type Props = {
   onChange: (patch: Partial<ReservationDraft>) => void
   pricing: Pricing
   onRoomAssigned?: () => void
+  onSubmitPayments?: (payments: CheckInPaymentSubmission[]) => Promise<void>
+  submittingPayments?: boolean
   onSubmitCheckIn?: (notes?: string) => Promise<void>
   submittingCheckIn?: boolean
   checkInBlockedReason?: string
@@ -77,6 +104,8 @@ export function CheckInProcessModal({
   pricing,
   reservationDetails,
   onRoomAssigned,
+  onSubmitPayments,
+  submittingPayments = false,
   onSubmitCheckIn,
   submittingCheckIn = false,
   checkInBlockedReason,
@@ -94,7 +123,9 @@ export function CheckInProcessModal({
   const [assignAlertMessage, setAssignAlertMessage] = useState('')
   const [selectedRoomsByReservationRoom, setSelectedRoomsByReservationRoom] = useState<Record<string, string>>({})
   const [multiAssigning, setMultiAssigning] = useState(false)
-
+  const [paymentRows, setPaymentRows] = useState<CheckInPaymentRow[]>(() => [createEmptyPaymentRow()])
+  const [paymentError, setPaymentError] = useState<string | null>(null)
+  const [recordedSessionTotal, setRecordedSessionTotal] = useState(0)
 
   useEffect(() => {
     if (!open) return
@@ -102,23 +133,26 @@ export function CheckInProcessModal({
     setIdVerified(false)
     setGuestInfoConfirmed(false)
     setSelectedRoomsByReservationRoom({})
+    setPaymentRows([createEmptyPaymentRow()])
+    setPaymentError(null)
+    setRecordedSessionTotal(0)
 
-    // Set default dates: today and end of current month
-    const now = new Date()
-    const formatDate = (date: Date) => {
-      const y = date.getFullYear()
-      const m = String(date.getMonth() + 1).padStart(2, '0')
-      const d = String(date.getDate()).padStart(2, '0')
-      return `${y}-${m}-${d}`
+    // Only populate fallback dates when no stay dates are already loaded
+    if (!value.checkInDate && !reservationDetails?.checkInDate) {
+      const now = new Date()
+      const formatDate = (date: Date) => {
+        const y = date.getFullYear()
+        const m = String(date.getMonth() + 1).padStart(2, '0')
+        const d = String(date.getDate()).padStart(2, '0')
+        return `${y}-${m}-${d}`
+      }
+      const today = formatDate(now)
+      const tomorrow = formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+      onChange({
+        checkInDate: today,
+        checkOutDate: value.checkOutDate || tomorrow,
+      })
     }
-
-    const today = formatDate(now)
-    const lastDayOfMonth = formatDate(new Date(now.getFullYear(), now.getMonth() + 1, 0))
-
-    onChange({
-      checkInDate: today,
-      checkOutDate: lastDayOfMonth,
-    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -149,15 +183,17 @@ export function CheckInProcessModal({
     if (pendingMultiAssignments.length === 0) return
     setMultiAssigning(true)
     try {
-      for (const row of pendingMultiAssignments) {
-        const roomId = selectedRoomsByReservationRoom[row.reservationRoomId]
-        if (!roomId) continue
-        await dispatch(assignReservationRoom({
-          reservationRoomId: row.reservationRoomId,
-          roomId,
-          notes: '',
-        })).unwrap()
-      }
+      await withBatchFeedback(async () => {
+        for (const row of pendingMultiAssignments) {
+          const roomId = selectedRoomsByReservationRoom[row.reservationRoomId]
+          if (!roomId) continue
+          await dispatch(assignReservationRoom({
+            reservationRoomId: row.reservationRoomId,
+            roomId,
+            notes: '',
+          })).unwrap()
+        }
+      })
       setAssignAlertVariant('success')
       setAssignAlertMessage('Rooms have been allocated successfully!')
       setSelectedRoomsByReservationRoom({})
@@ -170,8 +206,6 @@ export function CheckInProcessModal({
       setAssignAlertOpen(true)
     }
   }
-
-
 
   const fullName = useMemo(() => {
     if (reservationDetails?.guestName) return reservationDetails.guestName
@@ -190,39 +224,101 @@ export function CheckInProcessModal({
   const currency = pricing.currency || '$'
   const totalAmountText = reservationDetails ? formatMoney(reservationDetails.totalAmount, currency) : formatMoney(pricing.totalAmount, currency)
 
+  const amountAlreadyPaid = useMemo(() => {
+    return Math.max(0, pricing.paidAmount ?? pricing.requiredDeposit ?? 0)
+  }, [pricing.paidAmount, pricing.requiredDeposit])
 
+  const balanceDue = useMemo(() => {
+    if (pricing.remainingBalance !== undefined) {
+      return Math.max(0, pricing.remainingBalance)
+    }
+    return Math.max(0, pricing.totalAmount - amountAlreadyPaid)
+  }, [amountAlreadyPaid, pricing.remainingBalance, pricing.totalAmount])
 
-  const remainingBalance = useMemo(() => {
-    const paid = parseNumberOrZero(value.paidAmount)
-    return Math.max(0, pricing.totalAmount - pricing.requiredDeposit - paid)
-  }, [pricing.requiredDeposit, pricing.totalAmount, value.paidAmount])
+  const payingNowTotal = useMemo(() => {
+    return paymentRows.reduce((sum, row) => sum + Math.max(0, parseNumberOrZero(row.amount)), 0)
+  }, [paymentRows])
 
-  const addOtherPaymentRow = () => {
-    const nextRow = { id: Date.now(), paymentMethod: '', paidAmount: '' }
-    onChange({ otherPayments: [...value.otherPayments, nextRow] })
+  const remainingAfterPayment = useMemo(() => {
+    return Math.max(0, balanceDue - payingNowTotal)
+  }, [balanceDue, payingNowTotal])
+
+  const addPaymentRow = () => {
+    setPaymentError(null)
+    setPaymentRows((prev) => [...prev, createEmptyPaymentRow(Date.now() + prev.length)])
   }
 
-  const updateOtherPaymentRow = (id: number, patch: Partial<{ paymentMethod: string; paidAmount: string }>) => {
-    onChange({
-      otherPayments: value.otherPayments.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+  const updatePaymentRow = (id: number, patch: Partial<CheckInPaymentRow>) => {
+    setPaymentError(null)
+    setPaymentRows((prev) => prev.map((row) => (row.id === id ? { ...row, ...patch } : row)))
+  }
+
+  const removePaymentRow = (id: number) => {
+    setPaymentError(null)
+    setPaymentRows((prev) => (prev.length > 1 ? prev.filter((row) => row.id !== id) : [createEmptyPaymentRow()]))
+  }
+
+  const handlePayFullBalance = () => {
+    setPaymentError(null)
+    if (balanceDue <= 0) return
+    setPaymentRows([
+      {
+        id: Date.now(),
+        method: paymentRows[0]?.method || 'Cash',
+        paymentType: 'Payment',
+        amount: balanceDue.toFixed(2),
+        reference: paymentRows[0]?.reference || '',
+      },
+    ])
+  }
+
+  const handleClearPayments = () => {
+    setPaymentError(null)
+    setPaymentRows([createEmptyPaymentRow()])
+  }
+
+  const handleContinueFromPayment = async () => {
+    setPaymentError(null)
+
+    const nonEmptyRows = paymentRows.filter((row) => parseNumberOrZero(row.amount) > 0)
+    const hasInvalidNegative = paymentRows.some((row) => {
+      const trimmed = row.amount.trim()
+      if (!trimmed) return false
+      const parsed = Number(trimmed)
+      return !Number.isFinite(parsed) || parsed < 0
     })
+
+    if (hasInvalidNegative) {
+      setPaymentError('Please enter valid positive payment amounts.')
+      return
+    }
+
+    if (nonEmptyRows.length > 0 && payingNowTotal > balanceDue + 0.01) {
+      setPaymentError(`Total payment (${formatMoney(payingNowTotal, currency)}) cannot exceed remaining balance (${formatMoney(balanceDue, currency)}).`)
+      return
+    }
+
+    if (nonEmptyRows.length > 0 && onSubmitPayments) {
+      const submissions: CheckInPaymentSubmission[] = nonEmptyRows.map((row) => ({
+        method: row.method,
+        paymentType: row.paymentType,
+        amount: Number(parseNumberOrZero(row.amount).toFixed(2)),
+        reference: row.reference,
+      }))
+
+      try {
+        await onSubmitPayments(submissions)
+        setRecordedSessionTotal((prev) => prev + payingNowTotal)
+        setPaymentRows([createEmptyPaymentRow()])
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to record payment. Please try again.'
+        setPaymentError(message)
+        return
+      }
+    }
+
+    setStep(3)
   }
-
-  const removeOtherPaymentRow = (id: number) => {
-    onChange({ otherPayments: value.otherPayments.filter((row) => row.id !== id) })
-  }
-
-  const otherPaymentsTotal = useMemo(() => {
-    return value.otherPayments.reduce((sum, row) => sum + parseNumberOrZero(row.paidAmount), 0)
-  }, [value.otherPayments])
-
-  const paymentProcessed = useMemo(() => {
-    return Math.max(0, parseNumberOrZero(value.paidAmount) + otherPaymentsTotal)
-  }, [otherPaymentsTotal, value.paidAmount])
-
-  const outstandingBalance = useMemo(() => {
-    return Math.max(0, pricing.totalAmount - pricing.requiredDeposit - paymentProcessed)
-  }, [paymentProcessed, pricing.requiredDeposit, pricing.totalAmount])
 
   const accessCode = useMemo(() => {
     const base = [value.phone, value.idNumber, value.email].filter(Boolean).join('-')
@@ -236,8 +332,8 @@ export function CheckInProcessModal({
       guestName: fullName,
       roomNumber,
       roomType,
-      checkInDate: value.checkInDate,
-      checkOutDate: value.checkOutDate,
+      checkInDate: reservationDetails?.checkInDate || value.checkInDate,
+      checkOutDate: reservationDetails?.checkOutDate || value.checkOutDate,
       accessCode,
     }
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
@@ -471,7 +567,6 @@ export function CheckInProcessModal({
                 </div>
               )}
 
-
               <div className="mt-8 space-y-5">
                 <div className="rounded-2xl bg-[#FFECC2] px-5 py-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
@@ -598,12 +693,13 @@ export function CheckInProcessModal({
                   </div>
                 </div>
 
+                {/* Payment Summary Card */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
                   <div className="text-sm font-semibold text-slate-800">Payment Summary</div>
-                  <div className="mt-4 grid grid-cols-1 gap-3 text-[12px] text-slate-600 md:grid-cols-2">
+                  <div className="mt-4 grid grid-cols-1 gap-3 text-[13px] text-slate-600 md:grid-cols-2">
                     {pricing.baseTotal > 0 && (
                       <div className="flex items-center justify-between">
-                        <span>Base Rate</span>
+                        <span>Room Charges</span>
                         <span className="font-semibold text-slate-800">{formatMoney(pricing.baseTotal, currency)}</span>
                       </div>
                     )}
@@ -632,133 +728,221 @@ export function CheckInProcessModal({
                       </div>
                     )}
                     <div className="flex items-center justify-between">
-                      <span>Taxes & Fees</span>
+                      <span>Taxes &amp; Fees</span>
                       <span className="font-semibold text-slate-800">{formatMoney(pricing.taxesAmount, currency)}</span>
                     </div>
+                    {pricing.discountValue > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span>Discounts</span>
+                        <span className="font-semibold text-emerald-600">-{formatMoney(pricing.discountValue, currency)}</span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between md:col-span-2 mt-2 pt-3 border-t border-slate-100">
                       <span className="font-semibold text-slate-700">Total Amount</span>
                       <span className="font-bold text-slate-900">{formatMoney(pricing.totalAmount, currency)}</span>
                     </div>
                     <div className="flex items-center justify-between md:col-span-2">
-                      <span>Deposit Paid</span>
-                      <span className="font-semibold text-emerald-600">{formatMoney(pricing.requiredDeposit, currency)}</span>
+                      <span>Amount Already Paid</span>
+                      <span className="font-semibold text-emerald-600">{formatMoney(amountAlreadyPaid, currency)}</span>
                     </div>
                     <div className="flex items-center justify-between md:col-span-2">
-                      <span>Remaining Balance</span>
-                      <span className="font-semibold text-orange-600">
-                        {formatMoney(Math.max(0, pricing.totalAmount - pricing.requiredDeposit), currency)}
+                      <span className="font-medium text-slate-700">Remaining Balance</span>
+                      <span className={['font-bold', balanceDue > 0 ? 'text-amber-600' : 'text-emerald-600'].join(' ')}>
+                        {formatMoney(balanceDue, currency)}
                       </span>
                     </div>
                   </div>
                 </div>
 
+                {/* Collect Payment Card */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                  <div className="text-sm font-semibold text-slate-800">Additional Payment (Optional)</div>
-                  <div className="mt-1 text-[12px] text-slate-500">
-                    Guest can pay the remaining balance now or at check-out
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0B4EA2]">
+                        <CreditCard className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-slate-800">Collect Payment (Optional)</h3>
+                          {recordedSessionTotal > 0 && (
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                              Recorded: {formatMoney(recordedSessionTotal, currency)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Guest can settle part or all of the balance now, or pay at check-out
+                        </p>
+                      </div>
+                    </div>
+
+                    {balanceDue > 0 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handlePayFullBalance}
+                          disabled={submittingPayments}
+                          className="h-8 rounded-lg border border-[#0B4EA2]/30 bg-blue-50 px-3 text-xs font-semibold text-[#0B4EA2] transition-colors hover:bg-blue-100 disabled:opacity-50"
+                        >
+                          Pay Full Balance ({formatMoney(balanceDue, currency)})
+                        </button>
+                        {payingNowTotal > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleClearPayments}
+                            disabled={submittingPayments}
+                            className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-5 space-y-4">
-                    <div className="space-y-2">
-                      <div className="text-[12px] font-semibold text-slate-700">$</div>
-                      <div className="relative">
-                        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">$</span>
-                        <input
-                          className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-8 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2]"
-                          value={value.paidAmount}
-                          onChange={(e) => onChange({ paidAmount: e.target.value })}
-                          placeholder="0"
-                        />
+                  {balanceDue <= 0 ? (
+                    <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                      <div>
+                        <div className="text-sm font-bold text-emerald-800">Fully Paid</div>
+                        <div className="text-xs text-emerald-700">
+                          This reservation has no outstanding balance due at check-in.
+                        </div>
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <div className="space-y-2">
-                        <div className="text-[12px] font-semibold text-slate-700">
-                          Payment Method <span className="text-red-500">*</span>
+                  ) : (
+                    <div className="mt-5 space-y-4">
+                      {paymentError && (
+                        <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+                          <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                          <span>{paymentError}</span>
                         </div>
-                        <div className="relative">
-                          <select
-                            className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-11 text-sm text-slate-500 outline-none focus:border-[#0B4EA2]"
-                            value={value.paymentMethod}
-                            onChange={(e) => onChange({ paymentMethod: e.target.value })}
+                      )}
+
+                      <div className="space-y-3">
+                        {paymentRows.map((row) => (
+                          <div
+                            key={row.id}
+                            className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1.2fr_auto] lg:items-end"
                           >
-                            <option value="">Select Payment</option>
-                            <option value="cash">Cash</option>
-                            <option value="card">Card</option>
-                            <option value="bank-transfer">Bank transfer</option>
-                          </select>
-                          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">▾</span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <div className="text-[12px] font-semibold text-slate-700">Paid amount</div>
-                        <input
-                          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2]"
-                          placeholder="Enter amount"
-                          value={value.paidAmount}
-                          onChange={(e) => onChange({ paidAmount: e.target.value })}
-                        />
-                        <div className="text-[11px] text-slate-500">Remaining {formatMoney(remainingBalance, currency)}</div>
-                      </div>
-                    </div>
-
-                    {value.otherPayments.length > 0 ? (
-                      <div className="space-y-4">
-                        {value.otherPayments.map((row) => (
-                          <div key={row.id} className="grid grid-cols-1 items-end gap-6 md:grid-cols-[1fr_1fr_44px]">
-                            <div className="space-y-2">
-                              <div className="text-[12px] font-semibold text-slate-700">Payment Method</div>
+                            <div>
+                              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Payment Method
+                              </label>
                               <div className="relative">
                                 <select
-                                  className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-11 text-sm text-slate-500 outline-none focus:border-[#0B4EA2]"
-                                  value={row.paymentMethod}
-                                  onChange={(e) => updateOtherPaymentRow(row.id, { paymentMethod: e.target.value })}
+                                  value={row.method}
+                                  disabled={submittingPayments}
+                                  onChange={(e) =>
+                                    updatePaymentRow(row.id, { method: e.target.value as ReservationPaymentMethod })
+                                  }
+                                  className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 pr-8 text-sm font-medium text-slate-800 outline-none focus:border-[#0B4EA2] disabled:bg-slate-100"
                                 >
-                                  <option value="">Select Payment</option>
-                                  <option value="cash">Cash</option>
-                                  <option value="card">Card</option>
-                                  <option value="bank-transfer">Bank transfer</option>
+                                  <option value="Cash">Cash</option>
+                                  <option value="Card">Card</option>
+                                  <option value="Online">Online</option>
                                 </select>
-                                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">▾</span>
+                                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                               </div>
                             </div>
 
-                            <div className="space-y-2">
-                              <div className="text-[12px] font-semibold text-slate-700">Paid amount</div>
+                            <div>
+                              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Payment Type
+                              </label>
+                              <div className="relative">
+                                <select
+                                  value={row.paymentType}
+                                  disabled={submittingPayments}
+                                  onChange={(e) =>
+                                    updatePaymentRow(row.id, { paymentType: e.target.value as ReservationPaymentType })
+                                  }
+                                  className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 pr-8 text-sm font-medium text-slate-800 outline-none focus:border-[#0B4EA2] disabled:bg-slate-100"
+                                >
+                                  <option value="Payment">Payment</option>
+                                  <option value="Deposit">Deposit</option>
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Amount ({currency})
+                              </label>
                               <input
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2]"
-                                placeholder="Enter amount"
-                                value={row.paidAmount}
-                                onChange={(e) => updateOtherPaymentRow(row.id, { paidAmount: e.target.value })}
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                                disabled={submittingPayments}
+                                value={row.amount}
+                                onChange={(e) => updatePaymentRow(row.id, { amount: e.target.value })}
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2] disabled:bg-slate-100"
                               />
                             </div>
 
-                            <button
-                              type="button"
-                              className="grid h-11 w-11 place-items-center rounded-xl text-slate-500 hover:bg-slate-50"
-                              aria-label="Remove"
-                              onClick={() => removeOtherPaymentRow(row.id)}
-                            >
-                              <Minus className="h-5 w-5" />
-                            </button>
+                            <div>
+                              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Reference (Optional)
+                              </label>
+                              <input
+                                type="text"
+                                placeholder="e.g. Receipt #1042"
+                                disabled={submittingPayments}
+                                value={row.reference}
+                                onChange={(e) => updatePaymentRow(row.id, { reference: e.target.value })}
+                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#0B4EA2] disabled:bg-slate-100"
+                              />
+                            </div>
+
+                            {paymentRows.length > 1 ? (
+                              <button
+                                type="button"
+                                disabled={submittingPayments}
+                                onClick={() => removePaymentRow(row.id)}
+                                className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-white text-rose-500 transition-colors hover:bg-rose-50 disabled:opacity-50"
+                                aria-label="Remove payment row"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            ) : null}
                           </div>
                         ))}
                       </div>
-                    ) : null}
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 border-b border-[#0B4EA2] pb-0.5 text-sm font-medium text-[#0B4EA2]"
-                        onClick={addOtherPaymentRow}
-                      >
-                        <Plus className="h-5 w-5" />
-                        Add Other Payment Method
-                      </button>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <button
+                          type="button"
+                          disabled={submittingPayments}
+                          onClick={addPaymentRow}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B4EA2] hover:text-[#093d81] disabled:opacity-50"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Add Split Payment
+                        </button>
+
+                        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5 text-xs">
+                          <div>
+                            <span className="text-slate-500">Balance Due: </span>
+                            <span className="font-bold text-slate-800">{formatMoney(balanceDue, currency)}</span>
+                          </div>
+                          <span className="text-slate-300">|</span>
+                          <div>
+                            <span className="text-slate-500">Paying Now: </span>
+                            <span className="font-bold text-[#0B4EA2]">{formatMoney(payingNowTotal, currency)}</span>
+                          </div>
+                          <span className="text-slate-300">|</span>
+                          <div>
+                            <span className="text-slate-500">After Payment: </span>
+                            <span className={['font-bold', remainingAfterPayment > 0 ? 'text-amber-600' : 'text-emerald-600'].join(' ')}>
+                              {formatMoney(remainingAfterPayment, currency)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -834,15 +1018,17 @@ export function CheckInProcessModal({
                   </div>
                   <div className="flex items-center gap-3 text-slate-700">
                     <div className="grid h-5 w-5 place-items-center rounded-full border border-slate-300 text-slate-400">✓</div>
-                    Payment processed: {formatMoney(paymentProcessed, currency)}
+                    Total paid on folio: {formatMoney(amountAlreadyPaid, currency)}
                   </div>
                   <div className="flex items-center gap-3 text-slate-700">
                     <div className="grid h-5 w-5 place-items-center rounded-full border border-slate-300 text-slate-400">✓</div>
                     Room assignment: {roomNumber}
                   </div>
-                  <div className="flex items-center gap-3 text-[#0B4EA2]">
-                    <div className="grid h-5 w-5 place-items-center rounded-full border border-slate-300 text-slate-500">!</div>
-                    Outstanding balance: {formatMoney(outstandingBalance, currency)}
+                  <div className={['flex items-center gap-3', balanceDue > 0 ? 'text-[#0B4EA2]' : 'text-emerald-600'].join(' ')}>
+                    <div className="grid h-5 w-5 place-items-center rounded-full border border-slate-300 text-slate-500">
+                      {balanceDue > 0 ? '!' : '✓'}
+                    </div>
+                    Outstanding balance: {formatMoney(balanceDue, currency)}
                   </div>
                 </div>
               </div>
@@ -900,11 +1086,11 @@ export function CheckInProcessModal({
                       </div>
                       <div>
                         <div className="text-white/70">Check-out</div>
-                        <div className="mt-1 text-sm font-semibold text-white">{formatDateForDisplay(value.checkOutDate) || '—'}</div>
+                        <div className="mt-1 text-sm font-semibold text-white">{checkOutDateText || '—'}</div>
                       </div>
                       <div>
                         <div className="text-white/70">Check-in</div>
-                        <div className="mt-1 text-sm font-semibold text-white">{formatDateForDisplay(value.checkInDate) || '—'}</div>
+                        <div className="mt-1 text-sm font-semibold text-white">{checkInDateText || '—'}</div>
                       </div>
                     </div>
 
@@ -977,7 +1163,8 @@ export function CheckInProcessModal({
               ) : null}
               <button
                 type="button"
-                className="h-12 rounded-xl border border-[#0B4EA2] bg-white px-16 text-sm font-semibold text-[#0B4EA2]"
+                disabled={submittingPayments || submittingCheckIn}
+                className="h-12 rounded-xl border border-[#0B4EA2] bg-white px-16 text-sm font-semibold text-[#0B4EA2] disabled:opacity-50"
                 onClick={() => {
                   if (step === 1) {
                     onClose()
@@ -991,16 +1178,16 @@ export function CheckInProcessModal({
 
               <button
                 type="button"
-                className={[
-                  'h-12 rounded-xl px-16 text-sm font-semibold',
-                  'bg-[#0B4EA2] text-white',
-                ].join(' ')}
-                disabled={step === 3 && (submittingCheckIn || Boolean(checkInBlockedReason))}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0B4EA2] px-14 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={
+                  (step === 2 && submittingPayments) ||
+                  (step === 3 && (submittingCheckIn || Boolean(checkInBlockedReason)))
+                }
                 onClick={async () => {
                   if (step === 1) {
                     setStep(2)
                   } else if (step === 2) {
-                    setStep(3)
+                    await handleContinueFromPayment()
                   } else if (step === 3) {
                     if (onSubmitCheckIn) {
                       try {
@@ -1014,10 +1201,16 @@ export function CheckInProcessModal({
                   }
                 }}
               >
+                {step === 2 && submittingPayments ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {step === 3 && submittingCheckIn ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {step === 1
                   ? 'Continue to Payment'
                   : step === 2
-                    ? 'Continue to complete'
+                    ? submittingPayments
+                      ? 'Recording Payment...'
+                      : payingNowTotal > 0
+                        ? 'Record Payment & Continue'
+                        : 'Skip Payment & Continue'
                     : submittingCheckIn
                       ? 'Completing...'
                       : 'Complete Check-In'}
