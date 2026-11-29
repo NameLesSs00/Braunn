@@ -145,6 +145,15 @@ export const englishRoutes = {
     productionReport: '/sales-and-revenue/production-report',
     discounts: '/sales-and-revenue/discounts',
   },
+  nightAudit: {
+    root: '/night-audit',
+    dashboard: '/night-audit/dashboard',
+    cashierReconciliation: '/night-audit/cashier-reconciliation',
+    exceptions: '/night-audit/exceptions',
+    noShows: '/night-audit/no-shows',
+    corporateAllotments: '/night-audit/corporate-allotments',
+    trialBalance: '/night-audit/trial-balance',
+  },
 } as const
 
 export const germanRoutes = {
@@ -285,6 +294,15 @@ export const germanRoutes = {
     groupContracts: '/vertrieb/gruppenvertraege',
     productionReport: '/vertrieb/produktionsbericht',
     discounts: '/vertrieb/rabatte',
+  },
+  nightAudit: {
+    root: '/nachtaudit',
+    dashboard: '/nachtaudit/uebersicht',
+    cashierReconciliation: '/nachtaudit/kassenabstimmung',
+    exceptions: '/nachtaudit/ausnahmen',
+    noShows: '/nachtaudit/no-shows',
+    corporateAllotments: '/nachtaudit/kontingente',
+    trialBalance: '/nachtaudit/rohbilanz',
   },
 } as const
 

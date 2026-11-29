@@ -55,6 +55,7 @@ Use this table to identify which Wiki document to update when working on specifi
 | `pages/POSPages`, `features/restaurant`, `models/Restaurant*.ts`, `apis/restaurant*.ts` | [wiki/modules/08-restaurant-pos.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/08-restaurant-pos.md) |
 | `pages/HRMPages`, `features/HRMfeatures`, `models/HRMmodels`, `shared/HRMshared` | [wiki/modules/09-hrm.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/09-hrm.md) |
 | `pages/AccountingPages`, `pages/reports`, `pages/auth`, `pages/systems`, `features/accounting`, `features/adminFinancialSettings`, `features/reports`, `features/auth`, `shared/Accountingshared`, `apis/AdminFinancialSettings.ts`, `apis/Reports.ts`, `apis/AuthAPi.ts` | [wiki/modules/10-accounting-admin-reports.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md) |
+| `pages/nightAudit`, `features/nightAudit`, `widgets/layout/NightAuditLayout`, `models/NightAudit.ts`, `apis/nightAuditApi.ts` | [wiki/modules/11-night-audit.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md) |
 
 ---
 

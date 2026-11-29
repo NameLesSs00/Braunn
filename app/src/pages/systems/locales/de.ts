@@ -22,6 +22,18 @@ export const systemsDe = {
 
     'Restaurant POS': 'Restaurantkasse',
     'Menu ordering, live orders, table reservations, guest meals, and kitchen views': 'Menübestellung, Live-Bestellungen, Tischreservierungen, Gästemahlzeiten und Küchenansichten',
+
+    'Purchase': 'Einkauf',
+    'Supplier management, purchase orders, receiving, invoicing, and inventory control': 'Lieferantenverwaltung, Bestellungen, Wareneingang, Rechnungsstellung und Bestandskontrolle',
+
+    'Accounting': 'Buchhaltung',
+    'General ledger, accounts payable & receivable, financial reports, and audit trails': 'Hauptbuch, Kreditoren- und Debitorenbuchhaltung, Finanzberichte und Prüfpfade',
+
+    'Sales & Revenue': 'Vertrieb & Umsatz',
+    'Revenue analytics, forecasting, channel performance, and sales reporting': 'Umsatzanalysen, Prognosen, Kanalleistung und Vertriebsberichte',
+
+    'Night Audit': 'Nachtaudit',
+    'End-of-day rollover, cashier reconciliation, no-shows, and daily trial balance': 'Tagesabschluss, Kassenabstimmung, No-Shows und tägliche Rohbilanz',
   },
 } as const
 

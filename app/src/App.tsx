@@ -85,6 +85,13 @@ import { AccountingDashboardPage } from './pages/AccountingPages/dashboard/Accou
 import { RoomManagementPage } from './pages/AccountingPages/roomManagement/RoomManagementPage'
 import { SalesAndRevenueDashboardPage } from './pages/SalesAndRevenuePages/dashboard/SalesAndRevenueDashboardPage'
 import { OwnersPage } from './pages/AccountingPages/owners/OwnersPage'
+import { NightAuditLayout } from './widgets/layout/NightAuditLayout/NightAuditLayout'
+import { NightAuditDashboardPage } from './pages/nightAudit/dashboard/NightAuditDashboardPage'
+import { CashierReconciliationPage } from './pages/nightAudit/cashierReconciliation/CashierReconciliationPage'
+import { PreAuditExceptionsPage } from './pages/nightAudit/exceptions/PreAuditExceptionsPage'
+import { NoShowsAuditPage } from './pages/nightAudit/noShows/NoShowsAuditPage'
+import { CorporateAllotmentsAuditPage } from './pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage'
+import { TrialBalanceAuditPage } from './pages/nightAudit/trialBalance/TrialBalanceAuditPage'
 
 export default function App() {
   const posAliases = [
@@ -187,6 +194,16 @@ export default function App() {
     { from: alternateRoutes.maintenance.categories, to: routes.maintenance.categories },
     { from: alternateRoutes.maintenance.assets, to: routes.maintenance.assets },
     { from: alternateRoutes.maintenance.notifications, to: routes.maintenance.notifications },
+  ]
+
+  const nightAuditAliases = [
+    { from: alternateRoutes.nightAudit.root, to: routes.nightAudit.dashboard },
+    { from: alternateRoutes.nightAudit.dashboard, to: routes.nightAudit.dashboard },
+    { from: alternateRoutes.nightAudit.cashierReconciliation, to: routes.nightAudit.cashierReconciliation },
+    { from: alternateRoutes.nightAudit.exceptions, to: routes.nightAudit.exceptions },
+    { from: alternateRoutes.nightAudit.noShows, to: routes.nightAudit.noShows },
+    { from: alternateRoutes.nightAudit.corporateAllotments, to: routes.nightAudit.corporateAllotments },
+    { from: alternateRoutes.nightAudit.trialBalance, to: routes.nightAudit.trialBalance },
   ]
 
   return (
@@ -360,6 +377,19 @@ export default function App() {
               <Route path={routes.hrm.setting.shifts} element={<ShiftsTab />} />
               <Route path={routes.hrm.setting.positions} element={<PositionsTab />} />
             </Route>
+          </Route>
+
+          <Route element={<NightAuditLayout />}>
+            <Route path={routes.nightAudit.root} element={<Navigate to={routes.nightAudit.dashboard} replace />} />
+            {nightAuditAliases.map(({ from, to }) => (
+              from === to ? null : <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+            <Route path={routes.nightAudit.dashboard} element={<NightAuditDashboardPage />} />
+            <Route path={routes.nightAudit.cashierReconciliation} element={<CashierReconciliationPage />} />
+            <Route path={routes.nightAudit.exceptions} element={<PreAuditExceptionsPage />} />
+            <Route path={routes.nightAudit.noShows} element={<NoShowsAuditPage />} />
+            <Route path={routes.nightAudit.corporateAllotments} element={<CorporateAllotmentsAuditPage />} />
+            <Route path={routes.nightAudit.trialBalance} element={<TrialBalanceAuditPage />} />
           </Route>
         </Route>
       </Routes>

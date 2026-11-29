@@ -24,7 +24,7 @@ Welcome to the central Knowledge Base for the **Braun** Hospitality & Enterprise
 | Document | Scope |
 | :--- | :--- |
 | [Architecture Overview](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/overview.md) | Tech stack (React 19, Vite, Redux Toolkit, Tailwind 4), monorepo layout, Vercel serverless proxy (`api/[...path].js`) |
-| [State Management & API Layer](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md) | Redux store (`store.ts` with 84 slices), `apiClient.ts` envelope unwrapping, authentication & 401 handling |
+| [State Management & API Layer](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md) | Redux store (`store.ts` with 85 slices), `apiClient.ts` envelope unwrapping, authentication & 401 handling |
 | [Real-Time SignalR Service](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/realtime-signalr.md) | `signalr.service.ts` connection lifecycle, hub URLs, automatic reconnect, and preventive maintenance notifications |
 | [Routing, i18n & Shared UI](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/routing-i18n-ui.md) | Bilingual routing (`en` / `de`), layout wrappers, translation boundaries, feature flags, and shared UI primitives |
 
@@ -32,7 +32,7 @@ Welcome to the central Knowledge Base for the **Braun** Hospitality & Enterprise
 
 ## 2. Functional Domain Modules
 
-The application is organized into **10 core functional domains**, accessible after login via the System Selection Hub (`/systems`):
+The application is organized into **11 core functional domains**, accessible after login via the System Selection Hub (`/systems`):
 
 | # | Module Wiki Page | Primary Routes (`EN` / `DE`) | Core Responsibilities |
 | :--- | :--- | :--- | :--- |
@@ -46,6 +46,7 @@ The application is organized into **10 core functional domains**, accessible aft
 | **08** | [Restaurant & POS](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/08-restaurant-pos.md) | `/POS/*` (`/restaurant-kasse/*`) | Cashier POS (Menu, Orders, Table Reservation, Guest Meals), Chef Kitchen View, and Admin POS (Restaurants, Warehouses, Units, Materials & Conversions, Products, Meals, Coupons, Inventory, Material Requests) |
 | **09** | [Human Resources (HRM)](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/09-hrm.md) | `/HRM/*` (`/personalwesen/*`) | HR Dashboard, Employees, Departments, Positions, Shifts & Shift Assignments, Attendance, Leave Management & Balances, Salary Increments, Bonuses, Deductions, Terminations & Payroll Processing |
 | **10** | [Accounting, Admin & Reports](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md) | `/accounting/*` (`/buchhaltung/*`), `/reports`, `/login`, `/systems` | Property Owners, Room Management Contracts, Financial Settings (Services & Discounts), Analytics Reports (KPI, Revenue, Occupancy Forecast, Pace, Channel, Cancellations), Authentication & System Selection |
+| **11** | [Night Audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md) | `/night-audit/*` (`/nachtaudit/*`) | End-of-Day Night Audit Lifecycle (Start/Validate/Complete), Cashier Shift Reconciliation & Closure, Pre-Audit Front Office Exceptions, No-Show Dry-Run & Processing, Corporate Allotment Releases, Daily Trial Balance (`.xlsx` Export) & AR Aging Rollup |
 
 ---
 

@@ -25,6 +25,171 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-11-29] - Replaced Reservation Dash Fallback with Stay Type & Payment Status
+- **Type**: `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx)
+- **Summary**:
+  - Replaced the `—` fallback when `reservationNumber` is `null` with `<sourceType> Stay` (or `groupName` / `corporateAccountName`) and `<reservationType> • <paymentStatus>`.
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Prevented Double-Submission & Synced CloseShiftAuditModal State
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/cashierReconciliation/CloseShiftAuditModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CloseShiftAuditModal.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx)
+  - [app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx)
+  - [app/src/pages/nightAudit/noShows/ProcessNoShowsModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/ProcessNoShowsModal.tsx)
+- **Summary**:
+  - Added synchronous `isClosingShift` lock and `if (submitting) return` guards so rapid double-clicks cannot trigger duplicate `closeShift` requests, disabled the close/cancel controls while loading, and synced `CloseShiftAuditModal` inputs (`actualCashAmount`, `varianceReason`, `notes`) whenever a shift is selected.
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Removed Raw Backend GUID Displays from Night Audit UI
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx)
+  - [app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx)
+  - [app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx)
+  - [app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx)
+  - [app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx)
+- **Summary**:
+  - Removed all truncated raw GUIDs (`shiftId`, `corporateContractId`, `reservationId`, `corporateAccountId`) from user-facing Night Audit tables and replaced them with human-readable labels (`<ShiftType> Shift` + currency, `Corporate Block #<n>`, `—`, `Corporate Account`).
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Added All 9 Cashier Movement Types to RecordMovementModal
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx)
+- **Summary**:
+  - Updated `MOVEMENT_TYPES` in `RecordMovementModal.tsx` to include all 9 `CashierMovementType` enum values (`OpeningFloat`, `CashReceipt`, `CashRefund`, `PaidOut`, `CashDrop`, `DrawerTransferIn`, `DrawerTransferOut`, `CashAdjustment`, `CashRefundReceivedBack`).
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Fixed Night Audit Drawer & Modal Bottom Gap Caused by Parent `space-y-6` Margin
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/cashierReconciliation/ShiftAuditDrawer.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/ShiftAuditDrawer.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx)
+  - [app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx)
+  - [app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx)
+- **Summary**:
+  - Moved fixed overlays (`ShiftAuditDrawer`, `CloseShiftAuditModal`, `RecordMovementModal`, `StartNightAuditModal`, `CompleteNightAuditModal`, `ProcessNoShowsModal`) outside `<div className="space-y-6 py-6">` so Tailwind's `space-y-6` no longer injects `margin-top: 24px` onto `fixed inset-0` overlays, and updated `ShiftAuditDrawer` to `h-dvh` so the drawer always spans the full viewport height cleanly.
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Enforced Required Fields Across Night Audit Modals
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/RecordMovementModal.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/CloseShiftAuditModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CloseShiftAuditModal.tsx)
+  - [app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx)
+  - [app/src/pages/nightAudit/noShows/ProcessNoShowsModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/ProcessNoShowsModal.tsx)
+- **Summary**:
+  - Made `Description *` and `Reference *` required in `RecordMovementModal.tsx` (matching the API requirement `"Cash movement description is required"`), and converted all remaining `(Optional)` text fields (`Closing Notes *`, `Auditor Notes *`, `External Reference *`) in Night Audit modals to required inputs.
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Added Night Audit Pages & Endpoints Summary Document
+- **Type**: `Docs`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [docs/Night_Audit_Pages_And_Endpoints_Summary.md](file:///c:/Users/VIP/Desktop/work/Braun/docs/Night_Audit_Pages_And_Endpoints_Summary.md)
+- **Summary**:
+  - Created a concise page-by-page reference documenting what each of the 6 Night Audit subsystem pages (and global header/sidebar) does and listing every endpoint and service function used (system-focused wording).
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+
+---
+
+### [2026-11-29] - Replaced Native Date Inputs with Custom Braun-Styled NightAuditDatePicker
+- **Type**: `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/pages/nightAudit/components/NightAuditDatePicker.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/components/NightAuditDatePicker.tsx)
+  - [app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/StartNightAuditModal.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx)
+  - [app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx)
+  - [app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx)
+  - [app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx)
+  - [app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx)
+- **Summary**:
+  - Built a custom Braun-themed popover calendar date picker (`NightAuditDatePicker.tsx`) with month/year selectors, formatted date display, active property Business Date highlighting, quick `Business Date` / `Today` / `Clear` actions, and smooth hover/focus styling.
+  - Replaced all default browser `<input type="date">` controls across the Night Audit subsystem.
+- **Wiki Pages Updated**:
+  - [wiki/modules/11-night-audit.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+
+---
+
+### [2026-11-29] - Removed Manual Refresh Buttons in Night Audit in Favor of Automatic Redux State Updates
+- **Type**: `UI/UX` | `Refactor`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - [app/src/features/nightAudit/nightAuditSlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/nightAudit/nightAuditSlice.ts)
+  - [app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx)
+  - [app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx)
+  - [app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx)
+  - [app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx)
+  - [app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx)
+  - [app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx)
+- **Summary**:
+  - Removed all manual `Refresh` buttons from the 6 Night Audit subsystem pages so the UI stays clean and relies on reactive Redux Toolkit state.
+  - Updated `nightAuditSlice.ts` mutation thunks (`startNightAuditThunk`, `completeNightAuditThunk`, `processNoShowsThunk`, `closeShiftInAuditThunk`, `recordShiftMovementThunk`, `releaseCorporateAllotmentsThunk`) to automatically synchronize all dependent Redux state after each API call.
+- **Wiki Pages Updated**:
+  - [wiki/modules/11-night-audit.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+
+---
+
+### [2026-11-29] - Added Standalone Night Audit Subsystem to Select System Hub
+- **Type**: `Feature` | `API/Model` | `UI/UX`
+- **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md), [10-accounting-admin-reports](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md)
+- **Files Changed**:
+  - [app/src/pages/systems/SystemSelectionPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/SystemSelectionPage.tsx)
+  - [app/src/pages/systems/locales/de.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/locales/de.ts)
+  - [app/src/shared/lib/routes.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/routes.ts)
+  - [app/src/App.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/App.tsx)
+  - [app/src/store/store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)
+  - [app/src/models/BusinessDate.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/BusinessDate.ts)
+  - [app/src/models/CashierShift.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/CashierShift.ts)
+  - [app/src/models/NightAudit.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/NightAudit.ts)
+  - [app/src/shared/apis/CashierShift.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/CashierShift.ts)
+  - [app/src/shared/apis/nightAuditApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/nightAuditApi.ts)
+  - [app/src/features/nightAudit/nightAuditSlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/nightAudit/nightAuditSlice.ts)
+  - `app/src/widgets/layout/NightAuditLayout/*` (`NightAuditLayout.tsx`, `NightAuditSidebar.tsx`, `NightAuditHeader.tsx`)
+  - `app/src/pages/nightAudit/*` (6 pages, 6 modals/drawers, EN/DE translation boundary, and UTC timestamp formatters)
+- **Summary**:
+  - Added the **Night Audit** card to `/systems` with matching visual design and bilingual EN/DE routes (`/night-audit/*` and `/nachtaudit/*`).
+  - Built 6 backend-verified Night Audit pages: Audit Command Center (Start/Re-Validate/Complete with 5-step pipeline and manager override), Cashier Shift Reconciliation (inspect drawer movements, record cash movements, close open shifts blocking Night Audit), Pre-Audit Front Office Exceptions, No-Show Candidates & Dry-Run Processor, Corporate Allotment Release & Audit History, and Daily Trial Balance with `.xlsx` Excel export and AR Aging Rollup.
+  - Updated `BusinessDate.lastClosedBusinessDate` to be nullable (`string | null`) and extended `CashierShift` APIs/models with shift summary, cash movements, and drawer transfers.
+- **Wiki Pages Updated**:
+  - [wiki/modules/11-night-audit.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+  - [wiki/README.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/README.md)
+  - [wiki/architecture/routing-i18n-ui.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/routing-i18n-ui.md)
+  - [wiki/architecture/state-and-api.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/architecture/state-and-api.md)
+
+---
+
 ### [2026-11-24] - Redesigned Check-In Payment UI & Wired Real Folio Payment Submission
 - **Type**: `Feature` | `Fix` | `UI/UX`
 - **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)

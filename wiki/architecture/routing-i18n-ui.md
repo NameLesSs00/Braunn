@@ -29,6 +29,7 @@ All authenticated routes are wrapped in [AuthGuard.tsx](file:///c:/Users/VIP/Des
 | **LaundryLayout** | `app/src/widgets/layout/LaundryLayout/LaundryLayout.tsx` | Laundry (`/laundry/*`) |
 | **HousekeepingLayout** | `app/src/widgets/layout/HousekeepingLayout/HousekeepingLayout.tsx` | Housekeeping (`/HK/*`) |
 | **HRMLayout** | `app/src/widgets/layout/HRMLayout/HRMLayout.tsx` | Human Resources (`/HRM/*`) |
+| **NightAuditLayout** | `app/src/widgets/layout/NightAuditLayout/NightAuditLayout.tsx` | Night Audit (`/night-audit/*`, German: `/nachtaudit/*`) |
 | **Self-Contained Module Layouts** | Inside `RestaurantPOSPage`, `PurchasePages`, `AccountingPages`, `SalesAndRevenuePages` | `/POS/*`, `/purchase/*`, `/accounting/*`, `/sales-and-revenue/*` |
 
 ---

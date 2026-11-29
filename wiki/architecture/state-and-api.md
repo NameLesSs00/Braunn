@@ -50,7 +50,7 @@ API modules are located in two places depending on domain evolution:
    - Corporate & Groups (`CorporateAccount.ts`, `CorporateContract.ts`, `CorporateReservation.ts`, `corporateCancellationPoliciesApi.ts`, `GroupContract.ts`, `GroupReservations.ts`, `reservationPoliciesApi.ts`)
    - Maintenance (`maintenanceRequestsApi.ts`, `preventiveMaintenanceApi.ts`, `maintenanceItemsApi.ts`, `maintenanceCategoriesApi.ts`, `maintenanceUnitsApi.ts`, `maintenanceIssuesApi.ts`, `maintenancePurchasesApi.ts`, `notificationsApi.ts`)
    - Restaurant (`restaurantRestaurantsApi.ts`, `restaurantWarehousesApi.ts`, `restaurantUnitsApi.ts`, `restaurantMaterialsApi.ts`, `restaurantMaterialRequestsApi.ts`, `restaurantProductsApi.ts`, `restaurantMealsApi.ts`, `restaurantCouponsApi.ts`, `restaurantInventoryApi.ts`)
-   - Auth, Guests, Reports & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`)
+   - Auth, Guests, Reports, Night Audit & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `nightAuditApi.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`)
 
 2. **Domain-Scoped Shared Folders (`app/src/shared/*shared/`)**:
    - **Accounting**: `app/src/shared/Accountingshared/` (`ownersApi.ts`, `roomManagementContractsApi.ts`)
@@ -63,7 +63,7 @@ API modules are located in two places depending on domain evolution:
 
 ## 3. Redux Toolkit Store (`app/src/store/store.ts`)
 
-The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)) combines **84 feature slices** from `app/src/features/` and attaches `mutationToastMiddleware` ([mutationToastMiddleware.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/mutationToastMiddleware.ts)) to automatically surface Sonner feedback for any fulfilled or rejected mutation thunk when not manually handled by the UI. Typed hooks (`useAppDispatch`, `useAppSelector`) are exported from [hooks.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/hooks.ts).
+The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/store.ts)) combines **85 feature slices** from `app/src/features/` and attaches `mutationToastMiddleware` ([mutationToastMiddleware.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/mutationToastMiddleware.ts)) to automatically surface Sonner feedback for any fulfilled or rejected mutation thunk when not manually handled by the UI. Typed hooks (`useAppDispatch`, `useAppSelector`) are exported from [hooks.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/store/hooks.ts).
 
 ### Store Slices by Domain
 
@@ -79,3 +79,4 @@ The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/s
 | **Restaurant & POS** | `restaurantUnits`, `restaurantMaterials`, `restaurantProducts`, `restaurantMeals`, `restaurantCoupons`, `restaurantRestaurants`, `restaurantWarehouses`, `restaurantInventory`, `restaurantMaterialRequests` |
 | **HRM** | `departments`, `hrShifts`, `shiftAssignments`, `positions`, `hrEmployees`, `bonuses`, `deductions`, `hrLeaves`, `hrPayroll`, `hrTerminations`, `hrManagement` |
 | **Accounting, Admin & Auth** | `auth`, `owners`, `roomManagementContracts`, `financialSettings`, `reports` |
+| **Night Audit** | `nightAudit` |

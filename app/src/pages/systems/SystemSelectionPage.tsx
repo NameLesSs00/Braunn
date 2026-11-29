@@ -5,6 +5,7 @@ import {
   Hotel,
   LayoutDashboard,
   LogOut,
+  MoonStar,
   Shirt,
   ShoppingCart,
   TrendingUp,
@@ -98,6 +99,14 @@ const systems: SystemOption[] = [
     icon: TrendingUp,
     tone: 'border-emerald-100 hover:border-emerald-300',
     iconTone: 'bg-emerald-50 text-emerald-700',
+  },
+  {
+    title: 'Night Audit',
+    description: 'End-of-day rollover, cashier reconciliation, no-shows, and daily trial balance',
+    route: routes.nightAudit.dashboard,
+    icon: MoonStar,
+    tone: 'border-sky-100 hover:border-sky-300',
+    iconTone: 'bg-sky-50 text-[#0B4EA2]',
   },
 ]
 
