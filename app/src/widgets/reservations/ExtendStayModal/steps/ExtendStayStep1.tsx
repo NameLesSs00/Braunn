@@ -1,6 +1,7 @@
-import { Calendar, ChevronDown } from 'lucide-react'
-import { useMemo, useRef } from 'react'
+import { Calendar } from 'lucide-react'
+import { useMemo } from 'react'
 import { formatMoney } from '../../CheckInProcessModal/utils'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 import type { ReservationDraft } from '../../../../features/reservations/draftSlice'
 
@@ -57,38 +58,16 @@ function formatHuman(d: Date | null) {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function formatShort(d: Date | null) {
-  if (!d) return ''
-  return d.toLocaleDateString('en-US')
-}
-
 function daysBetween(start: Date | null, end: Date | null) {
   if (!start || !end) return 0
   const diff = Math.round((end.getTime() - start.getTime()) / 86400000)
   return Math.max(0, diff)
 }
 
-function openDatePicker(input: HTMLInputElement | null) {
-  if (!input) return
-  try {
-    if (typeof input.showPicker === 'function') {
-      input.showPicker()
-      return
-    }
-  } catch {
-    // Chrome can reject showPicker when user activation is lost; focus is the safe fallback.
-  }
-  input.focus()
-}
-
-
-
 export function ExtendStayStep1({ value, newCheckOutIso, onChangeNewCheckOutIso, onCancel, onConfirm }: Props) {
   const checkIn = useMemo(() => parseReservationDate(value.checkInDate), [value.checkInDate])
   const checkOut = useMemo(() => parseReservationDate(value.checkOutDate), [value.checkOutDate])
   const newCheckOut = useMemo(() => (newCheckOutIso ? parseIsoDate(newCheckOutIso) : null), [newCheckOutIso])
-
-  const dateInputRef = useRef<HTMLInputElement | null>(null)
 
   const extraNights = useMemo(() => daysBetween(checkOut, newCheckOut), [checkOut, newCheckOut])
   const ratePerNight = 120
@@ -116,27 +95,13 @@ export function ExtendStayStep1({ value, newCheckOutIso, onChangeNewCheckOutIso,
           New Check-out Date
         </div>
 
-        <button
-          type="button"
-          className="mt-4 flex h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 text-left text-sm text-slate-700"
-          onClick={() => openDatePicker(dateInputRef.current)}
-        >
-          <span className="inline-flex items-center gap-3 text-slate-400">
-            <Calendar className="h-5 w-5 text-slate-400" />
-            {newCheckOut ? formatShort(newCheckOut) : 'MM/DD/YY'}
-          </span>
-
-          <ChevronDown className="h-5 w-5 text-slate-500" />
-
-          <input
-            ref={dateInputRef}
-            type="date"
-            className="sr-only"
-            value={newCheckOutIso}
-            onChange={(e) => onChangeNewCheckOutIso(e.target.value)}
-            min={checkOut ? toIsoDateInput(checkOut) : undefined}
-          />
-        </button>
+        <AppDatePicker
+          value={newCheckOutIso}
+          onChange={onChangeNewCheckOutIso}
+          placeholder="MM/DD/YY"
+          min={checkOut ? toIsoDateInput(checkOut) : undefined}
+          className="mt-4 w-full"
+        />
       </div>
 
       <div className="rounded-xl border border-[#BBD3FF] bg-[#EEF6FF] p-4">

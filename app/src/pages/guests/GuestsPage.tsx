@@ -17,6 +17,7 @@ import autoTable from 'jspdf-autotable'
 import { useAppDispatch, useAppSelector } from '../../shared/apis/hooks'
 import { fetchGuests, fetchGuestById } from '../../features/guests/guestsSlice'
 import type { Guest as ApiGuest } from '../../models/Guest'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -102,12 +103,11 @@ function DateInput({
     <div className="flex flex-col gap-1.5">
       <label className="text-[12px] font-semibold text-slate-700">{label}</label>
       <div className="relative">
-        <input
-          type="date"
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-600 outline-none focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10 transition-all placeholder:text-slate-400"
-          placeholder="MM/DD/YY"
+        <AppDatePicker
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(val) => onChange(val)}
+          allowClear={true}
+          size="sm"
         />
       </div>
     </div>

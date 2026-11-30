@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { Modal } from '../../../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker'
 import type { AppDispatch, RootState } from '../../../../../store/store'
 import {
   fetchAdminRestaurants,
@@ -881,18 +882,22 @@ export function WarehouseManagementTab() {
                   ))}
                 </select>
 
-                <input
-                  type="date"
+                <AppDatePicker
                   value={transactionFilters.dateFrom}
-                  onChange={(event) => setTransactionFilters((current) => ({ ...current, dateFrom: event.target.value, pageNumber: 1 }))}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]"
+                  onChange={(value) => setTransactionFilters((current) => ({ ...current, dateFrom: value, pageNumber: 1 }))}
+                  size="sm"
+                  allowClear
+                  placeholder="From date"
+                  className="w-full"
                 />
 
-                <input
-                  type="date"
+                <AppDatePicker
                   value={transactionFilters.dateTo}
-                  onChange={(event) => setTransactionFilters((current) => ({ ...current, dateTo: event.target.value, pageNumber: 1 }))}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]"
+                  onChange={(value) => setTransactionFilters((current) => ({ ...current, dateTo: value, pageNumber: 1 }))}
+                  size="sm"
+                  allowClear
+                  placeholder="To date"
+                  className="w-full"
                 />
               </div>
 

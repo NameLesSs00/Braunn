@@ -84,6 +84,7 @@ import { restaurantWarehousesReducer } from '../features/restaurant/restaurantWa
 import { restaurantInventoryReducer } from '../features/restaurant/restaurantInventorySlice'
 import { restaurantMaterialRequestsReducer } from '../features/restaurant/restaurantMaterialRequestsSlice'
 import { nightAuditReducer } from '../features/nightAudit/nightAuditSlice'
+import { treasuryReducer } from '../features/treasury/treasurySlice'
 import { mutationToastMiddleware } from './mutationToastMiddleware'
 export const store = configureStore({
   reducer: {
@@ -172,6 +173,7 @@ export const store = configureStore({
     supplierFinance: supplierFinanceReducer,
     inventoryTransfers: inventoryTransfersReducer,
     nightAudit: nightAuditReducer,
+    treasury: treasuryReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(mutationToastMiddleware),

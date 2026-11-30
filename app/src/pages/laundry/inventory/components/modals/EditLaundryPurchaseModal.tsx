@@ -12,6 +12,7 @@ import type {
   LaundryPurchasePriority,
 } from '../../../../../models/Laundrymodels/LaundryPurchase'
 import type { LaundryInventoryItemReadDto } from '../../../../../models/Laundrymodels/LaundryInventoryItem'
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker'
 
 interface FormItemRow {
   id: number
@@ -231,12 +232,10 @@ export function EditLaundryPurchaseModal({
                     </p>
                   </div>
                   <div className="sm:w-56">
-                    <input
-                      type="date"
+                    <AppDatePicker
                       value={requiredDate}
-                      onChange={(e) => setRequiredDate(e.target.value)}
-                      disabled={isLoading}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/20 disabled:opacity-60 cursor-pointer shadow-2xs"
+                      onChange={(val) => setRequiredDate(val)}
+                      className="w-full"
                     />
                   </div>
                 </div>

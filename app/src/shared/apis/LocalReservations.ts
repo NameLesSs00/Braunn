@@ -34,6 +34,19 @@ export function deleteLocalReservation(
   return apiRequest<void>({ method: 'DELETE', path, signal })
 }
 
+export function cancelLocalReservation(
+  id: string,
+  params?: { cancellationReason?: string; cancellationFee?: number },
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params?.cancellationReason) query.set('cancellationReason', params.cancellationReason)
+  if (params?.cancellationFee !== undefined) query.set('cancellationFee', String(params.cancellationFee))
+  const queryString = query.toString()
+  const path = queryString ? `/local/reservations/${id}/cancel?${queryString}` : `/local/reservations/${id}/cancel`
+  return apiRequest<unknown>({ method: 'POST', path, signal }).then((r) => unwrapApiResponse<LocalReservation>(r))
+}
+
 export function getUnifiedLocalReservations(params?: UnifiedReservationsQueryParams, signal?: AbortSignal) {
   const query = new URLSearchParams()
   if (params) {
@@ -51,6 +64,40 @@ export function getUnifiedLocalReservations(params?: UnifiedReservationsQueryPar
   const path = queryString ? `/local/reservations/unified?${queryString}` : `/local/reservations/unified`
   return apiRequest<unknown>({ method: 'GET', path, signal }).then((r) =>
     unwrapApiResponse<UnifiedReservationsResponse>(r)
+  )
+}
+
+export function getCancelledLocalReservations(signal?: AbortSignal) {
+  return apiRequest<unknown>({ method: 'GET', path: '/local/reservations/cancelled', signal }).then((r) =>
+    unwrapApiResponse<LocalReservation[]>(r) ?? []
+  )
+}
+
+export function getVipLocalReservations(signal?: AbortSignal) {
+  return apiRequest<unknown>({ method: 'GET', path: '/local/reservations/vip', signal }).then((r) =>
+    unwrapApiResponse<LocalReservation[]>(r) ?? []
+  )
+}
+
+export function getCorporateLocalReservations(corporateAccountId: string, signal?: AbortSignal) {
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `/local/reservations/corporate/${corporateAccountId}`,
+    signal,
+  }).then((r) => unwrapApiResponse<LocalReservation[]>(r) ?? [])
+}
+
+export function getGroupLocalReservations(groupContractId: string, signal?: AbortSignal) {
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `/local/reservations/group/${groupContractId}`,
+    signal,
+  }).then((r) => unwrapApiResponse<LocalReservation[]>(r) ?? [])
+}
+
+export function getCombinedReservations(signal?: AbortSignal) {
+  return apiRequest<unknown>({ method: 'GET', path: '/local/reservations/combined', signal }).then((r) =>
+    unwrapApiResponse<unknown>(r)
   )
 }
 

@@ -74,6 +74,45 @@ export function completeNightAudit(
   }).then((r) => unwrapApiResponse<NightAuditSummary>(r))
 }
 
+export function getNightAuditByDate(businessDate: string, signal?: AbortSignal) {
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `/night-audit/by-date/${encodeURIComponent(businessDate)}`,
+    signal,
+  }).then((r) => unwrapApiResponse<NightAuditSummary>(r))
+}
+
+export function getNightAuditHistory(
+  params?: { fromDate?: string; toDate?: string; status?: string; pageNumber?: number; pageSize?: number },
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.status) query.set('Status', params.status)
+  if (params?.pageNumber !== undefined) query.set('PageNumber', String(params.pageNumber))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/night-audit/history?${qs}` : '/night-audit/history',
+    signal,
+  }).then((r) => unwrapApiResponse<NightAuditSummary[]>(r) ?? [])
+}
+
+export function cancelNightAudit(
+  id: string,
+  payload: { reason?: string | null },
+  signal?: AbortSignal
+) {
+  return apiRequest<unknown>({
+    method: 'POST',
+    path: `/night-audit/${id}/cancel`,
+    body: payload,
+    signal,
+  }).then((r) => unwrapApiResponse<NightAuditSummary>(r))
+}
+
 // ─── No-Shows ─────────────────────────────────────────────────────────────────
 
 export function getNoShowCandidates(businessDate?: string, signal?: AbortSignal) {

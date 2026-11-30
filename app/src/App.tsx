@@ -92,6 +92,7 @@ import { PreAuditExceptionsPage } from './pages/nightAudit/exceptions/PreAuditEx
 import { NoShowsAuditPage } from './pages/nightAudit/noShows/NoShowsAuditPage'
 import { CorporateAllotmentsAuditPage } from './pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage'
 import { TrialBalanceAuditPage } from './pages/nightAudit/trialBalance/TrialBalanceAuditPage'
+import { TreasuryManagementPage } from './pages/AccountingPages/treasury/TreasuryManagementPage'
 
 export default function App() {
   const posAliases = [
@@ -229,6 +230,13 @@ export default function App() {
           <Route path={routes.accounting.dashboard} element={<AccountingDashboardPage />} />
           <Route path={routes.accounting.roomManagement} element={<RoomManagementPage />} />
           <Route path={routes.accounting.owners} element={<OwnersPage />} />
+          <Route path={routes.accounting.treasury} element={<TreasuryManagementPage />} />
+          {alternateRoutes.accounting.treasury === routes.accounting.treasury ? null : (
+            <Route
+              path={alternateRoutes.accounting.treasury}
+              element={<Navigate to={routes.accounting.treasury} replace />}
+            />
+          )}
 
           {/* Sales & Revenue Module */}
           <Route path={routes.salesAndRevenue.root} element={<Navigate to={routes.salesAndRevenue.dashboard} replace />} />

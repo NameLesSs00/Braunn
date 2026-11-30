@@ -16,6 +16,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { MaintenanceHeader } from '../../widgets/layout/MaintenanceHeader/MaintenanceHeader'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 import { appAlert } from '../../shared/ui/AppAlert'
 import { useAppDispatch, useAppSelector } from '../../shared/apis/hooks'
 import {
@@ -188,6 +189,8 @@ export function PreventiveMaintenancePageContent() {
   const [selectedPlan, setSelectedPlan] = useState<PreventiveMaintenancePlan | null>(null)
   const [selectedRequest, setSelectedRequest] = useState<PreventiveMaintenanceRequest | null>(null)
   const [requestMenuId, setRequestMenuId] = useState<number | string | null>(null)
+  const [addFirstDueDate, setAddFirstDueDate] = useState('')
+  const [editFirstDueDate, setEditFirstDueDate] = useState('')
   const requestMenuRef = useRef<HTMLDivElement | null>(null)
 
   const activePlans = plans.filter((plan) => (plan.status || '').toLowerCase() === 'active').length
@@ -325,11 +328,13 @@ export function PreventiveMaintenancePageContent() {
 
   const handleOpenAddModal = () => {
     setSelectedPlan(null)
+    setAddFirstDueDate('')
     setIsAddModalOpen(true)
   }
 
   const handleOpenEditModal = (plan: PreventiveMaintenancePlan) => {
     setSelectedPlan(plan)
+    setEditFirstDueDate(plan.firstDueDate ? plan.firstDueDate.split('T')[0] : '')
     setIsEditModalOpen(true)
   }
 
@@ -660,9 +665,9 @@ export function PreventiveMaintenancePageContent() {
                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     </div>
                     <div className="flex items-center gap-2">
-                      <input type="date" value={planFilters.dateFrom} onChange={(event) => setPlanFilters((prev) => ({ ...prev, dateFrom: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm" />
+                      <AppDatePicker value={planFilters.dateFrom} onChange={(value) => setPlanFilters((prev) => ({ ...prev, dateFrom: value }))} size="sm" allowClear placeholder="From date" className="w-40" />
                       <span className="text-slate-400">to</span>
-                      <input type="date" value={planFilters.dateTo} onChange={(event) => setPlanFilters((prev) => ({ ...prev, dateTo: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm" />
+                      <AppDatePicker value={planFilters.dateTo} onChange={(value) => setPlanFilters((prev) => ({ ...prev, dateTo: value }))} size="sm" allowClear placeholder="To date" className="w-40" />
                     </div>
                     <div className="relative">
                       <select value={`${planFilters.sortBy}:${planFilters.sortDirection}`} onChange={(event) => {
@@ -701,9 +706,9 @@ export function PreventiveMaintenancePageContent() {
                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     </div>
                     <div className="flex items-center gap-2">
-                      <input type="date" value={requestFilters.scheduledDateFrom} onChange={(event) => setRequestFilters((prev) => ({ ...prev, scheduledDateFrom: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm" />
+                      <AppDatePicker value={requestFilters.scheduledDateFrom} onChange={(value) => setRequestFilters((prev) => ({ ...prev, scheduledDateFrom: value }))} size="sm" allowClear placeholder="From date" className="w-40" />
                       <span className="text-slate-400">to</span>
-                      <input type="date" value={requestFilters.scheduledDateTo} onChange={(event) => setRequestFilters((prev) => ({ ...prev, scheduledDateTo: event.target.value }))} className="h-10 rounded-lg border border-slate-200 px-3 text-sm" />
+                      <AppDatePicker value={requestFilters.scheduledDateTo} onChange={(value) => setRequestFilters((prev) => ({ ...prev, scheduledDateTo: value }))} size="sm" allowClear placeholder="To date" className="w-40" />
                     </div>
                     <div className="relative">
                       <select value={`${requestFilters.sortBy}:${requestFilters.sortDirection}`} onChange={(event) => {
@@ -910,7 +915,7 @@ export function PreventiveMaintenancePageContent() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">First Due Date *</label>
-                  <input type="date" name="firstDueDate" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#0242A6]" />
+                  <AppDatePicker value={addFirstDueDate} onChange={setAddFirstDueDate} name="firstDueDate" required className="w-full" />
                 </div>
        
               </div>
@@ -990,7 +995,7 @@ export function PreventiveMaintenancePageContent() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">First Due Date *</label>
-                  <input type="date" name="firstDueDate" required defaultValue={selectedPlan.firstDueDate ? selectedPlan.firstDueDate.split('T')[0] : ''} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#0242A6]" />
+                  <AppDatePicker value={editFirstDueDate} onChange={setEditFirstDueDate} name="firstDueDate" required className="w-full" />
                 </div>
              
               </div>

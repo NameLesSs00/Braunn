@@ -11,6 +11,7 @@ import { MdMeetingRoom, MdDateRange, MdNotes, MdPeople } from 'react-icons/md'
 import { LuPlus, LuTrash2 } from 'react-icons/lu'
 import { IconType } from 'react-icons'
 import React from 'react'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 
 /* ─────────────────── shared Field ─────────────────── */
 type FieldProps = {
@@ -221,28 +222,34 @@ export function OtaReservationStep2({ value, onChange }: Props) {
       {/* ── Time Span ── */}
       <Section title="Stay Duration" icon={MdDateRange} iconBg="bg-blue-100">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field
-            label="Check-in Date"
-            required
-            type="date"
-            min={todayStr}
-            value={value.timeSpanStart}
-            onChange={(v) => {
-              const patch: any = { timeSpanStart: v }
-              if (v && value.timeSpanEnd && value.timeSpanEnd < v) {
-                patch.timeSpanEnd = v
-              }
-              onChange(patch)
-            }}
-          />
-          <Field
-            label="Check-out Date"
-            required
-            type="date"
-            min={checkOutMin}
-            value={value.timeSpanEnd}
-            onChange={(v) => onChange({ timeSpanEnd: v })}
-          />
+          <div className="block">
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Check-in Date<span className="ml-0.5 text-rose-500">*</span>
+            </div>
+            <AppDatePicker
+              value={value.timeSpanStart}
+              onChange={(v) => {
+                const patch: any = { timeSpanStart: v }
+                if (v && value.timeSpanEnd && value.timeSpanEnd < v) {
+                  patch.timeSpanEnd = v
+                }
+                onChange(patch)
+              }}
+              min={todayStr}
+              className="w-full"
+            />
+          </div>
+          <div className="block">
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Check-out Date<span className="ml-0.5 text-rose-500">*</span>
+            </div>
+            <AppDatePicker
+              value={value.timeSpanEnd}
+              onChange={(v) => onChange({ timeSpanEnd: v })}
+              min={checkOutMin}
+              className="w-full"
+            />
+          </div>
         </div>
       </Section>
 
@@ -274,8 +281,22 @@ export function OtaReservationStep2({ value, onChange }: Props) {
                     </div>
                     <Field label="Amount After Tax" type="number" placeholder="0.00" value={entry.amountAfterTax} onChange={(v) => updateRateEntry(room.id, entry.id, { amountAfterTax: Number(v) || 0 })} />
                     <Field label="Amount Before Tax" type="number" placeholder="0.00" value={entry.amountBeforeTax} onChange={(v) => updateRateEntry(room.id, entry.id, { amountBeforeTax: Number(v) || 0 })} />
-                    <Field label="Effective Date" type="date" value={entry.effectiveDate} onChange={(v) => updateRateEntry(room.id, entry.id, { effectiveDate: v })} />
-                    <Field label="Expire Date" type="date" value={entry.expireDate} onChange={(v) => updateRateEntry(room.id, entry.id, { expireDate: v })} />
+                    <div className="block">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Effective Date</div>
+                      <AppDatePicker
+                        value={entry.effectiveDate}
+                        onChange={(v) => updateRateEntry(room.id, entry.id, { effectiveDate: v })}
+                        className="w-full"
+                      />
+                    </div>
+                    <div className="block">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Expire Date</div>
+                      <AppDatePicker
+                        value={entry.expireDate}
+                        onChange={(v) => updateRateEntry(room.id, entry.id, { expireDate: v })}
+                        className="w-full"
+                      />
+                    </div>
                   </div>
                 ))}
                 <AddRowBtn label="Add Rate Entry" onClick={() => addRateEntry(room.id)} />

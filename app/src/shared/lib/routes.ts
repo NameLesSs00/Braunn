@@ -132,6 +132,7 @@ export const englishRoutes = {
     dashboard: '/accounting/dashboard',
     roomManagement: '/accounting/room-management',
     owners: '/accounting/owners',
+    treasury: '/accounting/treasury',
   },
   salesAndRevenue: {
     root: '/sales-and-revenue',
@@ -282,6 +283,7 @@ export const germanRoutes = {
     dashboard: '/buchhaltung/uebersicht',
     roomManagement: '/buchhaltung/zimmerverwaltung',
     owners: '/buchhaltung/eigentuemer',
+    treasury: '/buchhaltung/tresor',
   },
   salesAndRevenue: {
     root: '/vertrieb',

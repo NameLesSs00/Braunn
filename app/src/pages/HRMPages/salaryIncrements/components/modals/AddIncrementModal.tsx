@@ -3,6 +3,7 @@ import { IoClose } from 'react-icons/io5';
 import { SalaryRecord } from '../../types';
 import { useState, useEffect } from 'react';
 import { resolveImageUrl } from '../../../../../shared/HRMshared/utils/imageUrl';
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker';
 
 type Props = {
   open: boolean;
@@ -84,11 +85,10 @@ export function AddIncrementModal({ open, onClose, record, onSubmit }: Props) {
 
             <div className="col-span-2">
               <label className="block text-[14px] font-semibold text-slate-700 mb-2">Effective Date *</label>
-              <input 
-                type="date" 
+              <AppDatePicker
                 value={effectiveDate}
-                onChange={(e) => setEffectiveDate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[14px] text-slate-700 focus:outline-none focus:border-[#0B4EA2] focus:ring-1 focus:ring-[#0B4EA2] transition-colors"
+                onChange={(val) => setEffectiveDate(val)}
+                className="w-full"
               />
             </div>
 

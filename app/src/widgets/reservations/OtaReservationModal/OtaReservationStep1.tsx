@@ -9,6 +9,7 @@ import { BsTelephone } from 'react-icons/bs'
 import { LuIdCard, LuBuilding2 } from 'react-icons/lu'
 import { IconType } from 'react-icons'
 import React from 'react'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 
 countries.registerLocale(enLocale)
 
@@ -172,7 +173,14 @@ export function OtaReservationStep1({ value, onChange }: Props) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Field label="Hotel Code" required placeholder="e.g. HBR01" value={value.hotelCode} onChange={(v) => onChange({ hotelCode: v })} />
           <Field label="Creator ID" placeholder="Staff ID" value={value.creatorID} onChange={(v) => onChange({ creatorID: v })} />
-          <Field label="Create Date" type="date" value={value.createDateTime} onChange={(v) => onChange({ createDateTime: v })} />
+          <div className="block">
+            <div className="mb-2 text-[12px] font-semibold text-slate-700">Create Date</div>
+            <AppDatePicker
+              value={value.createDateTime}
+              onChange={(v) => onChange({ createDateTime: v })}
+              className="w-full"
+            />
+          </div>
           <Field label="Reservation Status" as="select" options={resStatusOptions} value={value.resStatus} onChange={(v) => onChange({ resStatus: v })} />
           <Field label="Reservation ID Value" placeholder="e.g. 20260704-001" value={value.resIDValue} onChange={(v) => onChange({ resIDValue: v })} />
           <Field label="Reservation ID Type" as="select" options={resIDTypeOptions} value={value.resIDType} onChange={(v) => onChange({ resIDType: v })} />

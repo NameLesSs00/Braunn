@@ -201,12 +201,12 @@ export function NewReservationModal({
         : step === 3
           ? 'Reservation Details'
           : step4Page === 1
-            ? 'Payment'
+            ? 'Reservation Summary'
             : 'Reservation Details'
 
   const nextLabel =
     step === 3
-      ? 'continue to Payment'
+      ? 'Continue to Summary'
       : step === 4
         ? step4Page === 1
           ? 'Confirm Reservation'
@@ -277,10 +277,6 @@ export function NewReservationModal({
       if (!hasText(draft.rateCode)) addError('rateCode', 'Rate Code')
       if (!isPositiveNumber(draft.adultCount)) addError('adultCount', 'Adult Count')
       if (draft.childCount > 0 && (draft.childAges || []).length < draft.childCount) addError('childAges', 'Children Ages')
-    }
-
-    if (targetStep === 4 && targetStep4Page === 1) {
-      if (!hasText(draft.paymentMethod)) addError('paymentMethod', 'Payment Method')
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -605,7 +601,7 @@ export function NewReservationModal({
                         status: draft.reservationStatus || 'Reserved',
                         bookingSource: draft.bookingSource || 'WalkIn',
                         reservationType: draft.isVip ? 'VIP' : 'Normal',
-                        currency: draft.currency || 'USD',
+                        currency: 'USD',
                         roomRequests: draft.rooms
                           .filter((r) => r.roomTypeId && r.roomTypeId.trim() !== '')
                           .map((r) => ({
@@ -615,13 +611,11 @@ export function NewReservationModal({
                             children: Number(draft.childCount) || 0,
                             childAges: draft.childAges || [],
                             ratePlanCode: draft.rateCode || 'STD',
-                            pricePerNight: localAriState.rates[0]?.amountBeforeTax ?? localAriState.rates[0]?.basePriceBeforeTax ?? 0,
                           })),
                         selectedServices: draft.extras
                           .filter((extra) => extra.item && extra.item.trim() !== '' && financialSettings.services.find((s: { name: string; id: string }) => s.name === extra.item)?.id)
                           .map((extra) => ({
                             additionalServiceId: financialSettings.services.find((s: { name: string; id: string }) => s.name === extra.item)!.id,
-                            price: extra.price || 0,
                             serviceDate: extra.serviceDate || draft.checkInDate || new Date().toISOString().split('T')[0],
                           })),
                         selectedMealPlans: draft.mealPlans
@@ -632,7 +626,6 @@ export function NewReservationModal({
                             const diffDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
                             return {
                               mealPlanId: mp.mealPlanId,
-                              price: mp.price || 0,
                               serviceDateStart: mp.serviceDateStart || new Date().toISOString().split('T')[0],
                               numberOfDays: diffDays,
                             }
@@ -649,20 +642,6 @@ export function NewReservationModal({
                           })),
                         specialRequests: draft.specialRequests || '',
                         comments: draft.notes || '',
-                        discountPercentage: 0,
-                        paymentMethod: draft.paymentMethod || 'Card',
-                        guarantee: {
-                          guaranteeType: draft.guaranteeType || '',
-                          guaranteeCode: draft.guaranteeCode || '',
-                          cardType: draft.cardType || '',
-                          cardCode: draft.cardCode || '',
-                          cardHolderName: draft.cardHolderName || '',
-                          maskedCardNumber: draft.cardNo ? `****${draft.cardNo.slice(-4)}` : '',
-                          tokenizedCardReference: '',
-                          expirationDate: draft.cardExpire || '',
-                          seriesCodeMasked: draft.cardSeriesCode ? '***' : '',
-                          notes: ''
-                        }
                       }
 
                 try {

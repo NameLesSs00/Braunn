@@ -6,6 +6,7 @@ import { HkmInventoryItemReadDto } from '../../../../../models/HKmodels/HkmInven
 import { getHkmInventoryItems } from '../../../../../shared/HKshared/api/hkmInventoryItemsApi';
 import { createHkmPurchase } from '../../../../../features/HKfeatures/hkmPurchases/hkmPurchasesSlice';
 import { showErrorToast, showSuccessToast, showWarningToast } from '../../../../../shared/ui/toastFeedback';
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker';
 
 interface ReorderRequestModalProps {
   isOpen: boolean;
@@ -115,15 +116,11 @@ export function ReorderRequestModal({ isOpen, onClose, initialItem }: ReorderReq
                 <label className="text-[14px] font-medium text-slate-700">
                   Request Date <span className="text-red-500">*</span>
                 </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    required
-                    value={requestDate}
-                    onChange={(e) => setRequestDate(e.target.value)}
-                    className="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0a4bbd]/20 focus:border-[#0a4bbd] text-[14px] text-slate-700"
-                  />
-                </div>
+                <AppDatePicker
+                  value={requestDate}
+                  onChange={(val) => setRequestDate(val)}
+                  className="w-full"
+                />
               </div>
             </div>
           </div>

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Modal } from '../../../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker'
 import type { AppDispatch, RootState } from '../../../../../store/store'
 import { fetchAdminRestaurants } from '../../../../../features/restaurant/restaurantRestaurantsSlice'
 import { fetchRestaurantWarehouseDetails } from '../../../../../features/restaurant/restaurantWarehousesSlice'
@@ -1018,8 +1019,8 @@ export function InventoryManagementTab() {
                   <option value="">All transaction types</option>
                   {transactionTypes.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
-                <input type="date" value={transactionFilters.dateFrom} onChange={(event) => setTransactionFilters((current) => ({ ...current, dateFrom: event.target.value, pageNumber: 1 }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]" />
-                <input type="date" value={transactionFilters.dateTo} onChange={(event) => setTransactionFilters((current) => ({ ...current, dateTo: event.target.value, pageNumber: 1 }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]" />
+                <AppDatePicker value={transactionFilters.dateFrom} onChange={(value) => setTransactionFilters((current) => ({ ...current, dateFrom: value, pageNumber: 1 }))} size="sm" allowClear placeholder="From date" className="w-full" />
+                <AppDatePicker value={transactionFilters.dateTo} onChange={(value) => setTransactionFilters((current) => ({ ...current, dateTo: value, pageNumber: 1 }))} size="sm" allowClear placeholder="To date" className="w-full" />
               </div>
 
               <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -1096,8 +1097,8 @@ export function InventoryManagementTab() {
                   <option value="">All statuses</option>
                   {requestStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
                 </select>
-                <input type="date" value={requestFilters.dateFrom} onChange={(event) => setRequestFilters((current) => ({ ...current, dateFrom: event.target.value, pageNumber: 1 }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]" />
-                <input type="date" value={requestFilters.dateTo} onChange={(event) => setRequestFilters((current) => ({ ...current, dateTo: event.target.value, pageNumber: 1 }))} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#004bb4]" />
+                <AppDatePicker value={requestFilters.dateFrom} onChange={(value) => setRequestFilters((current) => ({ ...current, dateFrom: value, pageNumber: 1 }))} size="sm" allowClear placeholder="From date" className="w-full" />
+                <AppDatePicker value={requestFilters.dateTo} onChange={(value) => setRequestFilters((current) => ({ ...current, dateTo: value, pageNumber: 1 }))} size="sm" allowClear placeholder="To date" className="w-full" />
               </div>
 
               <ErrorBanner message={requests.error} />

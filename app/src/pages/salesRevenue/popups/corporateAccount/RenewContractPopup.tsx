@@ -5,6 +5,7 @@ import { useAppDispatch } from '../../../../store/hooks'
 import { editCorporateAccount } from '../../../../features/corporateAccounts/corporateAccountsSlice'
 import type { CorporateAccount, UpdateCorporateAccountRequest } from '../../../../models/CorporateAccount'
 import { appAlert } from '../../../../shared/ui/AppAlert'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface RenewContractPopupProps {
   account: CorporateAccount;
@@ -75,18 +76,11 @@ export function RenewContractPopup({ account, onClose }: RenewContractPopupProps
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">Departure Date *</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <CalendarIcon className="h-4 w-4 text-slate-400" />
-                  </div>
-                  <input 
-                    type="date" 
-                    name="departureDate"
-                    value={formData.departureDate}
-                    onChange={handleInputChange}
-                    className="w-full bg-white border border-slate-200 text-slate-700 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-shadow placeholder:text-slate-400 cursor-pointer"
-                  />
-                </div>
+                <AppDatePicker
+                  value={formData.departureDate || ''}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, departureDate: val }))}
+                  className="w-full"
+                />
               </div>
 
               <div>

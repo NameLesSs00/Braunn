@@ -25,6 +25,135 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-11-30] - Refresh Treasury & Cash Drawers Visual System
+- **Type**: `UI/UX`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx`
+- **Summary**:
+  - Reworked the Treasury workspace with a branded Accounting header, live operating-summary cards, elevated table containers, and solid active tab styling.
+  - Applied a consistent action-color hierarchy: blue for primary actions and transfers, green for successful/enable actions, amber for reversible actions, and red for disabling or rejecting actions. Busy actions are disabled to prevent accidental repeat submissions.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Replace All Raw Date Inputs with Shared AppDatePicker
+- **Type**: `UI/UX` | `Refactor`
+- **Module(s)**: `01-pms-front-office`, `02-rooms-rates-pricing`, `03-corporate-groups-sales`, `04-housekeeping`, `05-maintenance`, `06-laundry`, `07-purchasing-suppliers`, `08-restaurant-pos`, `09-hrm`, `10-accounting-admin-reports`, `11-night-audit`, `architecture`
+- **Files Changed**:
+  - Shared UI: `app/src/shared/ui/AppDatePicker.tsx` (new), `app/src/pages/nightAudit/components/NightAuditDatePicker.tsx` (compatibility re-export)
+  - Front Office / Reservations: `app/src/pages/dashboard/modals/SearchReservationModal.tsx`, `app/src/pages/guests/GuestsPage.tsx`, `app/src/pages/reservations/ReservationsPage.tsx`, `app/src/pages/reservations/pupops/extendStay/steps/ExtendStayStep1.tsx`, `app/src/pages/reservations/optionalReservations/OptionalReservationsTab.tsx`, `app/src/pages/inHouseList/InHouseListPage.tsx`, `app/src/pages/inHouseList/ExportInHouseListPopup.tsx`, `app/src/pages/roomAllocation/RoomAllocationPage.tsx`, `app/src/pages/roomPlan/popups/RoomPlanServiceBlockPopup.tsx`, `app/src/pages/roomPlan/popups/moveRoom/MoveRoomStep1Popup.tsx`, `app/src/pages/groupReservations/GroupReservationsPage.tsx`, `app/src/pages/servicesRequests/ServicesRequestsPage.tsx`, `app/src/widgets/reservations/CorporateReservationModal/CorporateReservationModal.tsx`, `app/src/widgets/reservations/ExtendStayModal/steps/ExtendStayStep1.tsx`, `app/src/widgets/reservations/ExtendStayModal/steps/ExtendStayStep2.tsx`, `app/src/widgets/reservations/GroupReservationModal/GroupReservationModal.tsx`, `app/src/widgets/reservations/NewReservationModal/steps/NewReservationStep2.tsx`, `app/src/widgets/reservations/OtaReservationModal/OtaReservationStep1.tsx`, `app/src/widgets/reservations/OtaReservationModal/OtaReservationStep2.tsx`
+  - Sales / Pricing / Policies: `app/src/pages/salesRevenue/PricingPage.tsx`, `app/src/pages/salesRevenue/CorporateContractDetailsPage.tsx`, `app/src/pages/salesRevenue/popups/corporateAccount/CorporateContractDetailsPopup.tsx`, `app/src/pages/salesRevenue/popups/corporateAccount/RenewContractPopup.tsx`, `app/src/pages/salesRevenue/popups/groupContracts/CreateGroupContractPopup.tsx`, `app/src/pages/salesRevenue/popups/groupContracts/EditGroupContractPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/AddGroupPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/AddInclusionPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/AddLocalPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/AddOtaPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/AddPerPersonPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/BulkEditPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/EditGroupPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/pricing/EditPerPersonPricingPopup.tsx`, `app/src/pages/salesRevenue/popups/RevenueByBookingType/RevenueSourceDetailsPopup.tsx`, `app/src/pages/policies/components/ReservationPoliciesPage.tsx`
+  - Housekeeping: `app/src/pages/HKPages/inventory/components/modals/ReorderRequestModal.tsx`, `app/src/pages/HKPages/purchases/components/EditHKPurchaseModal.tsx`, `app/src/pages/HKPages/purchases/components/HKPurchasesFilterBar.tsx`, `app/src/pages/HKPages/purchases/components/NewHKPurchaseModal.tsx`, `app/src/pages/HKPages/roomStatus/components/RoomStatusHKTab.tsx`
+  - Maintenance: `app/src/pages/maintenance/AssetsEquipmentPage.tsx`, `app/src/pages/maintenance/PreventiveMaintenancePageContent.tsx`, `app/src/pages/maintenance/purchases/components/EditPurchaseRequestModal.tsx`, `app/src/pages/maintenance/purchases/components/NewPurchaseRequestModal.tsx`, `app/src/pages/maintenance/purchases/components/PurchasesFilterBar.tsx`
+  - Laundry: `app/src/pages/laundry/components/RequestsSearchFilters.tsx`, `app/src/pages/laundry/inventory/components/LaundryPurchasesFilterBar.tsx`, `app/src/pages/laundry/inventory/components/modals/EditLaundryPurchaseModal.tsx`, `app/src/pages/laundry/inventory/components/modals/LaundryReorderRequestModal.tsx`, `app/src/pages/laundry/inventory/components/modals/NewLaundryPurchaseModal.tsx`
+  - Purchasing: `app/src/pages/PurchasePages/advances/components/PurchasingAdvancesFilters.tsx`, `app/src/pages/PurchasePages/installments/components/PurchasingInstallmentsFilters.tsx`, `app/src/pages/PurchasePages/supplierPurchases/components/SupplierPurchasesFilters.tsx`, `app/src/pages/PurchasePages/transactions/components/PurchasingTransactionsFilters.tsx`, `app/src/pages/PurchasePages/transfers/components/PurchasingTransfersFilters.tsx`
+  - POS: `app/src/pages/POSPages/restaurant/components/inventory/InventoryTab.tsx`, `app/src/pages/POSPages/restaurant/components/warehouse/WarehouseTab.tsx`
+  - HRM: `app/src/pages/HRMPages/employees/components/modals/InitiateTerminationModal.tsx`, `app/src/pages/HRMPages/leaveManagement/components/LeaveManagementFilters.tsx`, `app/src/pages/HRMPages/leaveManagement/popups/ExtendLeavePopup.tsx`, `app/src/pages/HRMPages/leaveManagement/popups/NewLeaveRequestPopup.tsx`, `app/src/pages/HRMPages/salaryIncrements/components/modals/AddIncrementModal.tsx`, `app/src/pages/HRMPages/shiftManagement/components/AssignEmployeePopup.tsx`, `app/src/pages/HRMPages/shiftManagement/components/ShiftTransferPopup.tsx`, `app/src/pages/HRMPages/shiftManagement/components/WeekDatePicker.tsx`
+  - Reports: `app/src/pages/reports/components/ReportFilters.tsx`
+- **Summary**:
+  - Replaced every raw `<input type="date">` in `app/src` with the shared, styled `AppDatePicker`, including the HRM week picker (previously a hidden native input + `showPicker()`).
+  - Hardened `AppDatePicker` with `min`/`max` disabled-day logic, `disabled`, `name`/`required` hidden form input, `invalid` styling, clear control, and viewport-clamped portal rendering so calendars are never clipped by modal `overflow-hidden` containers; popovers flip above the trigger when needed and reposition on scroll/resize.
+  - Wired date constraints through the migrated forms (check-in/check-out minimums, stay and pricing ranges, move-room dates), converted uncontrolled maintenance date fields to controlled state, and repaired broken setter names left by the earlier partial migration.
+  - Verification: zero `type="date"` matches remain in `app/src`; TypeScript comparison shows **0 new errors** (169 baseline → 161, 8 pre-existing errors resolved); production Vite build succeeds (only the existing >500 kB chunk warning).
+- **Wiki Pages Updated**:
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Standardize Treasury Tabs to System-Wide Tab Style
+- **Type**: `UI/UX`
+- **Module(s)**: [10-accounting-admin-reports](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md)
+- **Files Changed**:
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx`
+- **Summary**:
+  - Replaced the custom pill-button tabs (rounded blue `bg-[#0B4EA2]` pills) in the Treasury page with the standard system tab bar: white card container with `border-b-[3px] border-[#0B4EA2]` active indicator and `flex-1` tab buttons, matching `PoliciesTabNav.tsx`, `ReportTabs.tsx`, and `InventoryTabs.tsx`.
+  - Added icons to each tab button (`Landmark`, `ArrowLeftRight`, `Wallet`, `CalendarDays`).
+- **Wiki Pages Updated**:
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Standardize Treasury & Cancel Night Audit Modals with Shared Modal & Top-Right Close Button
+- **Type**: `UI/UX`
+- **Module(s)**: [10-accounting-admin-reports](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md), [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx`
+  - `app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx`
+- **Summary**:
+  - Replaced raw overlay `div`s with the shared `<Modal>` component (`app/src/shared/ui/Modal.tsx`) across all 6 Treasury modals and the Cancel Night Audit modal.
+  - Added the standard `#0B4EA2` blue modal header with a top-right `X` close button, labeled form fields, and consistent footer styling matching the rest of the system (e.g. `OwnerModal.tsx`).
+- **Wiki Pages Updated**:
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Move Treasury & Cash Drawers from Night Audit to Accounting
+- **Type**: `Refactor` | `UI/UX`
+- **Module(s)**: [10-accounting-admin-reports](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/10-accounting-admin-reports.md), [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx` (moved from `app/src/pages/nightAudit/treasury/TreasuryManagementPage.tsx` and wrapped in `AccountingLayout`)
+  - `app/src/shared/lib/routes.ts`
+  - `app/src/widgets/layout/NightAuditLayout/NightAuditSidebar.tsx`
+  - `app/src/widgets/layout/AccountingLayout/AccountingSidebar.tsx`
+  - `app/src/App.tsx`
+- **Summary**:
+  - Moved the Treasury & Cash Drawers section out of Night Audit (`/night-audit/treasury` / `/nachtaudit/tresor`) and into the Accounting department (`/accounting/treasury` / `/buchhaltung/tresor`).
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Remove Manual Refresh Button from Treasury Management Page
+- **Type**: `Fix`
+- **Module(s)**: `11-night-audit`
+- **Files Changed**:
+  - `app/src/pages/nightAudit/treasury/TreasuryManagementPage.tsx`
+- **Summary**:
+  - Removed the manual Refresh button, `RefreshCw` icon import, and `reload` helper from `TreasuryManagementPage.tsx`. Data refreshes automatically via Redux Toolkit thunks on mount and after mutations.
+- **Wiki Pages Updated**:
+  - `wiki/CHANGELOG.md`
+
+### [2026-11-30] - Full PMS Endpoints Audit, Night Audit History/Cancel, Stay/Finance/Folio APIs & Treasury Subsystem
+- **Type**: `Feature` | `API/Model` | `UI/UX`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md), [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)
+- **Files Changed**:
+  - `app/src/models/BusinessDate.ts`, `app/src/models/CashierShift.ts`, `app/src/models/ReservationFinance.ts`, `app/src/models/Treasury.ts`
+  - `app/src/shared/apis/LocalReservations.ts`, `app/src/shared/apis/PmsReservation.ts`, `app/src/shared/apis/CashierShift.ts`, `app/src/shared/apis/nightAuditApi.ts`, `app/src/shared/apis/stayApi.ts`, `app/src/shared/apis/reservationFinanceApi.ts`, `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/features/localReservations/localReservationsSlice.ts`, `app/src/features/nightAudit/nightAuditSlice.ts`, `app/src/features/treasury/treasurySlice.ts`, `app/src/store/store.ts`
+  - `app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx`, `app/src/pages/nightAudit/treasury/TreasuryManagementPage.tsx`, `app/src/widgets/layout/NightAuditLayout/NightAuditSidebar.tsx`
+  - `app/src/shared/lib/routes.ts`, `app/src/App.tsx`
+- **Summary**:
+  - Verified all 84 endpoints in `docs/PMS_Endpoints_Report_AR.md` against live Swagger (`/swagger/v1/swagger.json`).
+  - Added `cancelLocalReservation`, `assignPmsReservationMealPlan`, `saveReservationGuarantee`, `getCashierShiftsHistory`, `getCashierTransfers`, and `getBusinessDateHistory`.
+  - Added Night Audit `by-date`, `history`, and `cancel` APIs + thunks and wired **Cancel Audit** modal and **Audit & Business Date History** tabs into `NightAuditDashboardPage`.
+  - Created `stayApi.ts` (`arrivals`, `in-house`, `due-out`, `stayovers`, `departures`, `unassign-room`, `move-room`, `extend`, `early-check-out`) and `reservationFinanceApi.ts` (charges, void, deposits/allocate/void, discounts, refunds, folios/windows/transfer-to-ar/reopen).
+  - Built the **Treasury & Cash Drawers** subsystem (`Treasury.ts`, `treasuryApi.ts`, `treasurySlice.ts`, `TreasuryManagementPage.tsx`, route `/night-audit/treasury` / `/nachtaudit/tresor`) covering all 15 `TreasuryController` endpoints.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`, `wiki/modules/11-night-audit.md`
+
+### [2026-11-30] - Align Local Reservation Create Schema & UI with Updated Endpoint
+- **Type**: `API/Model` | `UI/UX`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+- **Files Changed**:
+  - `app/src/models/LocalReservation.ts`
+  - `app/src/widgets/reservations/NewReservationModal/NewReservationModal.tsx`
+  - `app/src/widgets/reservations/NewReservationModal/steps/step4/Step4PaymentForm.tsx`
+- **Summary**:
+  - Removed `pricePerNight` from `roomRequests[]`, `price` from `selectedServices[]` and `selectedMealPlans[]`, and top-level `discountPercentage`, `paymentMethod`, and `guarantee` from `CreateLocalReservationRequest` and the local reservation payload builder, matching the updated `POST /api/local/reservations` contract where financials are auto-calculated.
+  - Updated Step 4 of `NewReservationModal` (`Step4PaymentForm.tsx`) to display the Reservation Financial Summary without `Guarantee & Payment Card`, `Payment Method`, or `Currency` inputs, defaulting `currency` to `'USD'` in the create payload.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+
+### [2026-09-27] - Fixed Check In Today Modal Not Displaying Paginated API Response
+- **Type**: `Fix`
+- **Module(s)**: [01-pms-front-office](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+- **Files Changed**:
+  - [app/src/shared/apis/PmsReservation.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/PmsReservation.ts)
+- **Summary**:
+  - Fixed `getPmsReservations` function to properly handle paginated API responses from `/local/reservations/by-date` endpoint. The endpoint returns data in an `{items: [...], totalCount, pageNumber, ...}` structure, but the function was treating it as a direct array, causing Check In Today modal to show no data despite successful API calls with results.
+  - Updated response unwrapping logic to extract the `items` array from paginated responses before mapping guest names and channel info.
+- **Wiki Pages Updated**:
+  - [wiki/CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md)
+  - [wiki/modules/01-pms-front-office.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/01-pms-front-office.md)
+
+---
+
 ### [2026-11-29] - Replaced Reservation Dash Fallback with Stay Type & Payment Status
 - **Type**: `UI/UX`
 - **Module(s)**: [11-night-audit](file:///c:/Users/VIP/Desktop/work/Braun/wiki/modules/11-night-audit.md)

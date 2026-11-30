@@ -2,19 +2,21 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { routes } from '../../../shared/lib/routes'
 import { IoHomeOutline } from 'react-icons/io5'
 import { BsBuilding, BsPeople } from 'react-icons/bs'
-import { LayoutGrid } from 'lucide-react'
+import { LayoutGrid, Vault } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { IconType } from 'react-icons'
 
 type NavItem = {
   to: string
   label: string
-  icon: IconType
+  icon: IconType | LucideIcon
 }
 
 const navItems: NavItem[] = [
   { to: routes.accounting.dashboard, label: 'Overview', icon: IoHomeOutline },
   { to: routes.accounting.roomManagement, label: 'Room Management', icon: BsBuilding },
   { to: routes.accounting.owners, label: 'Owners', icon: BsPeople },
+  { to: routes.accounting.treasury, label: 'Treasury & Drawers', icon: Vault },
 ]
 
 function AccountingSidebarLink({ item }: { item: NavItem }) {

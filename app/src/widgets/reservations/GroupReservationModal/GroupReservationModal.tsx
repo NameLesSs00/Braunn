@@ -12,6 +12,7 @@ import { fetchRoomsAvailability } from '../../../features/rooms/roomsSlice'
 import { fetchFinancialServices } from '../../../features/adminFinancialSettings/financialSettingsSlice'
 import { fetchMealPlans } from '../../../features/admin/mealPlansSlice'
 import { Modal } from '../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import { createGroupReservation } from '../../../shared/apis/GroupReservations'
 import { createReservationPayment, type ReservationPaymentMethod, type ReservationPaymentType } from '../../../shared/apis/PmsReservation'
 import {
@@ -1452,27 +1453,33 @@ function GroupInfoStep({
           <Field label="Phone" required type="tel" placeholder="+1 000-000-0000" value={groupInfo.phone} error={validationErrors.phone} onChange={(value) => onChange({ phone: value })} />
         </div>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <Field
-            label="Arrival Date"
-            required
-            type="date"
-            min={today}
-            value={groupInfo.arrivalDate}
-            error={validationErrors.arrivalDate}
-            onChange={(value) => onChange({
-              arrivalDate: value,
-              departureDate: groupInfo.departureDate && groupInfo.departureDate < value ? '' : groupInfo.departureDate,
-            })}
-          />
-          <Field
-            label="Departure Date"
-            required
-            type="date"
-            min={departureMin}
-            value={groupInfo.departureDate}
-            error={validationErrors.departureDate}
-            onChange={(value) => onChange({ departureDate: value })}
-          />
+          <div className="block">
+            <div className="mb-2 text-[12px] font-bold text-slate-700">
+              Arrival Date<span className="text-rose-600"> *</span>
+            </div>
+            <AppDatePicker
+              value={groupInfo.arrivalDate}
+              onChange={(value) => onChange({
+                arrivalDate: value,
+                departureDate: groupInfo.departureDate && groupInfo.departureDate < value ? '' : groupInfo.departureDate,
+              })}
+              min={today}
+              className="w-full"
+            />
+            {validationErrors.arrivalDate ? <div className="mt-1 text-[11px] font-semibold text-rose-600">{validationErrors.arrivalDate}</div> : null}
+          </div>
+          <div className="block">
+            <div className="mb-2 text-[12px] font-bold text-slate-700">
+              Departure Date<span className="text-rose-600"> *</span>
+            </div>
+            <AppDatePicker
+              value={groupInfo.departureDate}
+              onChange={(value) => onChange({ departureDate: value })}
+              min={departureMin}
+              className="w-full"
+            />
+            {validationErrors.departureDate ? <div className="mt-1 text-[11px] font-semibold text-rose-600">{validationErrors.departureDate}</div> : null}
+          </div>
           <Field
             label="Group Discount (%)"
             required
@@ -1841,14 +1848,16 @@ function ReservationFormView({
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <Field
-                      label="Start Date"
-                      type="date"
-                      min={stayStart}
-                      max={stayEnd}
-                      value={mealPlan.serviceDateStart}
-                      onChange={(value) => onMealPlanChange(mealPlan.id, { serviceDateStart: value })}
-                    />
+                    <div className="block">
+                      <div className="mb-2 text-[12px] font-bold text-slate-700">Start Date</div>
+                      <AppDatePicker
+                        value={mealPlan.serviceDateStart}
+                        onChange={(value) => onMealPlanChange(mealPlan.id, { serviceDateStart: value })}
+                        min={stayStart}
+                        max={stayEnd}
+                        className="w-full"
+                      />
+                    </div>
                   </div>
                   <div className="md:col-span-2">
                     <Field
@@ -1898,14 +1907,16 @@ function ReservationFormView({
                     />
                   </div>
                   <div className="md:col-span-4">
-                    <Field
-                      label="Service Date"
-                      type="date"
-                      min={stayStart}
-                      max={stayEnd}
-                      value={service.serviceDate}
-                      onChange={(value) => onServiceChange(service.id, { serviceDate: value })}
-                    />
+                    <div className="block">
+                      <div className="mb-2 text-[12px] font-bold text-slate-700">Service Date</div>
+                      <AppDatePicker
+                        value={service.serviceDate}
+                        onChange={(value) => onServiceChange(service.id, { serviceDate: value })}
+                        min={stayStart}
+                        max={stayEnd}
+                        className="w-full"
+                      />
+                    </div>
                   </div>
                   <div className="flex items-end justify-between gap-3 md:col-span-3">
                     <div className="pb-3 text-sm font-semibold text-slate-600">
@@ -2243,12 +2254,14 @@ function PaymentStep({
             placeholder="Leave blank if not available"
             onChange={(value) => onPaymentChange({ paymentReference: value })}
           />
-          <Field
-            label="Payment Date"
-            type="date"
-            value={payment.paymentDate}
-            onChange={(value) => onPaymentChange({ paymentDate: value })}
-          />
+          <div className="block">
+            <div className="mb-2 text-[12px] font-bold text-slate-700">Payment Date</div>
+            <AppDatePicker
+              value={payment.paymentDate}
+              onChange={(value) => onPaymentChange({ paymentDate: value })}
+              className="w-full"
+            />
+          </div>
           <button
             type="button"
             disabled={!canPay || paymentSubmitting || paymentPosted}

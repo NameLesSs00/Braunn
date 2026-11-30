@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FiAlertTriangle, FiChevronDown, FiChevronRight, FiCircle, FiPlus, FiSearch, FiTriangle, FiX } from 'react-icons/fi'
 import { MaintenanceHeader } from '../../widgets/layout/MaintenanceHeader/MaintenanceHeader'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 type AssetRow = {
   name: string
@@ -81,6 +82,9 @@ function ConditionPill({ condition }: { condition: AssetRow['condition'] }) {
 }
 
 function AddAssetModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [warrantyExpiry, setWarrantyExpiry] = useState('')
+  const [purchaseDate, setPurchaseDate] = useState('')
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -132,7 +136,7 @@ function AddAssetModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
             </label>
             <label className="block space-y-1 text-[13px] font-semibold text-slate-700">
               <span>Warranty Expiry</span>
-              <input type="date" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#004bb0]" />
+              <AppDatePicker value={warrantyExpiry} onChange={setWarrantyExpiry} className="w-full" />
             </label>
           </div>
 
@@ -155,7 +159,7 @@ function AddAssetModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
             </label>
             <label className="block space-y-1 text-[13px] font-semibold text-slate-700">
               <span>Purchase Date</span>
-              <input type="date" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#004bb0]" />
+              <AppDatePicker value={purchaseDate} onChange={setPurchaseDate} className="w-full" />
             </label>
             <label className="block space-y-1 text-[13px] font-semibold text-slate-700">
               <span>Initial Condition</span>

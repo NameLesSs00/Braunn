@@ -8,7 +8,6 @@ import { fetchLocalARIRates } from '../../../../features/localAri/localAriSlice'
 import { fetchRatePlans } from '../../../../features/ratePlans/ratePlansSlice'
 import { fetchRoomsAvailability } from '../../../../features/rooms/roomsSlice'
 import { fetchMealPlans } from '../../../../features/admin/mealPlansSlice'
-import { MdDateRange } from "react-icons/md";
 import type { IconType } from "react-icons";
 
 
@@ -17,6 +16,7 @@ import type { IconType } from "react-icons";
 import { Trash2, RefreshCw } from 'lucide-react'
 
 import type { ReservationDraft } from '../../../../features/reservations/draftSlice'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 type LabeledProps = {
   label: string
@@ -449,14 +449,9 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
           <div className="md:col-span-3">
             <Labeled label="Check-in Date" required error={validationErrors.checkInDate}>
-              <InputControl
+              <AppDatePicker
                 placeholder="MM/DD/YY"
-                leftIconSrc={MdDateRange}
-                right="caret"
-                type="date"
-                min={todayStr}
                 value={value.checkInDate}
-                error={Boolean(validationErrors.checkInDate)}
                 onChange={(v) => {
                   const patch: Partial<ReservationDraft> = { checkInDate: v }
                   if (v && value.checkOutDate && value.checkOutDate < v) {
@@ -464,20 +459,19 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
                   }
                   onChange(patch)
                 }}
+                min={todayStr}
+                className="w-full"
               />
             </Labeled>
           </div>
           <div className="md:col-span-3">
             <Labeled label="Check-out Date" required error={validationErrors.checkOutDate}>
-              <InputControl
+              <AppDatePicker
                 placeholder="MM/DD/YY"
-                leftIconSrc={MdDateRange}
-                right="caret"
-                type="date"
-                min={checkOutMinDate}
                 value={value.checkOutDate}
-                error={Boolean(validationErrors.checkOutDate)}
                 onChange={(v) => onChange({ checkOutDate: v })}
+                min={checkOutMinDate}
+                className="w-full"
               />
             </Labeled>
           </div>
@@ -835,21 +829,21 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
                   {value.mealPlans.map((mp) => (
                     <tr key={mp.id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="px-3 py-2 w-48">
-                        <InputControl
-                          type="date"
+                        <AppDatePicker
                           value={mp.serviceDateStart ? mp.serviceDateStart.split('T')[0] : ''}
                           onChange={(v) => updateMealPlan(mp.id, { serviceDateStart: v })}
                           min={value.checkInDate || undefined}
                           max={value.checkOutDate || undefined}
+                          className="w-full"
                         />
                       </td>
                       <td className="px-3 py-2 w-48">
-                        <InputControl
-                          type="date"
+                        <AppDatePicker
                           value={mp.serviceDateEnd ? mp.serviceDateEnd.split('T')[0] : ''}
                           onChange={(v) => updateMealPlan(mp.id, { serviceDateEnd: v })}
                           min={value.checkInDate || undefined}
                           max={value.checkOutDate || undefined}
+                          className="w-full"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -920,12 +914,12 @@ export function NewReservationStep2({ value, onChange, validationErrors = {} }: 
                     return (
                       <tr key={extra.id} className="hover:bg-slate-50/50 transition-colors">
                         <td className="px-3 py-2 w-48 align-top">
-                          <InputControl
-                            type="date"
+                          <AppDatePicker
                             value={extra.serviceDate ? extra.serviceDate.split('T')[0] : ''}
                             onChange={(v) => updateExtra(extra.id, { serviceDate: v })}
                             min={value.checkInDate || undefined}
                             max={value.checkOutDate || undefined}
+                            className="w-full"
                           />
                         </td>
                         <td className="px-3 py-2 align-top">

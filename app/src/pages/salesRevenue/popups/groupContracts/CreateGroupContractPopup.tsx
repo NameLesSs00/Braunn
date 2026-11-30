@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { addGroupContract } from '../../../../features/GroupContract/GroupContractSlice'
 import { fetchRoomTypes } from '../../../../features/roomTypes/roomTypesSlice'
 import { CreateGroupContractRequest } from '../../../../shared/apis/GroupContract'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface CreateGroupContractPopupProps {
   onClose: () => void;
@@ -166,29 +167,21 @@ export function CreateGroupContractPopup({ onClose }: CreateGroupContractPopupPr
             {/* Arrival Date */}
             <div>
               <label className="block text-sm font-semibold text-slate-600 mb-2">Arrival Date</label>
-              <div className="relative">
-                <input 
-                  type="date" 
-                  name="arrivalDate"
-                  value={formData.arrivalDate}
-                  onChange={handleChange}
-                  className="w-full bg-white border border-slate-200 text-slate-700 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-shadow placeholder:text-slate-400 cursor-pointer"
-                />
-              </div>
+              <AppDatePicker
+                value={formData.arrivalDate}
+                onChange={(val) => setFormData((prev) => ({ ...prev, arrivalDate: val }))}
+                className="w-full"
+              />
             </div>
 
             {/* Departure Date */}
             <div>
               <label className="block text-sm font-semibold text-slate-600 mb-2">Departure Date</label>
-              <div className="relative">
-                <input 
-                  type="date" 
-                  name="departureDate"
-                  value={formData.departureDate}
-                  onChange={handleChange}
-                  className="w-full bg-white border border-slate-200 text-slate-700 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-shadow placeholder:text-slate-400 cursor-pointer"
-                />
-              </div>
+              <AppDatePicker
+                value={formData.departureDate}
+                onChange={(val) => setFormData((prev) => ({ ...prev, departureDate: val }))}
+                className="w-full"
+              />
             </div>
 
             {/* Blocked Rooms */}

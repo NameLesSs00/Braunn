@@ -11,6 +11,7 @@ import {
 } from '../../features/admin/additionalServicesSlice'
 import { fetchRequests, addRequest } from '../../features/requests/requestsSlice'
 import { fetchRooms } from '../../features/rooms/roomsSlice'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 import {
   Search,
@@ -534,9 +535,11 @@ function FilterBar({
       </div>
 
       <div className="relative">
-        <input type="date"
-          className="h-10 w-40 rounded-xl border border-slate-200 bg-white px-3 pr-9 text-sm text-slate-500 outline-none focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10 transition-all"
-          value={date} onChange={(e) => onDate(e.target.value)}
+        <AppDatePicker
+          value={date}
+          onChange={(val) => onDate(val)}
+          allowClear={true}
+          size="sm"
         />
       </div>
 

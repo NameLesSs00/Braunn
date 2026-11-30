@@ -57,6 +57,39 @@ Braun supports full **English (`en`)** and **German (`de`)** localization throug
   - **`SuccessAlertModal.tsx`**: Deprecated modal wrapper that automatically forwards status alerts to Sonner toasts.
   - **`ConfirmActionModal.tsx` ([app/src/shared/ui/ConfirmActionModal.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/ConfirmActionModal.tsx))**: Dedicated, purposeful confirmation dialog reserved exclusively for explicit user confirmation before destructive actions (deletions, terminations).
 - **Shared UI Components (`app/src/shared/ui/`)**:
+  - `AppDatePicker.tsx`: system-wide styled date picker (see Section 5 below).
   - `AuthGuard.tsx`, `ConfirmActionModal.tsx`, `IconImage.tsx`, `Modal.tsx`.
+  - `NightAuditDatePicker.tsx` (`app/src/pages/nightAudit/components/`): compatibility re-export of `AppDatePicker`; existing Night Audit imports keep working with the shared implementation.
 - **Shared Utilities (`app/src/shared/utils/`)**:
   - `authUtils.ts` (token storage & clearing), `resolveMediaUrl.ts` (backend image/file URL normalization), `sound.ts` (notification audio alerts).
+
+---
+
+## 5. Standardized Date Selection (`AppDatePicker`)
+
+[AppDatePicker.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/ui/AppDatePicker.tsx) is the single date-selection primitive used across Braun. All raw `<input type="date">` elements in `app/src` were replaced with it, including the HRM week picker that previously relied on a hidden native input plus `showPicker()`.
+
+**Public API**
+
+| Prop | Type | Purpose |
+| :--- | :--- | :--- |
+| `value` | `string` | Selected date in `YYYY-MM-DD` format (empty string = no selection). |
+| `onChange` | `(value: string) => void` | Receives the new `YYYY-MM-DD` value, or `''` when cleared. |
+| `label` | `string?` | Optional small caption shown above the date text. |
+| `placeholder` | `string?` | Placeholder when no date is selected (default: `Select date`). |
+| `businessDate` | `string? \| null` | Highlights the hotel business date in the grid and exposes a **Business Date** shortcut. |
+| `allowClear` | `boolean?` | Shows clear controls in the trigger and popover footer. |
+| `align` | `'left' \| 'right'?` | Horizontal anchoring of the popover relative to the trigger (default: `right`). |
+| `size` | `'sm' \| 'md'?` | Compact filter-bar or standard form-field sizing. |
+| `className` | `string?` | Width/layout utility classes for the trigger wrapper. |
+| `min` / `max` | `string?` | Inclusive `YYYY-MM-DD` bounds; out-of-range days are disabled. |
+| `disabled` | `boolean?` | Disables the trigger and every calendar day. |
+| `name` / `required` | `string?` / `boolean?` | Emits a hidden named input so legacy `FormData` submission still receives the value. |
+| `invalid` | `boolean?` | Applies the shared rose/error border styling. |
+
+**Rendering & interaction**
+
+- The calendar is rendered with `createPortal` into `document.body` and positioned with `position: fixed`, so it is never clipped by modal bodies using `overflow-hidden`.
+- Position is clamped to the viewport and flips above the trigger when there is insufficient space below; it is recalculated on window resize and on scroll (capture phase for nested scroll containers).
+- Outside clicks and `Escape` close the popover; month/year selects, quick shortcuts, clear, and disabled-day handling work identically inside modals and regular pages.
+- `NightAuditDatePicker` is a thin re-export, so existing Night Audit pages automatically inherit the shared behavior.

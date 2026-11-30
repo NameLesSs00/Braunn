@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
-import { X, Calendar, User, DollarSign, Percent, Trash2 } from 'lucide-react'
+import { X, User, DollarSign, Percent, Trash2 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { fetchRoomTypes } from '../../../../features/roomTypes/roomTypesSlice'
 import { editGroupPricingRule, removeGroupPricingRule } from '../../../../features/groupPricing/groupPricingSlice'
 import { ConfirmActionModal } from '../../../../shared/ui/ConfirmActionModal'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface EditGroupPricingPopupProps {
   onClose: () => void
@@ -235,41 +236,29 @@ export function EditGroupPricingPopup({ onClose }: EditGroupPricingPopupProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Arrival Date</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
+              <AppDatePicker
                   value={arrivalDate}
-                  onChange={(e) => setArrivalDate(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
+                  onChange={setArrivalDate}
+                  className="w-full"
                 />
-              </div>
             </div>
 
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Departure Date</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
+              <AppDatePicker
                   value={departureDate}
-                  onChange={(e) => setDepartureDate(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
+                  onChange={setDepartureDate}
+                  className="w-full"
                 />
-              </div>
             </div>
 
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Cut-off Date</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
+              <AppDatePicker
                   value={cutOffDate}
-                  onChange={(e) => setCutOffDate(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
+                  onChange={setCutOffDate}
+                  className="w-full"
                 />
-              </div>
             </div>
           </div>
 

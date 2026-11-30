@@ -1,7 +1,8 @@
-import { CalendarDays, ChevronDown, X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Modal } from '../../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 import type { RoomPlanBlock, RoomPlanRoom } from '../../roomPlanMock'
 
 // ---------- types ----------
@@ -331,32 +332,26 @@ export function MoveRoomStep1Popup({ open, onClose, onContinue, room, block }: P
                   {/* Start date */}
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-slate-600">Start date</label>
-                    <div className="relative">
-                      <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="date"
-                        className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[12px] text-slate-700 focus:border-[#0B4EA2] focus:outline-none"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        placeholder="MM/DD/YY"
-                      />
-                    </div>
+                    <AppDatePicker
+                      value={startDate}
+                      onChange={setStartDate}
+                      placeholder="MM/DD/YY"
+                      size="sm"
+                      className="w-full"
+                    />
                   </div>
 
                   {/* End date */}
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-slate-600">End date</label>
-                    <div className="relative">
-                      <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="date"
-                        className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[12px] text-slate-700 focus:border-[#0B4EA2] focus:outline-none"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        placeholder="MM/DD/YY"
-                        min={startDate || undefined}
-                      />
-                    </div>
+                    <AppDatePicker
+                      value={endDate}
+                      onChange={setEndDate}
+                      placeholder="MM/DD/YY"
+                      min={startDate || undefined}
+                      size="sm"
+                      className="w-full"
+                    />
                   </div>
                 </div>
               )}

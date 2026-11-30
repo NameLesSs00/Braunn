@@ -5,6 +5,7 @@ import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, Eye, Glo
 import { IoSearchSharp } from "react-icons/io5";
 
 import { IconImage } from '../../shared/ui/IconImage'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 import { useAppDispatch, useAppSelector } from '../../shared/apis/hooks'
 import { getPmsReservations } from '../../shared/apis/PmsReservation'
 import { fetchReservationsTable } from '../../features/pms/pmsSlice'
@@ -688,28 +689,24 @@ export function ReservationsPage() {
 
           <div className="flex-1 min-w-[130px] space-y-1.5">
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Check-in From</div>
-            <div className="relative">
-              <input
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-600 outline-none placeholder:text-slate-400"
-                placeholder="YYYY-MM-DD"
-                type="date"
-                value={checkInFrom}
-                onChange={(e) => setCheckInFrom(e.target.value)}
-              />
-            </div>
+            <AppDatePicker
+              value={checkInFrom}
+              onChange={setCheckInFrom}
+              size="sm"
+              allowClear
+              className="w-full"
+            />
           </div>
 
           <div className="flex-1 min-w-[130px] space-y-1.5">
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Check-in To</div>
-            <div className="relative">
-              <input
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-600 outline-none placeholder:text-slate-400"
-                placeholder="YYYY-MM-DD"
-                type="date"
-                value={checkInTo}
-                onChange={(e) => setCheckInTo(e.target.value)}
-              />
-            </div>
+            <AppDatePicker
+              value={checkInTo}
+              onChange={setCheckInTo}
+              size="sm"
+              allowClear
+              className="w-full"
+            />
           </div>
         </div>
 

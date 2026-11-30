@@ -157,3 +157,20 @@ export interface DrawerTransferResult {
   outMovement: CashierShiftMovement
   inMovement: CashierShiftMovement
 }
+
+export interface CashierShiftsQueryParams {
+  businessDate?: string
+  fromDate?: string
+  toDate?: string
+  cashierUserId?: string
+  status?: ShiftStatus | string
+  cashDrawerId?: string
+  pageNumber?: number
+  pageSize?: number
+}
+
+export interface CashierTransfersQueryParams {
+  fromDate?: string
+  toDate?: string
+  shiftId?: string
+}

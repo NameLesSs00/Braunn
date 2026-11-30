@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { editGroupContract, fetchGroupContractById } from '../../../../features/GroupContract/GroupContractSlice'
 import { fetchRoomTypes } from '../../../../features/roomTypes/roomTypesSlice'
 import { UpdateGroupContractRequest } from '../../../../shared/apis/GroupContract'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface EditGroupContractPopupProps {
   contractId: string;
@@ -217,16 +218,11 @@ export function EditGroupContractPopup({ contractId, onClose }: EditGroupContrac
               <label className="block text-sm font-semibold text-slate-600 mb-2">
                 Arrival Date {isLocked && <span className="text-xs font-normal text-slate-400 ml-1">(locked)</span>}
               </label>
-              <div className="relative">
-                <input 
-                  type="date" 
-                  name="arrivalDate"
-                  value={formData.arrivalDate}
-                  onChange={handleChange}
-                  disabled={isLocked}
-                  className={isLocked ? lockedClass + " cursor-not-allowed" : activeClass + " cursor-pointer"}
-                />
-              </div>
+              <AppDatePicker
+                value={formData.arrivalDate}
+                onChange={(val) => setFormData((prev) => ({ ...prev, arrivalDate: val }))}
+                className="w-full"
+              />
             </div>
 
             {/* Departure Date */}
@@ -234,16 +230,11 @@ export function EditGroupContractPopup({ contractId, onClose }: EditGroupContrac
               <label className="block text-sm font-semibold text-slate-600 mb-2">
                 Departure Date {isLocked && <span className="text-xs font-normal text-slate-400 ml-1">(locked)</span>}
               </label>
-              <div className="relative">
-                <input 
-                  type="date" 
-                  name="departureDate"
-                  value={formData.departureDate}
-                  onChange={handleChange}
-                  disabled={isLocked}
-                  className={isLocked ? lockedClass + " cursor-not-allowed" : activeClass + " cursor-pointer"}
-                />
-              </div>
+              <AppDatePicker
+                value={formData.departureDate}
+                onChange={(val) => setFormData((prev) => ({ ...prev, departureDate: val }))}
+                className="w-full"
+              />
             </div>
 
             {/* Blocked Rooms */}

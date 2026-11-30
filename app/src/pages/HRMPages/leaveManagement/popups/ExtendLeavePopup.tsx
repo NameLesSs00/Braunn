@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Calendar } from 'lucide-react';
 import { Modal } from '../../../../shared/ui/Modal';
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker';
 
 // We mimic the row data interface structure for simplicity
 type LeaveRequestRow = {
@@ -100,15 +101,11 @@ export function ExtendLeavePopup({ open, onClose, leaveRequest }: ExtendLeavePop
 
           <div>
             <label className="mb-2 block text-[15px] font-semibold text-[#4a5568]">New Date*</label>
-            <div className="relative">
-              <input
-                type="date"
-                className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 pr-10 text-[15px] text-slate-700 outline-none transition-colors focus:border-[#0848a6] focus:ring-2 focus:ring-[#0848a6]/10 [&::-webkit-calendar-picker-indicator]:hidden"
-                value={form.newEndDate}
-                onChange={(e) => setForm({ ...form, newEndDate: e.target.value })}
-              />
-              <Calendar className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-            </div>
+            <AppDatePicker
+              value={form.newEndDate}
+              onChange={(val) => setForm({ ...form, newEndDate: val })}
+              className="w-full"
+            />
           </div>
 
           <div>

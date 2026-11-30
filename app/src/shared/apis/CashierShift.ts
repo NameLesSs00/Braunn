@@ -1,9 +1,11 @@
 import { apiRequest, unwrapApiResponse } from './apiClient'
-import type { BusinessDate } from '../../models/BusinessDate'
+import type { BusinessDate, BusinessDateHistoryItem } from '../../models/BusinessDate'
 import type {
   CashierShift,
   CashierShiftMovement,
   CashierShiftSummary,
+  CashierShiftsQueryParams,
+  CashierTransfersQueryParams,
   CloseShiftPayload,
   DrawerTransferResult,
   InitiateDrawerTransferPayload,
@@ -19,6 +21,18 @@ export function getCurrentBusinessDate(signal?: AbortSignal) {
     path: '/business-date/current',
     signal,
   }).then((r) => unwrapApiResponse<BusinessDate>(r))
+}
+
+export function getBusinessDateHistory(params?: { fromDate?: string; toDate?: string }, signal?: AbortSignal) {
+  const q = new URLSearchParams()
+  if (params?.fromDate) q.set('fromDate', params.fromDate)
+  if (params?.toDate) q.set('toDate', params.toDate)
+  const qs = q.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/business-date/history?${qs}` : '/business-date/history',
+    signal,
+  }).then((r) => unwrapApiResponse<BusinessDateHistoryItem[]>(r))
 }
 
 // ─── Cashier Shifts ───────────────────────────────────────────────────────────
@@ -85,4 +99,35 @@ export function confirmDrawerTransfer(transferGroupId: string, signal?: AbortSig
     path: `/cashier/shifts/transfers/${transferGroupId}/confirm`,
     signal,
   }).then((r) => unwrapApiResponse<DrawerTransferResult>(r))
+}
+
+export function getCashierShiftsHistory(params?: CashierShiftsQueryParams, signal?: AbortSignal) {
+  const q = new URLSearchParams()
+  if (params?.businessDate) q.set('BusinessDate', params.businessDate)
+  if (params?.fromDate) q.set('FromDate', params.fromDate)
+  if (params?.toDate) q.set('ToDate', params.toDate)
+  if (params?.cashierUserId) q.set('CashierUserId', params.cashierUserId)
+  if (params?.status) q.set('Status', params.status)
+  if (params?.cashDrawerId) q.set('CashDrawerId', params.cashDrawerId)
+  if (params?.pageNumber !== undefined) q.set('PageNumber', String(params.pageNumber))
+  if (params?.pageSize !== undefined) q.set('PageSize', String(params.pageSize))
+  const qs = q.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/cashier/shifts?${qs}` : '/cashier/shifts',
+    signal,
+  }).then((r) => unwrapApiResponse<CashierShift[]>(r))
+}
+
+export function getCashierTransfers(params?: CashierTransfersQueryParams, signal?: AbortSignal) {
+  const q = new URLSearchParams()
+  if (params?.fromDate) q.set('fromDate', params.fromDate)
+  if (params?.toDate) q.set('toDate', params.toDate)
+  if (params?.shiftId) q.set('shiftId', params.shiftId)
+  const qs = q.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/cashier/shifts/transfers?${qs}` : '/cashier/shifts/transfers',
+    signal,
+  }).then((r) => unwrapApiResponse<DrawerTransferResult[]>(r))
 }

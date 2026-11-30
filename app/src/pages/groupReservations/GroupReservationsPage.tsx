@@ -9,6 +9,7 @@ import type { GroupChildReservation, GroupReservationListItem } from '../../mode
 import { getGroupReservations } from '../../shared/apis/GroupReservations'
 import { routes } from '../../shared/lib/routes'
 import { IconImage } from '../../shared/ui/IconImage'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 import { ExportInHouseListPopup } from '../inHouseList/ExportInHouseListPopup'
 
 type LoadStatus = 'idle' | 'loading' | 'success' | 'error'
@@ -290,22 +291,23 @@ export function GroupReservationsPage() {
 
           <div className="flex-1 min-w-[160px] space-y-1.5">
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Arrival From</div>
-            <input
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-600 outline-none"
-              type="date"
+            <AppDatePicker
               value={arrivalFrom}
-              onChange={(e) => setArrivalFrom(e.target.value)}
+              onChange={(val) => setArrivalFrom(val)}
+              label="From"
+              allowClear={true}
+              size="sm"
             />
           </div>
 
           <div className="flex-1 min-w-[160px] space-y-1.5">
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Arrival To</div>
-            <input
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-600 outline-none"
-              type="date"
-              min={arrivalFrom || undefined}
+            <AppDatePicker
               value={arrivalTo}
-              onChange={(e) => setArrivalTo(e.target.value)}
+              onChange={(val) => setArrivalTo(val)}
+              label="To"
+              allowClear={true}
+              size="sm"
             />
           </div>
         </div>

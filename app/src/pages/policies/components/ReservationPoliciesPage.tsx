@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import { AlertCircle, Check, ChevronDown, Edit2, Loader2, Plus, Save, Search, ToggleLeft, ToggleRight, X } from 'lucide-react'
 
 import { appAlert } from '../../../shared/ui/AppAlert'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import { Modal } from '../../../shared/ui/Modal'
 import { PoliciesTabNav } from './PoliciesTabNav'
 import type { ReservationPolicy, ReservationPolicyPayload, ReservationPolicyType } from '../../../models/ReservationPolicy'
@@ -284,11 +285,20 @@ function PolicyModal<TSettings extends Record<string, any>>({ open, config, poli
             </label>
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-bold text-slate-700">Effective From <span className="text-red-500">*</span></span>
-              <input type="date" className={inputClass} value={common.effectiveFrom} onChange={(e) => updateCommon({ effectiveFrom: e.target.value })} />
+              <AppDatePicker
+                value={common.effectiveFrom}
+                onChange={(effectiveFrom) => updateCommon({ effectiveFrom })}
+                className="w-full"
+              />
             </label>
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-bold text-slate-700">Effective To</span>
-              <input type="date" className={inputClass} value={common.effectiveTo} onChange={(e) => updateCommon({ effectiveTo: e.target.value })} />
+              <AppDatePicker
+                value={common.effectiveTo}
+                onChange={(effectiveTo) => updateCommon({ effectiveTo })}
+                allowClear
+                className="w-full"
+              />
             </label>
             <label className="flex items-center gap-3 pt-2 md:col-span-2">
               <button

@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { Modal } from '../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 
 import type { RoomPlanBlock, RoomPlanRoom, RoomStatus } from '../roomPlanMock'
 
@@ -136,25 +137,19 @@ export function RoomPlanServiceBlockPopup({ open, onClose, room, block, date }: 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <div className="mb-2 text-[12px] font-medium text-slate-700">Duration From</div>
-              <div className="relative">
-                <input
-                  type="date"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none"
-                  value={durationFrom}
-                  onChange={(e) => setDurationFrom(e.target.value)}
-                />
-              </div>
+              <AppDatePicker
+                value={durationFrom}
+                onChange={setDurationFrom}
+                className="w-full"
+              />
             </div>
             <div>
               <div className="mb-2 text-[12px] font-medium text-slate-700">Duration To</div>
-              <div className="relative">
-                <input
-                  type="date"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none"
-                  value={durationTo}
-                  onChange={(e) => setDurationTo(e.target.value)}
-                />
-              </div>
+              <AppDatePicker
+                value={durationTo}
+                onChange={setDurationTo}
+                className="w-full"
+              />
             </div>
           </div>
 

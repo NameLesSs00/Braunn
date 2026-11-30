@@ -18,6 +18,7 @@ import {
 import { Modal } from '../../../../shared/ui/Modal'
 import { ConfirmActionModal } from '../../../../shared/ui/ConfirmActionModal'
 import { appAlert } from '../../../../shared/ui/AppAlert'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   addPackageToContract,
@@ -619,10 +620,18 @@ export function CorporateContractDetailsPopup({ contract, onClose }: CorporateCo
 
                     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                       <Field label="Effective From">
-                        <input type="date" value={packageForm.effectiveFrom} onChange={(e) => setPackageForm((prev) => ({ ...prev, effectiveFrom: e.target.value }))} className={fieldClass} />
+                        <AppDatePicker
+                          value={packageForm.effectiveFrom}
+                          onChange={(val) => setPackageForm((prev) => ({ ...prev, effectiveFrom: val }))}
+                          className="w-full"
+                        />
                       </Field>
                       <Field label="Effective To">
-                        <input type="date" value={packageForm.effectiveTo} onChange={(e) => setPackageForm((prev) => ({ ...prev, effectiveTo: e.target.value }))} className={fieldClass} />
+                        <AppDatePicker
+                          value={packageForm.effectiveTo}
+                          onChange={(val) => setPackageForm((prev) => ({ ...prev, effectiveTo: val }))}
+                          className="w-full"
+                        />
                       </Field>
                       <Field label="Tax %">
                         <input type="number" min="0" value={packageForm.taxPercentage} onChange={(e) => setPackageForm((prev) => ({ ...prev, taxPercentage: e.target.value }))} className={fieldClass} />
@@ -996,27 +1005,22 @@ export function CorporateContractDetailsPopup({ contract, onClose }: CorporateCo
                               </select>
                             </Field>
                             <Field label="From Date">
-                              <input
-                                type="date"
+                              <AppDatePicker
                                 value={inventoryFilters.fromDate}
-                                onChange={(event) => {
-                                  const fromDate = event.target.value
+                                onChange={(fromDate) => {
                                   setInventoryFilters((prev) => ({ ...prev, ...clampInventoryRange(fromDate, prev.toDate, selectedInventoryVersion.effectiveTo) }))
                                 }}
-                                className={fieldClass}
+                                className="w-full"
                               />
                             </Field>
                             <Field label="To Date">
-                              <input
-                                type="date"
+                              <AppDatePicker
                                 value={inventoryFilters.toDate}
-                                min={inventoryFilters.fromDate}
-                                max={inventoryFilters.fromDate ? minDate(addDays(inventoryFilters.fromDate, maxInventoryRangeDays - 1), selectedInventoryVersion.effectiveTo?.slice(0, 10)) : selectedInventoryVersion.effectiveTo?.slice(0, 10)}
-                                onChange={(event) => {
-                                  const next = clampInventoryRange(inventoryFilters.fromDate, event.target.value, selectedInventoryVersion.effectiveTo)
+                                onChange={(val) => {
+                                  const next = clampInventoryRange(inventoryFilters.fromDate, val, selectedInventoryVersion.effectiveTo)
                                   setInventoryFilters((prev) => ({ ...prev, ...next }))
                                 }}
-                                className={fieldClass}
+                                className="w-full"
                               />
                             </Field>
                             <label className="flex items-end gap-2 pb-2 text-sm font-semibold text-slate-700">

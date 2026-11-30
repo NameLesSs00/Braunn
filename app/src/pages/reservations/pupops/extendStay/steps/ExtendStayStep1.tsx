@@ -1,5 +1,6 @@
-import { Calendar, ChevronDown, Loader2 } from 'lucide-react'
-import { useMemo, useRef } from 'react'
+import { Calendar, Loader2 } from 'lucide-react'
+import { useMemo } from 'react'
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker'
 
 import type { PmsReservationDetails } from '../../../../../models/PmsReservation'
 
@@ -45,19 +46,6 @@ function daysBetween(start?: string | null, end?: string | null) {
   return Math.max(0, Math.round((endDate.getTime() - startDate.getTime()) / 86400000))
 }
 
-function openDatePicker(input: HTMLInputElement | null) {
-  if (!input) return
-  try {
-    if (typeof input.showPicker === 'function') {
-      input.showPicker()
-      return
-    }
-  } catch {
-    // Browser can reject showPicker without user activation; focus keeps the input usable.
-  }
-  input.focus()
-}
-
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
@@ -84,8 +72,6 @@ export function ExtendStayStep1({
   onCancel,
   onEvaluate,
 }: Props) {
-  const dateInputRef = useRef<HTMLInputElement | null>(null)
-
   const primaryRoom = details?.reservationRooms?.[0]
   const currentCheckIn = isoDateOnly(primaryRoom?.checkInDate || details?.checkInDate || fallbackCheckInDate)
   const currentCheckout = isoDateOnly(primaryRoom?.checkOutDate || details?.checkOutDate || fallbackCheckOutDate)
@@ -130,23 +116,13 @@ export function ExtendStayStep1({
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
               <label className="text-[12px] font-semibold text-slate-500">New Check-out Date</label>
-              <button
-                type="button"
-                className="mt-2 flex h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 text-left text-sm text-slate-700"
-                onClick={() => openDatePicker(dateInputRef.current)}
+              <AppDatePicker
+                value={newCheckoutDate}
+                onChange={onChangeNewCheckoutDate}
+                min={currentCheckout || undefined}
                 disabled={loading || evaluating}
-              >
-                <span>{newCheckoutDate ? formatDate(newCheckoutDate) : 'Select date'}</span>
-                <ChevronDown className="h-5 w-5 text-slate-500" />
-                <input
-                  ref={dateInputRef}
-                  type="date"
-                  className="sr-only"
-                  value={newCheckoutDate}
-                  min={currentCheckout || undefined}
-                  onChange={(event) => onChangeNewCheckoutDate(event.target.value)}
-                />
-              </button>
+                className="mt-2 w-full"
+              />
             </div>
 
             <div>

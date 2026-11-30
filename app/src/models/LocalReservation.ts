@@ -188,16 +188,13 @@ export interface CreateLocalReservationRequest {
     children: number;
     childAges: number[];
     ratePlanCode: string;
-    pricePerNight: number;
   }>;
   selectedServices: Array<{
     additionalServiceId: string;
     serviceDate: string;
-    price: number;
   }>;
   selectedMealPlans: Array<{
     mealPlanId: string;
-    price: number;
     serviceDateStart: string;
     numberOfDays: number;
   }>;
@@ -211,20 +208,6 @@ export interface CreateLocalReservationRequest {
   }>;
   specialRequests: string;
   comments: string;
-  discountPercentage: number;
-  paymentMethod: string;
-  guarantee?: {
-    guaranteeType: string;
-    guaranteeCode: string;
-    cardType: string;
-    cardCode: string;
-    cardHolderName: string;
-    maskedCardNumber: string;
-    tokenizedCardReference: string;
-    expirationDate: string;
-    seriesCodeMasked: string;
-    notes: string;
-  };
 }
 
 export type UpdateLocalReservationRequest = CreateLocalReservationRequest;

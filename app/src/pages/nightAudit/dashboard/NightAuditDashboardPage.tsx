@@ -12,18 +12,22 @@ import {
   Receipt,
   ShieldAlert,
   Wallet,
+  X,
   XCircle,
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
+  cancelNightAuditThunk,
   completeNightAuditThunk,
   fetchCurrentNightAudit,
+  fetchNightAuditHistoryThunk,
   startNightAuditThunk,
   validateNightAuditThunk,
 } from '../../../features/nightAudit/nightAuditSlice'
 import { fetchBusinessDate } from '../../../features/shift/shiftSlice'
 import { routes } from '../../../shared/lib/routes'
 import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
+import { Modal } from '../../../shared/ui/Modal'
 import {
   formatMoney,
   formatUtcDateTime,
@@ -54,15 +58,19 @@ export function NightAuditDashboardPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
-  const { currentAudit, auditStatus, actionStatus } = useAppSelector((state) => state.nightAudit)
+  const { currentAudit, auditStatus, actionStatus, auditHistory, businessDateHistory, historyStatus } = useAppSelector((state) => state.nightAudit)
   const { businessDate, lastClosedBusinessDate } = useAppSelector((state) => state.shift)
 
   const [startModalOpen, setStartModalOpen] = useState(false)
   const [completeModalOpen, setCompleteModalOpen] = useState(false)
+  const [cancelModalOpen, setCancelModalOpen] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
+  const [historyTab, setHistoryTab] = useState<'audits' | 'dates'>('audits')
 
   useEffect(() => {
     void dispatch(fetchBusinessDate())
     void dispatch(fetchCurrentNightAudit())
+    void dispatch(fetchNightAuditHistoryThunk())
   }, [dispatch])
 
   const activeBusinessDate =
@@ -111,8 +119,29 @@ export function NightAuditDashboardPage() {
       showSuccessToast('Night Audit completed and business date rolled over')
       setCompleteModalOpen(false)
       void dispatch(fetchCurrentNightAudit())
+      void dispatch(fetchNightAuditHistoryThunk())
     } else {
       showErrorToast(res.payload, 'Night Audit completion blocked')
+    }
+  }
+
+  const handleCancelAudit = async () => {
+    if (!currentAudit) return
+    if (!cancelReason.trim()) {
+      showErrorToast('Please enter a cancellation reason')
+      return
+    }
+    const res = await dispatch(
+      cancelNightAuditThunk({ id: currentAudit.id, reason: cancelReason.trim() })
+    )
+    if (cancelNightAuditThunk.fulfilled.match(res)) {
+      showSuccessToast('Night Audit cancelled')
+      setCancelModalOpen(false)
+      setCancelReason('')
+      void dispatch(fetchCurrentNightAudit())
+      void dispatch(fetchNightAuditHistoryThunk())
+    } else {
+      showErrorToast(res.payload, 'Failed to cancel Night Audit')
     }
   }
 
@@ -157,7 +186,7 @@ export function NightAuditDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {!currentAudit || currentAudit.status === 'Completed' ? (
+            {!currentAudit || currentAudit.status === 'Completed' || currentAudit.status === 'Cancelled' ? (
               <button
                 type="button"
                 onClick={() => setStartModalOpen(true)}
@@ -186,6 +215,15 @@ export function NightAuditDashboardPage() {
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   Complete &amp; Roll Business Date
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCancelModalOpen(true)}
+                  disabled={isBusy}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50"
+                >
+                  <XCircle className="h-4 w-4" />
+                  Cancel Audit
                 </button>
               </>
             )}
@@ -419,6 +457,120 @@ export function NightAuditDashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Night Audit & Business Date History */}
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-6 py-4">
+          <h3 className="text-base font-bold text-slate-900">Audit &amp; Business Date History</h3>
+          <p className="text-xs text-slate-500">Recent Night Audit runs and Business Date open/close log</p>
+        </div>
+
+        {/* Standard system tab bar */}
+        <div className="flex w-full items-center overflow-x-auto border-b border-slate-200 bg-slate-50/50">
+          <button
+            type="button"
+            onClick={() => setHistoryTab('audits')}
+            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-[3px] px-4 py-3.5 text-[14px] font-semibold transition-colors ${
+              historyTab === 'audits'
+                ? 'border-[#0B4EA2] bg-white text-[#0B4EA2] shadow-sm'
+                : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
+          >
+            Night Audit Runs ({auditHistory.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setHistoryTab('dates')}
+            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-[3px] px-4 py-3.5 text-[14px] font-semibold transition-colors ${
+              historyTab === 'dates'
+                ? 'border-[#0B4EA2] bg-white text-[#0B4EA2] shadow-sm'
+                : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
+          >
+            Business Dates ({businessDateHistory.length})
+          </button>
+        </div>
+
+        <div className="overflow-x-auto">
+          {historyStatus === 'loading' ? (
+            <div className="px-6 py-8 text-center text-sm text-slate-500">Loading history...</div>
+          ) : historyTab === 'audits' ? (
+            auditHistory.length === 0 ? (
+              <div className="px-6 py-8 text-center text-sm text-slate-500">No Night Audit runs recorded yet.</div>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Business Date</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Total Revenue</th>
+                    <th className="px-4 py-3">Collections</th>
+                    <th className="px-4 py-3">Started</th>
+                    <th className="px-6 py-3">Completed</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {auditHistory.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/70">
+                      <td className="px-6 py-3 font-semibold text-slate-900">{item.businessDate}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getAuditStatusBadgeClasses(
+                            item.status
+                          )}`}
+                        >
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{formatMoney(item.totalRevenue)}</td>
+                      <td className="px-4 py-3 text-slate-700">{formatMoney(item.totalPaymentsCollected)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500">{formatUtcDateTime(item.startedAt)}</td>
+                      <td className="px-6 py-3 text-xs text-slate-500">
+                        {item.completedAt ? formatUtcDateTime(item.completedAt) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          ) : businessDateHistory.length === 0 ? (
+            <div className="px-6 py-8 text-center text-sm text-slate-500">No Business Date history recorded yet.</div>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">Business Date</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Opened At</th>
+                  <th className="px-6 py-3">Closed At</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {businessDateHistory.map((bd) => (
+                  <tr key={bd.id} className="hover:bg-slate-50/70">
+                    <td className="px-6 py-3 font-semibold text-slate-900">{bd.businessDate}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          bd.status === 'Open'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-slate-200 bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {bd.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{formatUtcDateTime(bd.openedAtUtc)}</td>
+                    <td className="px-6 py-3 text-xs text-slate-500">
+                      {bd.closedAtUtc ? formatUtcDateTime(bd.closedAtUtc) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
       </div>
 
       <StartNightAuditModal
@@ -439,6 +591,71 @@ export function NightAuditDashboardPage() {
           onConfirm={handleCompleteAudit}
         />
       )}
+
+      <Modal
+        open={Boolean(cancelModalOpen && currentAudit)}
+        onClose={() => {
+          setCancelModalOpen(false)
+          setCancelReason('')
+        }}
+      >
+        {currentAudit && (
+          <div className="flex max-h-[90vh] w-[500px] max-w-[92vw] flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between bg-[#0B4EA2] px-6 py-4">
+              <h2 className="text-lg font-semibold text-white">Cancel Night Audit</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setCancelModalOpen(false)
+                  setCancelReason('')
+                }}
+                aria-label="Close"
+                className="rounded-lg p-1 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-4 overflow-y-auto p-6">
+              <p className="text-sm text-slate-600">
+                Cancel the active Night Audit run for <span className="font-semibold text-slate-900">{currentAudit.businessDate}</span>? Please provide a reason.
+              </p>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  Cancellation Reason <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Why is this Night Audit run being cancelled?"
+                  className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 outline-none transition-all focus:border-[#0B4EA2] focus:ring-1 focus:ring-[#0B4EA2]"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4">
+              <button
+                type="button"
+                disabled={actionStatus === 'loading'}
+                onClick={() => {
+                  setCancelModalOpen(false)
+                  setCancelReason('')
+                }}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Keep Running
+              </button>
+              <button
+                type="button"
+                disabled={actionStatus === 'loading' || !cancelReason.trim()}
+                onClick={handleCancelAudit}
+                className="rounded-lg bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              >
+                {actionStatus === 'loading' ? 'Cancelling...' : 'Confirm Cancel'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </>
   )
 }

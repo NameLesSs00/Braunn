@@ -3,6 +3,7 @@ import { X, Calendar, DollarSign, Users, ChevronDown, Layers, AlertCircle, Loade
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { saveLocalARIRates } from '../../../../features/localAri/localAriSlice'
 import { showSuccessToast, showErrorToast } from '../../../../shared/ui/toastFeedback'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface BulkEditPricingPopupProps {
   onClose: () => void
@@ -248,24 +249,19 @@ export function BulkEditPricingPopup({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">Date From</label>
-                <input
-                  type="date"
+                <AppDatePicker
                   value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#004bb4] focus:ring-2 focus:ring-blue-100"
-                  required
+                  onChange={(val) => setDateFrom(val)}
+                  className="w-full"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">Date To</label>
-                <input
-                  type="date"
+                <AppDatePicker
                   value={dateTo}
-                  min={dateFrom}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#004bb4] focus:ring-2 focus:ring-blue-100"
-                  required
+                  onChange={(val) => setDateTo(val)}
+                  className="w-full"
                 />
               </div>
             </div>

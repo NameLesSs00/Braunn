@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'motion/react'
 import { TabNav } from './components/TabNav'
 import { Calendar, ChevronDown, Plus, Edit2, Eye, MapPin, Tag } from 'lucide-react'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 import { AddInclusionPricingPopup } from './popups/pricing/AddInclusionPricingPopup'
 import { EditInclusionPricingPopup } from './popups/pricing/EditInclusionPricingPopup'
@@ -353,21 +354,23 @@ export function PricingPage() {
               <div className="flex flex-wrap items-end gap-4 px-5 py-4 border-b border-slate-100 bg-slate-50/60">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">From</label>
-                  <input
-                    type="date"
+                  <AppDatePicker
                     value={localStartDate}
-                    onChange={(e) => setLocalStartDate(e.target.value)}
-                    className="bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg h-9 px-3 outline-none hover:border-slate-300 focus:border-[#004bb4] transition-colors"
+                    onChange={setLocalStartDate}
+                    allowClear
+                    size="sm"
+                    className="w-40"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">To</label>
-                  <input
-                    type="date"
+                  <AppDatePicker
                     value={localEndDate}
+                    onChange={setLocalEndDate}
                     min={localStartDate}
-                    onChange={(e) => setLocalEndDate(e.target.value)}
-                    className="bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg h-9 px-3 outline-none hover:border-slate-300 focus:border-[#004bb4] transition-colors"
+                    allowClear
+                    size="sm"
+                    className="w-40"
                   />
                 </div>
                 <div>
@@ -552,20 +555,22 @@ export function PricingPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">Start Date</label>
-                  <input
-                    type="date"
+                  <AppDatePicker
                     value={otaStartDate}
-                    onChange={e => setOtaStartDate(e.target.value)}
-                    className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm outline-none focus:border-[#004bb4] focus:ring-1 focus:ring-[#004bb4]"
+                    onChange={setOtaStartDate}
+                    allowClear
+                    size="sm"
+                    className="w-40"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">End Date</label>
-                  <input
-                    type="date"
+                  <AppDatePicker
                     value={otaEndDate}
-                    onChange={e => setOtaEndDate(e.target.value)}
-                    className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm outline-none focus:border-[#004bb4] focus:ring-1 focus:ring-[#004bb4]"
+                    onChange={setOtaEndDate}
+                    allowClear
+                    size="sm"
+                    className="w-40"
                   />
                 </div>
                 <button

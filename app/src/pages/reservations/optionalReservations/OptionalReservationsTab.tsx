@@ -3,6 +3,7 @@ import { Loader2, RefreshCw, Search, X, Eye, AlertTriangle, Clock, ChevronLeft, 
 import { useAppDispatch, useAppSelector } from '../../../shared/apis/hooks'
 import { fetchOptionalReservationsList } from '../../../features/reservations/optionalReservationsSlice'
 import { fetchRoomTypes } from '../../../features/roomTypes/roomTypesSlice'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import type { OptionalReservationFilters, OptionalReservationListItem } from '../../../models/OptionalReservation'
 import { OptionalReservationDetailModal } from './OptionalReservationDetailModal'
 
@@ -131,66 +132,72 @@ export function OptionalReservationsTab() {
           {/* Check-in From */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Check-in From</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.CheckInFrom ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, CheckInFrom: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, CheckInFrom: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
 
           {/* Check-in To */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Check-in To</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.CheckInTo ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, CheckInTo: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, CheckInTo: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
 
           {/* Check-out From */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Check-out From</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.CheckOutFrom ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, CheckOutFrom: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, CheckOutFrom: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
 
           {/* Check-out To */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Check-out To</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.CheckOutTo ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, CheckOutTo: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, CheckOutTo: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
 
           {/* Expires From */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Expires From</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.ExpiresFrom ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, ExpiresFrom: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, ExpiresFrom: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
 
           {/* Expires To */}
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-slate-400">Expires To</label>
-            <input
-              type="date"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            <AppDatePicker
               value={formFilters.ExpiresTo ?? ''}
-              onChange={(e) => setFormFilters((p) => ({ ...p, ExpiresTo: e.target.value || undefined }))}
+              onChange={(v) => setFormFilters((p) => ({ ...p, ExpiresTo: v || undefined }))}
+              size="sm"
+              allowClear
+              className="w-full"
             />
           </div>
         </div>

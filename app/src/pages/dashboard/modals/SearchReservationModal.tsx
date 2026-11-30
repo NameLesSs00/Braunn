@@ -7,6 +7,7 @@ import { fetchPmsReservations } from '../../../features/pms/pmsSlice'
 import { ReservationDetailsPopup } from '../../reservations/pupops/ReservationDetailsPopup'
 import { ExtendStayPopup } from '../../reservations/pupops/ExtendStayPopup'
 import { MoveRoomPopup } from '../../reservations/pupops/MoveRoomPopup'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 
 type Props = {
   open: boolean
@@ -380,7 +381,7 @@ function DateFilter({ label, value, onChange }: { label: string; value: string; 
   return (
     <label className="block">
       <span className="mb-1 block text-[11px] font-semibold text-slate-600">{label}</span>
-      <input type="date" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10" value={value} onChange={(e) => onChange(e.target.value)} />
+      <AppDatePicker value={value} onChange={(val) => onChange(val)} />
     </label>
   )
 }

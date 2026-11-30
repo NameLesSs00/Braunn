@@ -1,4 +1,5 @@
 import { X, Plus, Calendar } from 'lucide-react'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface AddInclusionPricingPopupProps {
   onClose: () => void
@@ -77,25 +78,21 @@ export function AddInclusionPricingPopup({ onClose }: AddInclusionPricingPopupPr
             {/* Valid From */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Valid From</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value=""
+                onChange={() => {}}
+                className="w-full"
+              />
             </div>
 
             {/* Valid To */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Valid To</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value=""
+                onChange={() => {}}
+                className="w-full"
+              />
             </div>
           </div>
         </div>

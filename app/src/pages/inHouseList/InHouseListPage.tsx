@@ -22,6 +22,7 @@ import { MoveRoomPopup } from '../reservations/pupops/MoveRoomPopup'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { ExportInHouseListPopup } from './ExportInHouseListPopup'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 function formatDateForDisplay(isoDate: string): string {
   if (!isoDate) return '-----'
@@ -386,26 +387,24 @@ export function InHouseListPage() {
 
         <div className="space-y-1.5">
           <div className="text-[12px] font-semibold text-slate-700">Check-in from</div>
-          <div className="relative">
-            <input
-              type="date"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
-              value={checkInFrom}
-              onChange={(e) => setCheckInFrom(e.target.value)}
-            />
-          </div>
+          <AppDatePicker
+            value={checkInFrom}
+            onChange={setCheckInFrom}
+            size="sm"
+            allowClear
+            className="w-full"
+          />
         </div>
 
         <div className="space-y-1.5">
           <div className="text-[12px] font-semibold text-slate-700">Check-in To</div>
-          <div className="relative">
-            <input
-              type="date"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
-              value={checkInTo}
-              onChange={(e) => setCheckInTo(e.target.value)}
-            />
-          </div>
+          <AppDatePicker
+            value={checkInTo}
+            onChange={setCheckInTo}
+            size="sm"
+            allowClear
+            className="w-full"
+          />
         </div>
       </div>
 

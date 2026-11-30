@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarRange, Download, X } from 'lucide-react'
 
 import { Modal } from '../../shared/ui/Modal'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 interface Props {
   open: boolean
@@ -94,23 +95,16 @@ export function ExportInHouseListPopup({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="space-y-2">
               <span className="text-xs font-semibold text-slate-700">From</span>
-              <input
-                type="date"
+              <AppDatePicker
                 value={from}
-                onChange={(event) => setFrom(event.target.value)}
-                disabled={isExporting}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
+                onChange={(val) => setFrom(val)}
               />
             </label>
             <label className="space-y-2">
               <span className="text-xs font-semibold text-slate-700">To</span>
-              <input
-                type="date"
-                min={from}
+              <AppDatePicker
                 value={to}
-                onChange={(event) => setTo(event.target.value)}
-                disabled={isExporting}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
+                onChange={(val) => setTo(val)}
               />
             </label>
           </div>

@@ -79,6 +79,21 @@ export const removeLocalReservation = createAsyncThunk(
   }
 )
 
+export const cancelLocalReservationThunk = createAsyncThunk(
+  'localReservations/cancel',
+  async (
+    { id, cancellationReason, cancellationFee }: { id: string; cancellationReason?: string; cancellationFee?: number },
+    thunkApi
+  ) => {
+    try {
+      return await api.cancelLocalReservation(id, { cancellationReason, cancellationFee }, thunkApi.signal)
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Failed to cancel local reservation'
+      return thunkApi.rejectWithValue(message)
+    }
+  }
+)
+
 export const fetchUnifiedLocalReservations = createAsyncThunk(
   'localReservations/fetchUnified',
   async (params: UnifiedReservationsQueryParams | undefined, thunkApi) => {

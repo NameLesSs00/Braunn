@@ -6,6 +6,7 @@ import { fetchARIRatePlans, submitARIUpdateRates } from '../../../../features/lo
 import { generateARIRequestId } from '../../../../shared/apis/LocalAri'
 import type { ARIRateAmountMessage, ARIBaseByGuestAmt, ARIAdditionalGuestAmt } from '../../../../models/LocalAri'
 import { appAlert } from '../../../../shared/ui/AppAlert'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'EGP']
 
@@ -364,20 +365,18 @@ export function AddOtaPricingPopup({ onClose }: Props) {
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-slate-700 mb-1.5">Start Date</label>
-                      <input
-                        type="date"
+                      <AppDatePicker
                         value={entry.startDate}
-                        onChange={(e) => handleUpdateEntry(entry.id, 'startDate', e.target.value)}
-                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm outline-none focus:border-[#0B4EA2] focus:ring-1 focus:ring-[#0B4EA2]"
+                        onChange={(val) => handleUpdateEntry(entry.id, 'startDate', val)}
+                        className="w-full"
                       />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-slate-700 mb-1.5">End Date</label>
-                      <input
-                        type="date"
+                      <AppDatePicker
                         value={entry.endDate}
-                        onChange={(e) => handleUpdateEntry(entry.id, 'endDate', e.target.value)}
-                        className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm outline-none focus:border-[#0B4EA2] focus:ring-1 focus:ring-[#0B4EA2]"
+                        onChange={(val) => handleUpdateEntry(entry.id, 'endDate', val)}
+                        className="w-full"
                       />
                     </div>
                   </div>

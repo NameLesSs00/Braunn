@@ -1,5 +1,6 @@
 import { FiSearch, FiDownload } from 'react-icons/fi';
 import { IconImage } from '../../../../shared/ui/IconImage';
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker';
 
 interface LeaveManagementFiltersProps {
   searchTerm: string;
@@ -28,22 +29,24 @@ export function LeaveManagementFilters({
         {/* Date From */}
         <div className="relative flex items-center gap-2">
           <label className="text-[13px] font-semibold text-slate-600">From:</label>
-          <input
-            type="date"
+          <AppDatePicker
             value={dateFrom}
-            onChange={(e) => onDateFromChange(e.target.value)}
-            className="w-[140px] px-3 py-1.5 text-[14px] border border-slate-200 rounded-lg focus:outline-none focus:border-[#0B4EA2] transition-colors cursor-pointer"
+            onChange={(val) => onDateFromChange(val)}
+            label="From"
+            allowClear={true}
+            size="sm"
           />
         </div>
 
         {/* Date To */}
         <div className="relative flex items-center gap-2">
           <label className="text-[13px] font-semibold text-slate-600">To:</label>
-          <input
-            type="date"
+          <AppDatePicker
             value={dateTo}
-            onChange={(e) => onDateToChange(e.target.value)}
-            className="w-[140px] px-3 py-1.5 text-[14px] border border-slate-200 rounded-lg focus:outline-none focus:border-[#0B4EA2] transition-colors cursor-pointer"
+            onChange={(val) => onDateToChange(val)}
+            label="To"
+            allowClear={true}
+            size="sm"
           />
         </div>
 

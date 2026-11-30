@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Building2, CheckCircle2, Loader2, Package2, RefreshCw, Trash2, X } from 'lucide-react'
 
 import { Modal } from '../../../shared/ui/Modal'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import { appAlert } from '../../../shared/ui/AppAlert'
 import { useAppDispatch, useAppSelector } from '../../../shared/apis/hooks'
 import { fetchRoomTypes } from '../../../features/roomTypes/roomTypesSlice'
@@ -800,27 +801,31 @@ export function CorporateReservationModal({ open, onClose }: { open: boolean; on
           {step === 2 ? (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field
-                  label="Check-in Date"
-                  type="date"
-                  required
-                  min={todayDate()}
-                  value={checkInDate}
-                  onChange={(v) => {
-                    setCheckInDate(v)
-                    if (v && checkOutDate && checkOutDate < v) {
-                      setCheckOutDate(v)
-                    }
-                  }}
-                />
-                <Field
-                  label="Check-out Date"
-                  type="date"
-                  required
-                  min={checkInDate && checkInDate >= todayDate() ? checkInDate : todayDate()}
-                  value={checkOutDate}
-                  onChange={setCheckOutDate}
-                />
+                <div className="block">
+                  <span className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                    Check-in Date<span className="text-rose-600"> *</span>
+                  </span>
+                  <AppDatePicker
+                    value={checkInDate}
+                    onChange={(v) => {
+                      setCheckInDate(v)
+                      if (v && checkOutDate && checkOutDate < v) {
+                        setCheckOutDate(v)
+                      }
+                    }}
+                    className="w-full"
+                  />
+                </div>
+                <div className="block">
+                  <span className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                    Check-out Date<span className="text-rose-600"> *</span>
+                  </span>
+                  <AppDatePicker
+                    value={checkOutDate}
+                    onChange={setCheckOutDate}
+                    className="w-full"
+                  />
+                </div>
               </div>
 
               <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4">

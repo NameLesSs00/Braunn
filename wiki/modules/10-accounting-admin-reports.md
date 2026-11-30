@@ -1,7 +1,7 @@
 # Module 10: Accounting, Admin, Reports & Auth
 
 ## 1. Overview & Business Purpose
-The **Accounting, Admin, Reports & Auth** module encompasses property ownership and revenue-sharing contracts (Owners & Room Management Contracts), global Admin Financial Settings (financial services and discount definitions), property-wide analytical Reports (KPI Dashboard, Revenue Analytics, Occupancy Forecast, Pace Report, Channel Performance, Cancellation & No-Show analytics), Authentication, and the Multi-System Selection Portal (`/systems`).
+The **Accounting, Admin, Reports & Auth** module encompasses property ownership and revenue-sharing contracts (Owners & Room Management Contracts), global Admin Financial Settings (financial services and discount definitions), property-wide analytical Reports (KPI Dashboard, Revenue Analytics, Occupancy Forecast, Pace Report, Channel Performance, Cancellation & No-Show analytics), Authentication, the Multi-System Selection Portal (`/systems`), and the Treasury & Cash Drawers workspace for hotel safes, vaults, bank accounts, safe drops, and physical drawers.
 
 ---
 
@@ -9,12 +9,12 @@ The **Accounting, Admin, Reports & Auth** module encompasses property ownership 
 
 | Layer | Files |
 | :--- | :--- |
-| **Routes** | `/login`, `/systems`, `/accounting/dashboard`, `/accounting/room-management`, `/accounting/owners` (German: `/buchhaltung/*`), `/reports` (`/berichte`) |
-| **Pages** | [LoginPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/auth/LoginPage.tsx), [SystemSelectionPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/SystemSelectionPage.tsx), [ComingSoonPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/components/ComingSoonPage.tsx), [AccountingDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/dashboard/AccountingDashboardPage.tsx), [RoomManagementPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/roomManagement/RoomManagementPage.tsx), [OwnersPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/owners/OwnersPage.tsx), [ReportsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/reports/ReportsPage.tsx) |
+| **Routes** | `/login`, `/systems`, `/accounting/dashboard`, `/accounting/room-management`, `/accounting/owners`, `/accounting/treasury` (German: `/buchhaltung/*`, `/buchhaltung/tresor`), `/reports` (`/berichte`) |
+| **Pages** | [LoginPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/auth/LoginPage.tsx), [SystemSelectionPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/SystemSelectionPage.tsx), [ComingSoonPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/components/ComingSoonPage.tsx), [AccountingDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/dashboard/AccountingDashboardPage.tsx), [RoomManagementPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/roomManagement/RoomManagementPage.tsx), [OwnersPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/owners/OwnersPage.tsx), [TreasuryManagementPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx), [ReportsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/reports/ReportsPage.tsx) |
 | **Components & Tabs** | `OwnersTable.tsx`, `OwnerModal.tsx`, `RoomManagementTable.tsx`, `RevenueAnalyticsTab.tsx`, `OccupancyForecastTab.tsx`, `PaceReportTab.tsx`, `ChannelPerformanceTab.tsx`, `CancellationTab.tsx`, `ReportCharts.tsx`, `ReportExportOptions.tsx` |
-| **Redux Slices** | `authSlice.ts`, `ownersSlice.ts`, `roomManagementContractsSlice.ts`, `financialSettingsSlice.ts`, `reportsSlice.ts` |
-| **API Modules** | [AuthAPi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AuthAPi.ts), [ownersApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/ownersApi.ts), [roomManagementContractsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/roomManagementContractsApi.ts), [AdminFinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AdminFinancialSettings.ts), [Reports.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/Reports.ts) |
-| **Models** | [owner.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/owner.ts), [roomManagementContract.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/roomManagementContract.ts), [FinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/FinancialSettings.ts), [Report.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Report.ts) |
+| **Redux Slices** | `authSlice.ts`, `ownersSlice.ts`, `roomManagementContractsSlice.ts`, `financialSettingsSlice.ts`, `reportsSlice.ts`, [treasurySlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/treasury/treasurySlice.ts) |
+| **API Modules** | [AuthAPi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AuthAPi.ts), [ownersApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/ownersApi.ts), [roomManagementContractsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/roomManagementContractsApi.ts), [AdminFinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AdminFinancialSettings.ts), [Reports.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/Reports.ts), [treasuryApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/treasuryApi.ts) |
+| **Models** | [owner.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/owner.ts), [roomManagementContract.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/roomManagementContract.ts), [FinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/FinancialSettings.ts), [Report.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Report.ts), [Treasury.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Treasury.ts) |
 
 ---
 
@@ -27,6 +27,8 @@ The **Accounting, Admin, Reports & Auth** module encompasses property ownership 
   - `FinancialService`, `FinancialDiscount`, `CreateDiscountPayload`, `UpdateDiscountPayload`.
 - **Reports (`models/Report.ts`)**:
   - `DailyCheckinsData`, `FinancialSummaryData`, `KpiDashboardData`, `RevenueAnalyticsData`, `OccupancyForecastData`, `PaceReportData`, `ChannelPerformanceData`, `CancellationReportData`.
+- **Treasury (`models/Treasury.ts`)**:
+  - `TreasuryAccountDto`, `TreasuryTransactionDto`, `TreasuryDailySnapshotDto`, `CashDrawerDto`, and their create, reconciliation, transfer, deposit, withdrawal, and safe-drop request DTOs.
 
 ---
 
@@ -42,3 +44,13 @@ The **Accounting, Admin, Reports & Auth** module encompasses property ownership 
   - `getFinancialServices`, `createFinancialService`, `getFinancialDiscounts`, `createFinancialDiscount`, `updateFinancialDiscount`, `toggleFinancialDiscount`.
 - **Reports (`Reports.ts`, basePath: `'pms/reports'`)**:
   - `getDailyCheckinsReport`, `getFinancialSummaryReport`, `getKpiDashboard`, `getRevenueAnalytics`, `getOccupancyForecast`, `getPaceReport`, `getChannelPerformance`, `getCancellationReport`.
+- **Treasury (`treasuryApi.ts`)**:
+  - Accounts: `getTreasuryAccounts`, `getTreasuryAccountById`, `createTreasuryAccount`, `updateTreasuryAccount`, `toggleTreasuryAccountActive`, `reconcileTreasuryAccount`.
+  - Operations: `getTreasuryTransactions`, `verifySafeDrop`, `rejectSafeDrop`, `createTreasuryTransfer`, `createTreasuryBankDeposit`, `createTreasuryWithdrawal`, `reverseTreasuryTransaction`, `getTreasuryDailySnapshots`.
+  - Cash drawers: `getCashDrawers`, `createCashDrawer`, `toggleCashDrawerActive`.
+
+---
+
+## 5. Recent Changes
+
+- **[2026-11-30] Treasury workspace visual refresh**: Updated `TreasuryManagementPage.tsx` with a branded system header, operational summary cards, high-contrast colored tabs, and consistently colored action buttons. Blue indicates primary navigation and transfers, green confirms safe-drop and enable actions, amber marks reversible/attention actions, and red identifies disable/reject actions.

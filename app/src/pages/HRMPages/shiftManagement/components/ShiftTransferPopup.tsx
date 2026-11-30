@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { X, ChevronDown, Calendar, Clock } from 'lucide-react';
 import { Modal } from '../../../../shared/ui/Modal';
 import type { HREmployeeReadDto } from '../../../../models/HRMmodels/HREmployee';
@@ -7,6 +7,7 @@ import { useAppSelector, useAppDispatch } from '../../../../store/hooks';
 import { updateShiftAssignment, fetchShiftAssignments } from '../../../../features/HRMfeatures/shiftAssignments/shiftAssignmentsSlice';
 import { fetchHrShifts } from '../../../../features/HRMfeatures/shifts/hrShiftsSlice';
 import { showErrorToast, showPromiseToast } from '../../../../shared/ui/toastFeedback';
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker';
 
 type Props = {
   open: boolean;
@@ -26,9 +27,6 @@ export function ShiftTransferPopup({ open, onClose, employee }: Props) {
   const [dateTo, setDateTo] = useState('');
   const [reason, setReason] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
-
-  const dateFromRef = useRef<HTMLInputElement>(null);
-  const dateToRef = useRef<HTMLInputElement>(null);
 
   // Initialize and reset when opened
   useEffect(() => {
@@ -168,44 +166,21 @@ export function ShiftTransferPopup({ open, onClose, employee }: Props) {
               <label className="mb-2 flex items-center gap-2 text-[13px] font-bold text-slate-600">
                 <Calendar className="h-3.5 w-3.5 text-slate-400" /> Date from
               </label>
-              <div className="relative">
-                <input
-                  ref={dateFromRef}
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-[14px] text-slate-700 outline-none focus:border-[#0B4EA2] transition-colors [&::-webkit-calendar-picker-indicator]:hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => dateFromRef.current?.showPicker()}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-blue-50 hover:text-[#0B4EA2] transition-colors"
-                >
-                  <Calendar className="h-4 w-4" />
-                </button>
-              </div>
+              <AppDatePicker
+                value={dateFrom}
+                onChange={(val) => setDateFrom(val)}
+                className="w-full"
+              />
             </div>
             <div>
               <label className="mb-2 flex items-center gap-2 text-[13px] font-bold text-slate-600">
                 <Calendar className="h-3.5 w-3.5 text-slate-400" /> Date to
               </label>
-              <div className="relative">
-                <input
-                  ref={dateToRef}
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  min={dateFrom}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-[14px] text-slate-700 outline-none focus:border-[#0B4EA2] transition-colors [&::-webkit-calendar-picker-indicator]:hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => dateToRef.current?.showPicker()}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-blue-50 hover:text-[#0B4EA2] transition-colors"
-                >
-                  <Calendar className="h-4 w-4" />
-                </button>
-              </div>
+              <AppDatePicker
+                value={dateTo}
+                onChange={(val) => setDateTo(val)}
+                className="w-full"
+              />
             </div>
           </div>
 

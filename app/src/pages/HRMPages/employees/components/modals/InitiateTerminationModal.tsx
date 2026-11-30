@@ -3,6 +3,7 @@ import { Modal } from '../../../../../shared/ui/Modal';
 import { IoClose } from 'react-icons/io5';
 import { AlertTriangle } from 'lucide-react';
 import { Employee } from '../EmployeesTable';
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker';
 
 type TerminationSubmitData = {
   type: string;
@@ -77,11 +78,10 @@ export function InitiateTerminationModal({ open, onClose, employee, submitting =
 
             <div>
               <label className="block text-[14px] font-semibold text-slate-700 mb-2">Termination Date *</label>
-              <input 
-                type="date" 
+              <AppDatePicker
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-[14px] text-slate-700 focus:outline-none focus:border-[#0B4EA2] focus:ring-1 focus:ring-[#0B4EA2] transition-colors"
+                onChange={(val) => setDate(val)}
+                className="w-full"
               />
             </div>
 

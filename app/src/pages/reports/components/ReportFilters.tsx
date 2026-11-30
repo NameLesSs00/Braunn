@@ -1,4 +1,5 @@
 import { ChevronDown, Search } from 'lucide-react'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import type { RoomType } from '../../../models/RoomType'
 
 interface ReportFiltersProps {
@@ -85,27 +86,25 @@ export function ReportFilters({
       {/* Start Date */}
       <div className="flex flex-col gap-1 flex-1">
         <label className="text-[11px] font-medium text-slate-500">Start Date</label>
-        <div className="flex items-center h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700">
-          <input
-            type="date"
-            className="bg-transparent outline-none text-[13px] text-slate-700 w-full"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-          />
-        </div>
+        <AppDatePicker
+          value={dateFrom}
+          onChange={(val) => setDateFrom(val)}
+          label="From"
+          allowClear={true}
+          size="sm"
+        />
       </div>
 
       {/* End Date */}
       <div className="flex flex-col gap-1 flex-1">
         <label className="text-[11px] font-medium text-slate-500">End Date</label>
-        <div className="flex items-center h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700">
-          <input
-            type="date"
-            className="bg-transparent outline-none text-[13px] text-slate-700 w-full"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-          />
-        </div>
+        <AppDatePicker
+          value={dateTo}
+          onChange={(val) => setDateTo(val)}
+          label="To"
+          allowClear={true}
+          size="sm"
+        />
       </div>
 
       {/* Room Type — UUID-based, populated from API */}

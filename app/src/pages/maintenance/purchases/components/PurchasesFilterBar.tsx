@@ -1,4 +1,5 @@
-import { Calendar, Filter, RotateCcw, Search, X } from 'lucide-react'
+import { Filter, RotateCcw, Search, X } from 'lucide-react'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 import type { PurchaseStatus } from '../../../../models/MaintenancePurchase'
 
 interface PurchasesFilterBarProps {
@@ -76,30 +77,22 @@ export function PurchasesFilterBar({
           </div>
 
           {/* Date From */}
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-2xs hover:border-slate-300 focus-within:border-[#0B4EA2] focus-within:ring-2 focus-within:ring-[#0B4EA2]/20">
-            <Calendar className="h-4 w-4 text-[#0B4EA2] shrink-0" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">From</span>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => onFromDateChange(e.target.value)}
-              className="w-36 sm:w-40 bg-transparent text-sm font-medium text-slate-800 outline-none cursor-pointer"
-              title="From Date"
-            />
-          </div>
+          <AppDatePicker
+            value={fromDate}
+            onChange={(val) => onFromDateChange(val)}
+            label="From"
+            allowClear={true}
+            size="sm"
+          />
 
           {/* Date To */}
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-2xs hover:border-slate-300 focus-within:border-[#0B4EA2] focus-within:ring-2 focus-within:ring-[#0B4EA2]/20">
-            <Calendar className="h-4 w-4 text-[#0B4EA2] shrink-0" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">To</span>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => onToDateChange(e.target.value)}
-              className="w-36 sm:w-40 bg-transparent text-sm font-medium text-slate-800 outline-none cursor-pointer"
-              title="To Date"
-            />
-          </div>
+          <AppDatePicker
+            value={toDate}
+            onChange={(val) => onToDateChange(val)}
+            label="To"
+            allowClear={true}
+            size="sm"
+          />
 
           {/* Reset button */}
           {isFiltered && (

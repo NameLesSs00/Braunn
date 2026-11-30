@@ -32,6 +32,7 @@ import { fetchMealPlans } from '../../features/admin/mealPlansSlice'
 import { fetchAdditionalServices } from '../../features/admin/additionalServicesSlice'
 import { fetchRatePlans } from '../../features/ratePlans/ratePlansSlice'
 import { routes } from '../../shared/lib/routes'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 import { appAlert } from '../../shared/ui/AppAlert'
 import { Modal } from '../../shared/ui/Modal'
 import type {
@@ -783,10 +784,18 @@ function PackageCreateModal({
 
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Effective From">
-              <input type="date" value={form.effectiveFrom} onChange={(event) => setForm((prev) => ({ ...prev, effectiveFrom: event.target.value }))} className={fieldClass} />
+              <AppDatePicker
+                value={form.effectiveFrom}
+                onChange={(value) => setForm((prev) => ({ ...prev, effectiveFrom: value }))}
+                className="w-full"
+              />
             </Field>
             <Field label="Effective To">
-              <input type="date" value={form.effectiveTo} onChange={(event) => setForm((prev) => ({ ...prev, effectiveTo: event.target.value }))} className={fieldClass} />
+              <AppDatePicker
+                value={form.effectiveTo}
+                onChange={(value) => setForm((prev) => ({ ...prev, effectiveTo: value }))}
+                className="w-full"
+              />
             </Field>
             <Field label="Tax %">
               <input type="number" min="0" value={form.taxPercentage} onChange={(event) => setForm((prev) => ({ ...prev, taxPercentage: event.target.value }))} className={fieldClass} />
@@ -979,27 +988,24 @@ function InventorySection({
                 </select>
               </Field>
               <Field label="From Date">
-                <input
-                  type="date"
+                <AppDatePicker
                   value={filters.fromDate}
-                  onChange={(event) => {
-                    const fromDate = event.target.value
+                  onChange={(fromDate) => {
                     setFilters((prev) => ({ ...prev, ...clampInventoryRange(fromDate, prev.toDate, selectedVersion.effectiveTo) }))
                   }}
-                  className={fieldClass}
+                  className="w-full"
                 />
               </Field>
               <Field label="To Date">
-                <input
-                  type="date"
+                <AppDatePicker
                   value={filters.toDate}
-                  min={filters.fromDate}
-                  max={maxToDate}
-                  onChange={(event) => {
-                    const next = clampInventoryRange(filters.fromDate, event.target.value, selectedVersion.effectiveTo)
+                  onChange={(toDate) => {
+                    const next = clampInventoryRange(filters.fromDate, toDate, selectedVersion.effectiveTo)
                     setFilters((prev) => ({ ...prev, ...next }))
                   }}
-                  className={fieldClass}
+                  min={filters.fromDate}
+                  max={maxToDate}
+                  className="w-full"
                 />
               </Field>
               <FilterToggle

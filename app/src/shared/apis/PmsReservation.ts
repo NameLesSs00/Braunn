@@ -282,3 +282,51 @@ export function addPmsReservationService(id: string, params: AddPmsReservationSe
   }).then((r) => unwrapApiResponse<{ success: boolean; message: string }>(r))
 }
 
+export interface AssignMealPlanRequest {
+  reservationId: string
+  mealPlanId: string
+}
+
+export interface AssignMealPlanResult {
+  reservationId: string
+  mealPlanName: string | null
+  pricePerDay: number
+  numberOfNights: number
+  totalMealPlanCost: number
+  newGrandTotal: number
+  newRemainingBalance: number
+}
+
+export function assignPmsReservationMealPlan(id: string, payload: AssignMealPlanRequest, signal?: AbortSignal) {
+  return apiRequest<unknown>({
+    method: 'POST',
+    path: `/reservations/${id}/assign-meal-plan`,
+    body: payload,
+    signal,
+  }).then((r) => unwrapApiResponse<AssignMealPlanResult>(r))
+}
+
+export interface PaymentGuaranteeRequest {
+  guaranteeType?: string | null
+  guaranteeCode?: string | null
+  cardType?: string | null
+  cardCode?: string | null
+  cardHolderName?: string | null
+  maskedCardNumber?: string | null
+  tokenizedCardReference?: string | null
+  cardNumber?: string | null
+  expirationDate?: string | null
+  seriesCodeMasked?: string | null
+  cvv?: string | null
+  notes?: string | null
+}
+
+export function saveReservationGuarantee(reservationId: string, payload: PaymentGuaranteeRequest, signal?: AbortSignal) {
+  return apiRequest<unknown>({
+    method: 'POST',
+    path: `/reservations/${reservationId}/guarantee`,
+    body: payload,
+    signal,
+  }).then((r) => unwrapApiResponse<unknown>(r))
+}
+

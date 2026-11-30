@@ -6,6 +6,7 @@ import { createHrLeave } from '../../../../features/HRMfeatures/leaves/hrLeavesS
 import { fetchHrEmployees } from '../../../../features/HRMfeatures/employees/hrEmployeesSlice';
 import { fetchHrLeaves } from '../../../../features/HRMfeatures/leaves/hrLeavesSlice';
 import type { LeaveType } from '../../../../models/HRMmodels/Leave';
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker';
 
 const LEAVE_TYPES: LeaveType[] = ['Annual', 'Sick', 'Emergency', 'Unpaid'];
 
@@ -145,25 +146,19 @@ export function NewLeaveRequestPopup({ open, onClose, preselectedEmployeeId }: N
           <div className="grid grid-cols-2 gap-5">
             <div>
               <label className="mb-2 block text-[15px] font-semibold text-[#4a5568]">From Date *</label>
-              <div className="relative">
-                <input
-                  type="date"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-[15px] text-slate-700 outline-none transition-colors focus:border-[#0848a6] focus:ring-2 focus:ring-[#0848a6]/10 cursor-pointer"
-                  value={form.startDate}
-                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                />
-              </div>
+              <AppDatePicker
+                value={form.startDate}
+                onChange={(val) => setForm({ ...form, startDate: val })}
+                className="w-full"
+              />
             </div>
             <div>
               <label className="mb-2 block text-[15px] font-semibold text-[#4a5568]">To Date *</label>
-              <div className="relative">
-                <input
-                  type="date"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-[15px] text-slate-700 outline-none transition-colors focus:border-[#0848a6] focus:ring-2 focus:ring-[#0848a6]/10 cursor-pointer"
-                  value={form.endDate}
-                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                />
-              </div>
+              <AppDatePicker
+                value={form.endDate}
+                onChange={(val) => setForm({ ...form, endDate: val })}
+                className="w-full"
+              />
             </div>
           </div>
 

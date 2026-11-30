@@ -1,4 +1,5 @@
 import { Search, X, Calendar } from 'lucide-react';
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker';
 import type { Supplier } from '../../../../models/Purchasemodels/Supplier';
 
 interface PurchasingTransactionsFiltersProps {
@@ -129,28 +130,22 @@ export function PurchasingTransactionsFilters({
         </div>
 
         {/* Date From */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">From</span>
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => onDateFromChange(e.target.value)}
-            title="Start Date"
-            className="h-10 w-44 sm:w-48 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs transition-all hover:border-slate-300 focus:border-[#0B4EA2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B4EA2]/20 cursor-pointer"
-          />
-        </div>
+        <AppDatePicker
+          value={dateFrom}
+          onChange={(val) => onDateFromChange(val)}
+          label="From"
+          allowClear={true}
+          size="sm"
+        />
 
         {/* Date To */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">To</span>
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => onDateToChange(e.target.value)}
-            title="End Date"
-            className="h-10 w-44 sm:w-48 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs transition-all hover:border-slate-300 focus:border-[#0B4EA2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B4EA2]/20 cursor-pointer"
-          />
-        </div>
+        <AppDatePicker
+          value={dateTo}
+          onChange={(val) => onDateToChange(val)}
+          label="To"
+          allowClear={true}
+          size="sm"
+        />
 
         <div className="h-4 w-px bg-slate-200 mx-1 hidden lg:block" />
 

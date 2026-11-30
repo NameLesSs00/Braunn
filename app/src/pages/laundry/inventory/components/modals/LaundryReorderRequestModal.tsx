@@ -6,6 +6,7 @@ import { getLaundryInventoryItems } from '../../../../../shared/Laundryshared/ap
 import { createLaundryPurchase } from '../../../../../features/Laundryfeatures/laundryPurchases/laundryPurchasesSlice';
 import { showErrorToast, showSuccessToast, showWarningToast } from '../../../../../shared/ui/toastFeedback';
 import type { LaundryInventoryItemReadDto } from '../../../../../models/Laundrymodels/LaundryInventoryItem';
+import { AppDatePicker } from '../../../../../shared/ui/AppDatePicker';
 
 interface LaundryReorderRequestModalProps {
   isOpen: boolean;
@@ -114,12 +115,10 @@ export function LaundryReorderRequestModal({ isOpen, onClose, initialItem }: Lau
                 <label className="text-[14px] font-medium text-slate-700">
                   Request Date <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="date"
-                  required
+                <AppDatePicker
                   value={requestDate}
-                  onChange={(e) => setRequestDate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0a4bbd]/20 focus:border-[#0a4bbd] text-[14px] text-slate-700"
+                  onChange={(val) => setRequestDate(val)}
+                  className="w-full"
                 />
               </div>
             </div>

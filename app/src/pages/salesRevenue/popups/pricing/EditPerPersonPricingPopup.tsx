@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
-import { X, Users, Calendar, Trash2 } from 'lucide-react'
+import { X, Users, Trash2 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { fetchRoomTypes } from '../../../../features/roomTypes/roomTypesSlice'
 import { editPerPersonPricing, removePerPersonPricing } from '../../../../features/perPersonPricing/perPersonPricingSlice'
 import { ConfirmActionModal } from '../../../../shared/ui/ConfirmActionModal'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface EditPerPersonPricingPopupProps {
   onClose: () => void
@@ -210,29 +211,21 @@ export function EditPerPersonPricingPopup({ onClose }: EditPerPersonPricingPopup
             {/* Valid From */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Valid From</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
-                  value={validFrom}
-                  onChange={(e) => setValidFrom(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value={validFrom}
+                onChange={setValidFrom}
+                className="w-full"
+              />
             </div>
 
             {/* Valid To */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Valid To</label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[18px] h-[18px] text-slate-400 absolute left-3.5" />
-                <input 
-                  type="date" 
-                  value={validTo}
-                  onChange={(e) => setValidTo(e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-[40px] pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value={validTo}
+                onChange={setValidTo}
+                className="w-full"
+              />
             </div>
           </div>
         </div>

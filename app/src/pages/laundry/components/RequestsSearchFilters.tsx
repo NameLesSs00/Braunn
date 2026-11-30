@@ -1,5 +1,6 @@
 import { IoSearchOutline } from 'react-icons/io5'
 import { MdKeyboardArrowDown } from 'react-icons/md'
+import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 
 type Props = {
   search: string
@@ -60,11 +61,11 @@ function DateFilter({
     <div className="flex flex-col gap-1.5">
       <label className="text-[12px] font-medium text-slate-500">{label}</label>
       <div className="relative">
-        <input
-          type="date"
+        <AppDatePicker
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-9 text-[13px] text-slate-700 shadow-sm focus:border-[#0B4EA2] focus:outline-none focus:ring-2 focus:ring-[#0B4EA2]/20"
+          onChange={(val) => onChange(val)}
+          allowClear={true}
+          size="sm"
         />
       </div>
     </div>

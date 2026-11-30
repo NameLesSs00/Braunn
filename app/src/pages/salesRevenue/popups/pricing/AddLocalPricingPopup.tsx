@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, Calendar, DollarSign, Users, Trash2, Plus } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { saveLocalARIRates, fetchLocalARIRates } from '../../../../features/localAri/localAriSlice'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 type Props = {
   onClose: () => void
@@ -166,30 +167,21 @@ export function AddLocalPricingPopup({ onClose, startDate, endDate, roomTypeId }
             {/* Date From */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Date From <span className="text-red-500">*</span></label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[17px] h-[17px] text-slate-400 absolute left-3.5 pointer-events-none" />
-                <input
-                  type="date"
-                  value={form.dateFrom}
-                  onChange={(e) => set('dateFrom', e.target.value)}
-                  className="w-full border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value={form.dateFrom}
+                onChange={(val) => set('dateFrom', val)}
+                className="w-full"
+              />
             </div>
 
             {/* Date To */}
             <div>
               <label className="block text-[13px] font-bold text-slate-600 mb-2">Date To <span className="text-red-500">*</span></label>
-              <div className="relative flex items-center">
-                <Calendar className="w-[17px] h-[17px] text-slate-400 absolute left-3.5 pointer-events-none" />
-                <input
-                  type="date"
-                  value={form.dateTo}
-                  onChange={(e) => set('dateTo', e.target.value)}
-                  min={form.dateFrom}
-                  className="w-full border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 outline-none focus:border-[#004bb4] transition-colors text-slate-700 font-medium"
-                />
-              </div>
+              <AppDatePicker
+                value={form.dateTo}
+                onChange={(val) => set('dateTo', val)}
+                className="w-full"
+              />
             </div>
 
             {/* Rate Plan Code */}

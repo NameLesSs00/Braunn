@@ -22,6 +22,7 @@ import type {
   CloseShiftPayload,
   RecordCashierMovementPayload,
 } from '../../models/CashierShift'
+import type { BusinessDateHistoryItem } from '../../models/BusinessDate'
 
 type AsyncStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
 
@@ -53,6 +54,10 @@ export interface NightAuditState {
   trialBalance: DailyTrialBalanceReport | null
   arAging: PropertyArAgingRollup | null
   trialBalanceStatus: AsyncStatus
+
+  auditHistory: NightAuditSummary[]
+  businessDateHistory: BusinessDateHistoryItem[]
+  historyStatus: AsyncStatus
 
   error: string | null
 }
@@ -86,6 +91,10 @@ const initialState: NightAuditState = {
   arAging: null,
   trialBalanceStatus: 'idle',
 
+  auditHistory: [],
+  businessDateHistory: [],
+  historyStatus: 'idle',
+
   error: null,
 }
 
@@ -98,6 +107,32 @@ export const fetchCurrentNightAudit = createAsyncThunk(
       return await nightAuditApi.getCurrentNightAudit(thunkApi.signal)
     } catch (e) {
       return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load current night audit')
+    }
+  }
+)
+
+export const fetchNightAuditHistoryThunk = createAsyncThunk(
+  'nightAudit/fetchHistory',
+  async (params: { fromDate?: string; toDate?: string } | undefined, thunkApi) => {
+    try {
+      const [auditHistory, businessDateHistory] = await Promise.all([
+        nightAuditApi.getNightAuditHistory({ ...params, pageNumber: 1, pageSize: 20 }, thunkApi.signal),
+        cashierApi.getBusinessDateHistory(params, thunkApi.signal),
+      ])
+      return { auditHistory, businessDateHistory }
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load night audit history')
+    }
+  }
+)
+
+export const cancelNightAuditThunk = createAsyncThunk(
+  'nightAudit/cancel',
+  async ({ id, reason }: { id: string; reason: string }, thunkApi) => {
+    try {
+      return await nightAuditApi.cancelNightAudit(id, { reason }, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to cancel night audit')
     }
   }
 )
@@ -493,6 +528,32 @@ const nightAuditSlice = createSlice({
       .addCase(fetchTrialBalanceAndArThunk.rejected, (state, action) => {
         state.trialBalanceStatus = 'failed'
         state.error = (action.payload as string) ?? 'Failed to load trial balance'
+      })
+
+      // History & Cancel
+      .addCase(fetchNightAuditHistoryThunk.pending, (state) => {
+        state.historyStatus = 'loading'
+      })
+      .addCase(fetchNightAuditHistoryThunk.fulfilled, (state, action) => {
+        state.historyStatus = 'succeeded'
+        state.auditHistory = action.payload.auditHistory
+        state.businessDateHistory = action.payload.businessDateHistory
+      })
+      .addCase(fetchNightAuditHistoryThunk.rejected, (state, action) => {
+        state.historyStatus = 'failed'
+        state.error = (action.payload as string) ?? 'Failed to load night audit history'
+      })
+      .addCase(cancelNightAuditThunk.pending, (state) => {
+        state.actionStatus = 'loading'
+        state.error = null
+      })
+      .addCase(cancelNightAuditThunk.fulfilled, (state, action) => {
+        state.actionStatus = 'succeeded'
+        state.currentAudit = action.payload
+      })
+      .addCase(cancelNightAuditThunk.rejected, (state, action) => {
+        state.actionStatus = 'failed'
+        state.error = (action.payload as string) ?? 'Failed to cancel night audit'
       })
   },
 })

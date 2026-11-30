@@ -4,6 +4,7 @@ import { ChevronDown, Search } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../shared/apis/hooks'
 import { fetchRoomAllocationReservations } from '../../features/pms/pmsSlice'
 import { routes } from '../../shared/lib/routes'
+import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
 type AllocationStatusFilter = 'All status' | 'Allocated' | 'Not Allocated'
 type FloorFilter = 'All Floor' | '1' | '2' | '3' | '4' | '5'
@@ -280,11 +281,12 @@ export function RoomAllocationPage() {
         <div className="space-y-1.5">
           <div className="text-[12px] font-semibold text-slate-700">Arrival Date</div>
           <div className="relative">
-            <input
-              type="date"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 pr-4 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
+            <AppDatePicker
               value={arrivalDate}
-              onChange={(e) => setArrivalDate(e.target.value)}
+              onChange={(val) => setArrivalDate(val)}
+              label="From"
+              allowClear={true}
+              size="sm"
             />
           </div>
         </div>
@@ -292,12 +294,12 @@ export function RoomAllocationPage() {
         <div className="space-y-1.5">
           <div className="text-[12px] font-semibold text-slate-700">Departure Date</div>
           <div className="relative">
-            <input
-              type="date"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 pr-4 text-sm text-slate-600 outline-none transition-all focus:border-[#0B4EA2] focus:ring-2 focus:ring-[#0B4EA2]/10"
+            <AppDatePicker
               value={departureDate}
-              min={arrivalDate}
-              onChange={(e) => setDepartureDate(e.target.value)}
+              onChange={(val) => setDepartureDate(val)}
+              label="To"
+              allowClear={true}
+              size="sm"
             />
           </div>
         </div>

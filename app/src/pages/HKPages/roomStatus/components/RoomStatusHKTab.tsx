@@ -3,6 +3,7 @@ import { Search, CheckCircle2, AlertCircle, Clock, Calendar, RotateCw } from 'lu
 import type { Room } from '../../../housekeeping/utils/types'
 import { RoomCardHK } from './RoomCardHK'
 import { Pill } from '../../../housekeeping/components/Pill'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 interface RoomStatusHKTabProps {
   rooms: Room[]
@@ -57,21 +58,25 @@ export function RoomStatusHKTab({
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-700">
               <span className="text-[11px] font-medium text-slate-400">From:</span>
-              <input
-                type="date"
+              <AppDatePicker
                 value={startDate}
-                onChange={(e) => onDateRangeChange(e.target.value, endDate)}
-                className="outline-none bg-transparent font-medium text-slate-800 text-xs"
+                onChange={(value) => onDateRangeChange(value, endDate)}
+                size="sm"
+                allowClear
+                placeholder="From date"
+                className="w-40"
               />
             </div>
             <span className="text-slate-400 text-xs">to</span>
             <div className="flex items-center gap-1 bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-700">
               <span className="text-[11px] font-medium text-slate-400">To:</span>
-              <input
-                type="date"
+              <AppDatePicker
                 value={endDate}
-                onChange={(e) => onDateRangeChange(startDate, e.target.value)}
-                className="outline-none bg-transparent font-medium text-slate-800 text-xs"
+                onChange={(value) => onDateRangeChange(startDate, value)}
+                size="sm"
+                allowClear
+                placeholder="To date"
+                className="w-40"
               />
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { Printer, X, ChevronDown, Calendar as CalendarIcon, Search } from 'lucide-react'
+import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
 
 type SourceTab = 'All' | 'Phone' | 'Website' | 'Walk-in' | 'OTA' | 'Corporate'
 
@@ -221,25 +222,17 @@ export function RevenueSourceDetailsPopup({
                 />
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-                <span className="text-slate-500 font-medium">From</span>
-                <input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="bg-transparent outline-none text-slate-600"
-                />
-              </div>
+              <AppDatePicker
+                value={dateFrom}
+                onChange={(val) => setDateFrom(val)}
+                label="From"
+              />
 
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-                <span className="text-slate-500 font-medium">To</span>
-                <input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="bg-transparent outline-none text-slate-600"
-                />
-              </div>
+              <AppDatePicker
+                value={dateTo}
+                onChange={(val) => setDateTo(val)}
+                label="To"
+              />
 
               <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                 <span className="text-slate-500 font-medium">Room Type</span>
