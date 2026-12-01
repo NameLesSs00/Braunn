@@ -292,8 +292,28 @@ export function ReservationsPage() {
   useEffect(() => {
     if (activeTab === 'group' || activeTab === 'optional') return
 
-    const onReservationsRefresh = () => {
-      void dispatch(fetchReservationsTable({ startDate: checkInFrom, endDate: checkInTo }))
+    const onReservationsRefresh = (event: Event) => {
+      const detail = (event as CustomEvent<{ checkInDate?: string }>).detail
+      const createdYmd = detail?.checkInDate?.slice(0, 10)
+      let nextFrom = checkInFrom
+      let nextTo = checkInTo
+
+      if (createdYmd && /^\d{4}-\d{2}-\d{2}$/.test(createdYmd)) {
+        if (nextFrom && createdYmd < nextFrom) {
+          nextFrom = createdYmd
+        }
+        if (nextTo && createdYmd > nextTo) {
+          nextTo = createdYmd
+        }
+      }
+
+      if (nextFrom !== checkInFrom || nextTo !== checkInTo) {
+        if (nextFrom !== checkInFrom) setCheckInFrom(nextFrom)
+        if (nextTo !== checkInTo) setCheckInTo(nextTo)
+        return
+      }
+
+      void dispatch(fetchReservationsTable({ startDate: nextFrom, endDate: nextTo }))
     }
 
     window.addEventListener('braun:reservations-refresh', onReservationsRefresh)

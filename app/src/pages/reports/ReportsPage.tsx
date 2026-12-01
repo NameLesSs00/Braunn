@@ -7,15 +7,20 @@ import {
   fetchOccupancyForecast,
   fetchPaceReport,
   fetchChannelPerformance,
-  fetchCancellationReport
+  fetchCancellationReport,
+  fetchManagementDashboard,
+  fetchManagementLos,
+  fetchDailyCheckinsReport,
+  fetchProductionReport,
 } from '../../features/reports/reportsSlice'
 import { fetchRoomTypes } from '../../features/roomTypes/roomTypesSlice'
+import { fetchRooms } from '../../features/rooms/roomsSlice'
 import { ReportTabs } from './components/ReportTabs'
 import { ReportFilters } from './components/ReportFilters'
 import { ReportCards } from './components/ReportCards'
-import { ReportCharts } from './components/ReportCharts'
-import { ReportStatuses } from './components/ReportStatuses'
-import { ReportExportOptions } from './components/ReportExportOptions'
+import { KpiTrendCharts } from './components/KpiTrendCharts'
+import { KpiOverviewSection } from './components/KpiOverviewSection'
+import { KpiArrivalsAndExportSection } from './components/KpiArrivalsAndExportSection'
 import { RevenueAnalyticsTab } from './components/RevenueAnalyticsTab'
 import { OccupancyForecastTab } from './components/OccupancyForecastTab'
 import { PaceReportTab } from './components/PaceReportTab'
@@ -24,15 +29,52 @@ import { CancellationTab } from './components/CancellationTab'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Returns YYYY-MM-DD string for the first day of the current month */
-function getMonthStart(): string {
-  const now = new Date()
-  return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+const FORECAST_TABS = new Set(['occupancy', 'pace'])
+
+function toLocalYmd(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
-/** Returns YYYY-MM-DD string for today */
+function addDaysYmd(date: Date, days: number): string {
+  return toLocalYmd(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days))
+}
+
+/** Returns local YYYY-MM-DD string for today */
 function getToday(): string {
-  return new Date().toISOString().split('T')[0]
+  return toLocalYmd(new Date())
+}
+
+/**
+ * Returns default { from, to } local YYYY-MM-DD range per report tab:
+ * - Forecast/Pace tabs ('occupancy', 'pace'): today .. +30 days
+ * - Historical tabs: month-to-date, or trailing 30 days on the 1st of a month
+ *   so StartDate and EndDate never collapse to a single day.
+ */
+function getDefaultDateRange(tab: string): { from: string; to: string } {
+  const now = new Date()
+  const today = toLocalYmd(now)
+
+  if (FORECAST_TABS.has(tab)) {
+    return {
+      from: today,
+      to: addDaysYmd(now, 30),
+    }
+  }
+
+  if (now.getDate() === 1) {
+    return {
+      from: addDaysYmd(now, -29),
+      to: today,
+    }
+  }
+
+  return {
+    from: toLocalYmd(new Date(now.getFullYear(), now.getMonth(), 1)),
+    to: today,
+  }
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -65,95 +107,220 @@ export function ReportsPage() {
   const cancellationStatus = useSelector((s: RootState) => s.reports.cancellationReport.status)
   const cancellationError = useSelector((s: RootState) => s.reports.cancellationReport.error)
 
+  const managementData = useSelector((s: RootState) => s.reports.managementDashboard.data)
+  const managementStatus = useSelector((s: RootState) => s.reports.managementDashboard.status)
+
+  const losData = useSelector((s: RootState) => s.reports.managementLos.data)
+  const losStatus = useSelector((s: RootState) => s.reports.managementLos.status)
+
+  const dailyCheckinsData = useSelector((s: RootState) => s.reports.dailyCheckins.data)
+  const dailyCheckinsStatus = useSelector((s: RootState) => s.reports.dailyCheckins.status)
+
+  const productionData = useSelector((s: RootState) => s.reports.productionReport.data)
+  const productionStatus = useSelector((s: RootState) => s.reports.productionReport.status)
+
+  const rooms = useSelector((s: RootState) => s.rooms.items)
+  const roomsStatus = useSelector((s: RootState) => s.rooms.status)
+
   const roomTypes = useSelector((s: RootState) => s.roomTypes.items)
   const roomTypesLoading = useSelector((s: RootState) => s.roomTypes.status === 'loading')
 
   // ── Tab ──
   const [activeTab, setActiveTab] = useState('kpi')
 
-  // ── Filters — default to current month ──
-  const [dateFrom, setDateFrom] = useState(getMonthStart)
-  const [dateTo, setDateTo] = useState(getToday)
+  // ── Filters — smart defaults per tab type until user customizes ──
+  const [hasCustomDates, setHasCustomDates] = useState(false)
+  const [dateFrom, setDateFrom] = useState(() => getDefaultDateRange('kpi').from)
+  const [dateTo, setDateTo] = useState(() => getDefaultDateRange('kpi').to)
   const [roomTypeId, setRoomTypeId] = useState('')          // '' = All Room Types
   const [reservationSource, setReservationSource] = useState('') // '' = All Sources
+
+  const handleDateFromChange = (val: string) => {
+    if (!val) return
+    setHasCustomDates(true)
+    setDateFrom(val)
+    if (dateTo && val > dateTo) {
+      setDateTo(val)
+    }
+  }
+
+  const handleDateToChange = (val: string) => {
+    if (!val) return
+    setHasCustomDates(true)
+    setDateTo(val)
+    if (dateFrom && val < dateFrom) {
+      setDateFrom(val)
+    }
+  }
+
+  const handleTabChange = (nextTab: string) => {
+    if (!hasCustomDates) {
+      const nextRange = getDefaultDateRange(nextTab)
+      setDateFrom(nextRange.from)
+      setDateTo(nextRange.to)
+    }
+    setActiveTab(nextTab)
+  }
 
   // Occupancy & Pace specific filter
   const [trendDays, setTrendDays] = useState(7)
 
-  // ── Fetch room types once on mount ──
+  // ── Fetch room types & rooms once on mount ──
   useEffect(() => {
     dispatch(fetchRoomTypes())
+    dispatch(fetchRooms({ pageNumber: 1, pageSize: 1000 }))
   }, [dispatch])
 
   // ── Fetch functions ──
+  const mapBookingTypeFilter = (src: string): string | undefined => {
+    if (!src) return undefined
+    if (src === 'Online') return 'OTA'
+    if (src === 'Corporate' || src === 'Direct' || src === 'Walk-in') return src
+    return undefined
+  }
+
+  const getEffectiveRange = useCallback(
+    (tab: string) => {
+      const fallback = getDefaultDateRange(tab)
+      return {
+        startDate: dateFrom || fallback.from,
+        endDate: dateTo || fallback.to,
+      }
+    },
+    [dateFrom, dateTo]
+  )
+
   const fetchKpi = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('kpi')
     dispatch(
       fetchKpiDashboard({
-        startDate: dateFrom,
-        endDate: dateTo,
+        startDate,
+        endDate,
         roomTypeId: roomTypeId || undefined,
         reservationSource: reservationSource || undefined,
       })
     )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource])
-
-  const fetchRevenue = useCallback(() => {
     dispatch(
-      fetchRevenueAnalytics({
-        startDate: dateFrom,
-        endDate: dateTo,
+      fetchManagementDashboard({
+        startDate,
+        endDate,
         roomTypeId: roomTypeId || undefined,
-        reservationSource: reservationSource || undefined,
+        sourceType: reservationSource || undefined,
       })
     )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource])
-
-  const fetchOccupancy = useCallback(() => {
-    dispatch(
-      fetchOccupancyForecast({
-        startDate: dateFrom,
-        endDate: dateTo,
-        trendDays,
-        roomTypeId: roomTypeId || undefined,
-        reservationSource: reservationSource || undefined,
-      })
-    )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource, trendDays])
-
-  const fetchPace = useCallback(() => {
-    dispatch(
-      fetchPaceReport({
-        startDate: dateFrom,
-        endDate: dateTo,
-        trendDays,
-        roomTypeId: roomTypeId || undefined,
-        reservationSource: reservationSource || undefined,
-      })
-    )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource, trendDays])
-
-  const fetchChannel = useCallback(() => {
     dispatch(
       fetchChannelPerformance({
-        startDate: dateFrom,
-        endDate: dateTo,
+        startDate,
+        endDate,
         roomTypeId: roomTypeId || undefined,
         reservationSource: reservationSource || undefined,
       })
     )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource])
+    dispatch(fetchDailyCheckinsReport(getToday()))
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource])
 
-  const fetchCancellation = useCallback(() => {
+  const fetchRevenue = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('revenue')
     dispatch(
-      fetchCancellationReport({
-        startDate: dateFrom,
-        endDate: dateTo,
+      fetchRevenueAnalytics({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        reservationSource: reservationSource || undefined,
+      })
+    )
+    dispatch(
+      fetchManagementDashboard({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        sourceType: reservationSource || undefined,
+      })
+    )
+    dispatch(
+      fetchChannelPerformance({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        reservationSource: reservationSource || undefined,
+      })
+    )
+    dispatch(
+      fetchProductionReport({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        bookingType: mapBookingTypeFilter(reservationSource),
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource])
+
+  const fetchOccupancy = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('occupancy')
+    dispatch(
+      fetchOccupancyForecast({
+        startDate,
+        endDate,
         trendDays,
         roomTypeId: roomTypeId || undefined,
         reservationSource: reservationSource || undefined,
       })
     )
-  }, [dispatch, dateFrom, dateTo, roomTypeId, reservationSource, trendDays])
+    dispatch(
+      fetchManagementLos({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        sourceType: reservationSource || undefined,
+      })
+    )
+    dispatch(
+      fetchManagementDashboard({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        sourceType: reservationSource || undefined,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource, trendDays])
+
+  const fetchPace = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('pace')
+    dispatch(
+      fetchPaceReport({
+        startDate,
+        endDate,
+        trendDays,
+        roomTypeId: roomTypeId || undefined,
+        reservationSource: reservationSource || undefined,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource, trendDays])
+
+  const fetchChannel = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('channel')
+    dispatch(
+      fetchChannelPerformance({
+        startDate,
+        endDate,
+        roomTypeId: roomTypeId || undefined,
+        reservationSource: reservationSource || undefined,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource])
+
+  const fetchCancellation = useCallback(() => {
+    const { startDate, endDate } = getEffectiveRange('cancellation')
+    dispatch(
+      fetchCancellationReport({
+        startDate,
+        endDate,
+        trendDays,
+        roomTypeId: roomTypeId || undefined,
+        reservationSource: reservationSource || undefined,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource, trendDays])
 
   // ── Auto-fetch when tab is activated or trendDays changes ──
   useEffect(() => {
@@ -179,14 +346,14 @@ export function ReportsPage() {
   return (
     <div className="flex flex-col gap-5">
       {/* Tabs Navigation */}
-      <ReportTabs activeTab={activeTab} onTabChange={setActiveTab} />
+      <ReportTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
       {/* Filters panel — shared across all tabs */}
       <ReportFilters
         dateFrom={dateFrom}
-        setDateFrom={setDateFrom}
+        setDateFrom={handleDateFromChange}
         dateTo={dateTo}
-        setDateTo={setDateTo}
+        setDateTo={handleDateToChange}
         roomTypeId={roomTypeId}
         setRoomTypeId={setRoomTypeId}
         reservationSource={reservationSource}
@@ -200,25 +367,52 @@ export function ReportsPage() {
       {activeTab === 'kpi' && (
         <>
           <ReportCards data={kpiData} status={kpiStatus} error={kpiError} />
-          <ReportCharts />
-          <ReportStatuses />
-          <ReportExportOptions />
+          <KpiTrendCharts
+            data={managementData}
+            status={managementStatus}
+            currency={kpiData?.currency ?? 'USD'}
+          />
+          <KpiOverviewSection
+            rooms={rooms}
+            roomsStatus={roomsStatus}
+            roomTypeId={roomTypeId}
+            channelData={channelData}
+            channelStatus={channelStatus}
+          />
+          <KpiArrivalsAndExportSection
+            dailyCheckins={dailyCheckinsData}
+            status={dailyCheckinsStatus}
+          />
         </>
       )}
 
       {/* ── Tab 2: Revenue Analytics ── */}
       {activeTab === 'revenue' && (
-        <RevenueAnalyticsTab data={revenueData} status={revenueStatus} error={revenueError} />
+        <RevenueAnalyticsTab
+          data={revenueData}
+          status={revenueStatus}
+          error={revenueError}
+          managementData={managementData}
+          managementStatus={managementStatus}
+          channelData={channelData}
+          channelStatus={channelStatus}
+          productionData={productionData}
+          productionStatus={productionStatus}
+        />
       )}
 
       {/* ── Tab 3: Occupancy & Forecast ── */}
       {activeTab === 'occupancy' && (
-        <OccupancyForecastTab 
-          data={occupancyData} 
-          status={occupancyStatus} 
-          error={occupancyError} 
-          trendDays={trendDays} 
-          onTrendDaysChange={setTrendDays} 
+        <OccupancyForecastTab
+          data={occupancyData}
+          status={occupancyStatus}
+          error={occupancyError}
+          losData={losData}
+          losStatus={losStatus}
+          managementData={managementData}
+          managementStatus={managementStatus}
+          trendDays={trendDays}
+          onTrendDaysChange={setTrendDays}
         />
       )}
 

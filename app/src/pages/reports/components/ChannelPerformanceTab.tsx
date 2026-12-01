@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { showInfoToast } from '../../../shared/ui/toastFeedback'
+import { ReportExportActions } from './ReportExportActions'
 import {
   PieChart,
   Pie,
@@ -18,9 +18,6 @@ import {
   MdAccessTime,
   MdOutlinePercent,
   MdPersonOff,
-  MdGridOn,
-  MdPictureAsPdf,
-  MdPrint,
 } from 'react-icons/md'
 import { ArrowRight, Globe, MoreHorizontal, Briefcase, MapPin, User, Building, AlertCircle } from 'lucide-react'
 import type { ChannelPerformanceData, ChannelSummary, ChannelData } from '../../../models/Report'
@@ -355,24 +352,6 @@ function ChannelOverviewTable({ channels, summary, status }: { channels?: Channe
   )
 }
 
-// ─── Export Row ───────────────────────────────────────────────────────────────
-
-function ChannelExportRow() {
-  return (
-    <div className="flex items-center justify-end gap-3 mt-1">
-      <button onClick={() => showInfoToast('Preparing Excel export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-green-400 hover:bg-green-50 hover:text-green-600 transition">
-        <MdGridOn size={18} className="text-green-600" /> Export Excel
-      </button>
-      <button onClick={() => showInfoToast('Preparing PDF export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-red-400 hover:bg-red-50 hover:text-red-500 transition">
-        <MdPictureAsPdf size={18} className="text-red-500" /> Export PDF
-      </button>
-      <button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-[#0B4EA2] hover:bg-blue-50 hover:text-[#0B4EA2] transition">
-        <MdPrint size={18} className="text-[#0B4EA2]" /> Print Report
-      </button>
-    </div>
-  )
-}
-
 // ─── Main Export ──────────────────────────────────────────────────────────────
 
 interface ChannelPerformanceTabProps {
@@ -448,7 +427,7 @@ export function ChannelPerformanceTab({ data, status, error }: ChannelPerformanc
 
       <ChannelOverviewTable channels={data?.channels} summary={data?.summary} status={status} />
       
-      <ChannelExportRow />
+      <ReportExportActions />
     </div>
   )
 }

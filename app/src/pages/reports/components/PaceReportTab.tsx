@@ -1,8 +1,9 @@
 
-import { showInfoToast } from '../../../shared/ui/toastFeedback'
+import { ReportExportActions } from './ReportExportActions'
 import {
   ComposedChart,
   Line,
+  BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -17,16 +18,10 @@ import {
   MdTrendingUp,
   MdPieChart,
   MdHourglassEmpty,
-  MdGridOn,
-  MdPictureAsPdf,
-  MdPrint,
 } from 'react-icons/md'
 import { TrendingUp, TrendingDown, AlertCircle } from 'lucide-react'
-import {
-  bookingPaceByDateData,
-  paceByRoomTypeData,
-} from '../dummyData'
 import type { PaceReportData, PaceSummary, WeeklyPace, PickupTrendPoint } from '../../../models/Report'
+import { formatShortYmd } from '../utils/reportAggregations'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -304,110 +299,94 @@ function PickupTrendChart({
   )
 }
 
-// ─── Section 3a: Booking Pace Bar Chart ──────────────────────────────────────
+// ─── Section 3: Weekly Booking Pace Chart (LIVE — from weeklyPace) ───────────
 
-function BookingPaceBarChart() {
+function WeeklyPaceChart({
+  weeklyPace,
+  status,
+}: {
+  weeklyPace?: WeeklyPace[]
+  status: string
+}) {
+  const loading = status === 'loading' || status === 'idle'
+  const rows = weeklyPace ?? []
+  const hasPreviousYear = rows.some((w) => w.previousYearOnBooksRoomNights != null)
+
+  const chartData = rows.map((w) => ({
+    label: `${formatShortYmd(w.startDate)} – ${formatShortYmd(w.endDate)}`,
+    currentOnBooks: w.currentOnBooksRoomNights,
+    previousYear: w.previousYearOnBooksRoomNights,
+    availableRoomNights: w.availableRoomNights,
+  }))
+
   return (
-    <div
-      className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm"
-      style={{ flex: '0 0 45%', minWidth: 0 }}
-    >
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[14px] font-semibold text-slate-800">Booking Pace by Stay Date</h3>
-        <select className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-600 outline-none">
-          <option>Next 60 Days</option>
-          <option>Next 30 Days</option>
-        </select>
-      </div>
-
-      {/* Legend */}
-      <div className="flex items-center gap-5 mb-3">
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-sm bg-[#2563EB]" />
-          <span className="text-[11px] text-slate-500">This Year</span>
+    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
+        <div>
+          <h3 className="text-[14px] font-semibold text-slate-800">Weekly Booking Pace Comparison</h3>
+          <p className="text-[11px] text-slate-400">
+            {hasPreviousYear
+              ? 'On-books room nights this year vs same period last year'
+              : 'On-books room nights vs available room nights by week'}
+          </p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-sm bg-[#CBD5E1]" />
-          <span className="text-[11px] text-slate-500">Last Year</span>
+
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#2563EB]" />
+            <span className="text-[11px] text-slate-500">This Year (On Books)</span>
+          </div>
+          {hasPreviousYear ? (
+            <div className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#94A3B8]" />
+              <span className="text-[11px] text-slate-500">Last Year</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#CBD5E1]" />
+              <span className="text-[11px] text-slate-500">Available Capacity</span>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="h-[220px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={bookingPaceByDateData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }} barGap={2} barCategoryGap="25%">
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-            <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 9 }} dy={6} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 10 }} width={36} />
-            <Tooltip
-              contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
-              formatter={(v: any, name: any) => [v, name === 'thisYear' ? 'This Year' : 'Last Year']}
-            />
-            <Bar dataKey="thisYear" fill="#2563EB" radius={[3, 3, 0, 0]} maxBarSize={28} />
-            <Bar dataKey="lastYear" fill="#CBD5E1" radius={[3, 3, 0, 0]} maxBarSize={28} />
-          </ComposedChart>
-        </ResponsiveContainer>
+      <div className="h-[240px]">
+        {loading ? (
+          <div className="h-full w-full animate-pulse rounded-lg bg-slate-50" />
+        ) : chartData.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-slate-400">
+            No weekly pace data for selected period
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis
+                dataKey="label"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#64748B', fontSize: 11 }}
+                dy={6}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                width={40}
+              />
+              <Tooltip
+                contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
+              />
+              <Bar dataKey="currentOnBooks" name="This Year (On Books)" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              {hasPreviousYear ? (
+                <Bar dataKey="previousYear" name="Last Year" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              ) : (
+                <Bar dataKey="availableRoomNights" name="Available Capacity" fill="#CBD5E1" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              )}
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
-    </div>
-  )
-}
-
-// ─── Section 3b: Pace by Room Type Table ─────────────────────────────────────
-
-function PaceByRoomTypeTable() {
-  const headers = ['Room Type', 'This Year\nRooms', 'Last Year\nRooms', 'Variance\nRooms', '% Variance', 'On Books %']
-  return (
-    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm flex-1 min-w-0">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[14px] font-semibold text-slate-800">Pace by Room Type</h3>
-        <select className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-600 outline-none">
-          <option>Next 60 Days</option>
-          <option>Next 30 Days</option>
-        </select>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
-          <thead>
-            <tr className="border-b border-slate-100">
-              {headers.map((h) => (
-                <th key={h} className="pb-2.5 text-left font-medium text-slate-500 pr-4 whitespace-pre-line text-[11px]">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {paceByRoomTypeData.map((row) => {
-              const isTotal = row.isTotal
-              return (
-                <tr key={row.roomType} className={isTotal ? 'border-t border-slate-200' : 'hover:bg-slate-50/50'}>
-                  <td className={`py-2.5 pr-4 ${isTotal ? 'font-bold text-[#0B4EA2]' : 'font-medium text-slate-800'}`}>{row.roomType}</td>
-                  <td className={`py-2.5 pr-4 ${isTotal ? 'font-bold text-[#0B4EA2]' : 'font-semibold text-slate-800'}`}>{row.thisYear.toLocaleString()}</td>
-                  <td className={`py-2.5 pr-4 ${isTotal ? 'font-bold text-[#0B4EA2]' : 'text-slate-500'}`}>{row.lastYear.toLocaleString()}</td>
-                  <td className={`py-2.5 pr-4 font-semibold ${isTotal ? 'text-[#0B4EA2]' : 'text-emerald-600'}`}>+{row.variance}</td>
-                  <td className={`py-2.5 pr-4 font-semibold ${isTotal ? 'text-[#0B4EA2]' : 'text-emerald-600'}`}>{row.pctVariance}</td>
-                  <td className={`py-2.5 ${isTotal ? 'font-bold text-[#0B4EA2]' : 'text-slate-700'}`}>{row.onBooks}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}
-
-// ─── Export Row ───────────────────────────────────────────────────────────────
-
-function PaceExportRow() {
-  return (
-    <div className="flex items-center justify-end gap-3">
-      <button onClick={() => showInfoToast('Preparing Excel export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-green-400 hover:bg-green-50 hover:text-green-600 transition">
-        <MdGridOn size={18} className="text-green-600" /> Export Excel
-      </button>
-      <button onClick={() => showInfoToast('Preparing PDF export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-red-400 hover:bg-red-50 hover:text-red-500 transition">
-        <MdPictureAsPdf size={18} className="text-red-500" /> Export PDF
-      </button>
-      <button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-[#0B4EA2] hover:bg-blue-50 hover:text-[#0B4EA2] transition">
-        <MdPrint size={18} className="text-[#0B4EA2]" /> Print Report
-      </button>
     </div>
   )
 }
@@ -445,14 +424,11 @@ export function PaceReportTab({ data, status, error, trendDays, onTrendDaysChang
         />
       </div>
 
-      {/* Booking Pace bar chart + Pace by Room Type table (Static Dummy Data) */}
-      <div className="flex gap-4 items-stretch">
-        <BookingPaceBarChart />
-        <PaceByRoomTypeTable />
-      </div>
+      {/* Weekly Booking Pace Comparison bar chart — live */}
+      <WeeklyPaceChart weeklyPace={data?.weeklyPace} status={status} />
 
       {/* Export buttons */}
-      <PaceExportRow />
+      <ReportExportActions />
     </div>
   )
 }

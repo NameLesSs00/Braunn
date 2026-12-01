@@ -329,3 +329,88 @@ export interface CancellationReportData {
   warnings: string[]
 }
 
+// ─── Production Report ────────────────────────────────────────────────────────
+
+export interface ProductionReportRow {
+  sourceName: string
+  bookingType: string
+  roomNights: number
+  adr: number
+  revenue: number
+  contributionPercentage: number
+}
+
+export interface ProductionReportData {
+  totalRevenue: number
+  totalRoomNights: number
+  averageADR: number
+  totalSources: number
+  rows: ProductionReportRow[]
+}
+
+export interface ProductionReportParams {
+  startDate?: string
+  endDate?: string
+  corporateAccountId?: string
+  roomTypeId?: string
+  bookingType?: string
+}
+
+// ─── Management Dashboard & LOS Reports ──────────────────────────────────────
+
+export interface DailyRoomNightSummary {
+  stayDate: string
+  roomTypeId: string | null
+  roomTypeName: string | null
+  roomRevenue: number
+  roomsSold: number
+  occupiedRooms: number
+  forecastRooms: number
+  physicalRooms: number
+  maintenanceRooms: number
+  availableRooms: number
+  occupancyRate: number
+  adr: number
+  revPar: number
+}
+
+export interface ManagementDashboardData {
+  startDate: string
+  endDateExclusive: string
+  mode: string | null
+  roomRevenue: number
+  roomsSold: number
+  occupiedRooms: number
+  availableRoomNights: number
+  adr: number
+  revPar: number
+  occupancyRate: number
+  averageLos: number
+  daily: DailyRoomNightSummary[] | null
+}
+
+export interface LosDailyPoint {
+  stayDate: string
+  reservations: number
+  totalNights: number
+  averageLos: number
+}
+
+export interface LosReportData {
+  startDate: string
+  endDateExclusive: string
+  reservationCount: number
+  totalNights: number
+  averageLos: number
+  daily: LosDailyPoint[] | null
+}
+
+export interface ManagementReportParams {
+  startDate: string
+  endDate: string
+  roomTypeId?: string
+  sourceType?: string
+}
+
+
+

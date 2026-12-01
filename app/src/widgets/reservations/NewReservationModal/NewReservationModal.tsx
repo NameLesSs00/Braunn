@@ -93,6 +93,7 @@ export function NewReservationModal({
   const [fetchingConversionPreview, setFetchingConversionPreview] = useState(false)
   const [pdfFilename, setPdfFilename] = useState('')
   const [pdfDraftSnapshot, setPdfDraftSnapshot] = useState<typeof draft | null>(null)
+  const [createdReservationRef, setCreatedReservationRef] = useState('')
   const creatingReservationRef = useRef(false)
   const savingOptionalReservationRef = useRef(false)
 
@@ -150,6 +151,7 @@ export function NewReservationModal({
   const resetModalProgress = () => {
     setStep(1)
     setStep4Page(1)
+    setCreatedReservationRef('')
     resetSubmissionLocks()
   }
 
@@ -688,8 +690,21 @@ export function NewReservationModal({
                       comments: draft.notes || '',
                     }
                     await dispatch(convertOptionalReservationThunk({ id: draft.convertingOptionalReservationId, data: payload })).unwrap()
+                    setCreatedReservationRef(draft.convertingOptionalReservationId)
+                    window.dispatchEvent(
+                      new CustomEvent('braun:reservations-refresh', {
+                        detail: { checkInDate: payload.overrideCheckInDate },
+                      })
+                    )
                   } else {
-                    await dispatch(createLocalReservation(localReservationPayload)).unwrap()
+                    const created = await dispatch(createLocalReservation(localReservationPayload)).unwrap()
+                    const refLabel = (created as { bookingReference?: string; id?: string } | undefined)?.bookingReference || created?.id || ''
+                    setCreatedReservationRef(refLabel)
+                    window.dispatchEvent(
+                      new CustomEvent('braun:reservations-refresh', {
+                        detail: { checkInDate: created?.checkInDate || localReservationPayload.checkInDate },
+                      })
+                    )
                   }
                     setFinalConfirmationOpen(true)
                     setStep4Page(2)
@@ -898,7 +913,7 @@ export function NewReservationModal({
           <div className="mb-10 w-full space-y-3">
             <div className="flex items-center justify-between px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">Reservation ID</span>
-              <span className="text-sm font-extrabold text-[#0B4EA2]">#RES-94285-BRN</span>
+              <span className="text-sm font-extrabold text-[#0B4EA2]">{createdReservationRef || 'Confirmed'}</span>
             </div>
             <div className="flex items-center justify-between px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">Guest Name</span>

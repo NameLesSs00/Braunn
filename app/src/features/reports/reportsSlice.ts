@@ -8,6 +8,11 @@ import type {
   PaceReportData,
   ChannelPerformanceData,
   CancellationReportData,
+  ProductionReportData,
+  ProductionReportParams,
+  ManagementDashboardData,
+  LosReportData,
+  ManagementReportParams,
 } from '../../models/Report'
 import * as api from '../../shared/apis/Reports'
 
@@ -61,6 +66,21 @@ type ReportsState = {
     status: AsyncStatus
     error?: string
   }
+  productionReport: {
+    data?: ProductionReportData
+    status: AsyncStatus
+    error?: string
+  }
+  managementDashboard: {
+    data?: ManagementDashboardData
+    status: AsyncStatus
+    error?: string
+  }
+  managementLos: {
+    data?: LosReportData
+    status: AsyncStatus
+    error?: string
+  }
 }
 
 const initialState: ReportsState = {
@@ -72,6 +92,9 @@ const initialState: ReportsState = {
   paceReport: { data: undefined, status: 'idle', error: undefined },
   channelPerformance: { data: undefined, status: 'idle', error: undefined },
   cancellationReport: { data: undefined, status: 'idle', error: undefined },
+  productionReport: { data: undefined, status: 'idle', error: undefined },
+  managementDashboard: { data: undefined, status: 'idle', error: undefined },
+  managementLos: { data: undefined, status: 'idle', error: undefined },
 }
 
 // ─── Thunks ───────────────────────────────────────────────────────────────────
@@ -164,6 +187,39 @@ export const fetchCancellationReport = createAsyncThunk(
   }
 )
 
+export const fetchProductionReport = createAsyncThunk(
+  'reports/fetchProductionReport',
+  async (params: ProductionReportParams | undefined, thunkApi) => {
+    try {
+      return await api.getProductionReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load production report')
+    }
+  }
+)
+
+export const fetchManagementDashboard = createAsyncThunk(
+  'reports/fetchManagementDashboard',
+  async (params: ManagementReportParams, thunkApi) => {
+    try {
+      return await api.getManagementDashboard(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load management dashboard trends')
+    }
+  }
+)
+
+export const fetchManagementLos = createAsyncThunk(
+  'reports/fetchManagementLos',
+  async (params: ManagementReportParams, thunkApi) => {
+    try {
+      return await api.getManagementLos(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load length of stay trend')
+    }
+  }
+)
+
 // ─── Slice ────────────────────────────────────────────────────────────────────
 
 const reportsSlice = createSlice({
@@ -179,6 +235,9 @@ const reportsSlice = createSlice({
       state.paceReport.error = undefined
       state.channelPerformance.error = undefined
       state.cancellationReport.error = undefined
+      state.productionReport.error = undefined
+      state.managementDashboard.error = undefined
+      state.managementLos.error = undefined
     },
   },
   extraReducers: (builder) => {
@@ -293,6 +352,48 @@ const reportsSlice = createSlice({
       .addCase(fetchCancellationReport.rejected, (state, action) => {
         state.cancellationReport.status = 'failed'
         state.cancellationReport.error = (action.payload as string | undefined) ?? action.error.message
+      })
+
+      // Production Report
+      .addCase(fetchProductionReport.pending, (state) => {
+        state.productionReport.status = 'loading'
+        state.productionReport.error = undefined
+      })
+      .addCase(fetchProductionReport.fulfilled, (state, action) => {
+        state.productionReport.status = 'succeeded'
+        state.productionReport.data = action.payload
+      })
+      .addCase(fetchProductionReport.rejected, (state, action) => {
+        state.productionReport.status = 'failed'
+        state.productionReport.error = (action.payload as string | undefined) ?? action.error.message
+      })
+
+      // Management Dashboard (daily occupancy / ADR / revenue)
+      .addCase(fetchManagementDashboard.pending, (state) => {
+        state.managementDashboard.status = 'loading'
+        state.managementDashboard.error = undefined
+      })
+      .addCase(fetchManagementDashboard.fulfilled, (state, action) => {
+        state.managementDashboard.status = 'succeeded'
+        state.managementDashboard.data = action.payload
+      })
+      .addCase(fetchManagementDashboard.rejected, (state, action) => {
+        state.managementDashboard.status = 'failed'
+        state.managementDashboard.error = (action.payload as string | undefined) ?? action.error.message
+      })
+
+      // Management LOS
+      .addCase(fetchManagementLos.pending, (state) => {
+        state.managementLos.status = 'loading'
+        state.managementLos.error = undefined
+      })
+      .addCase(fetchManagementLos.fulfilled, (state, action) => {
+        state.managementLos.status = 'succeeded'
+        state.managementLos.data = action.payload
+      })
+      .addCase(fetchManagementLos.rejected, (state, action) => {
+        state.managementLos.status = 'failed'
+        state.managementLos.error = (action.payload as string | undefined) ?? action.error.message
       })
   },
 })

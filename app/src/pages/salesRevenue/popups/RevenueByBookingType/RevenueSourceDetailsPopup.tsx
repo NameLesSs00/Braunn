@@ -1,8 +1,10 @@
 import { useMemo, useState, useEffect } from 'react'
-import { Printer, X, ChevronDown, Calendar as CalendarIcon, Search } from 'lucide-react'
+import { Printer, X, ChevronDown, Search, Loader2 } from 'lucide-react'
 import { AppDatePicker } from '../../../../shared/ui/AppDatePicker'
+import { getUnifiedLocalReservations } from '../../../../shared/apis/LocalReservations'
+import type { LocalReservation } from '../../../../models/LocalReservation'
 
-type SourceTab = 'All' | 'Phone' | 'Website' | 'Walk-in' | 'OTA' | 'Corporate'
+type SourceTab = 'All' | 'Direct' | 'Phone' | 'Website' | 'Walk-in' | 'OTA' | 'Corporate'
 
 type ReservationRow = {
   id: string
@@ -11,64 +13,66 @@ type ReservationRow = {
   checkIn: string
   checkOut: string
   nights: number
-  rate: string
-  total: string
-  source: Exclude<SourceTab, 'All'>
-  status: 'Confirmed' | 'Cancelled' | 'Pending'
+  rate: number
+  total: number
+  currency: string
+  source: string
+  status: string
 }
 
-const tabs: SourceTab[] = ['All', 'Phone', 'Website', 'Walk-in', 'OTA', 'Corporate']
+const tabs: SourceTab[] = ['All', 'Direct', 'Phone', 'Website', 'Walk-in', 'OTA', 'Corporate']
 
-const mockRows: ReservationRow[] = [
-  { id: 'RSV-10421', guestName: 'John Smith', roomType: 'Deluxe Suite', checkIn: 'Dec 12', checkOut: 'Dec 15', nights: 3, rate: '€220', total: '€660', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10422', guestName: 'Maria Garcia', roomType: 'Standard', checkIn: 'Dec 10', checkOut: 'Dec 12', nights: 2, rate: '€180', total: '€360', source: 'Corporate', status: 'Confirmed' },
-  { id: 'RSV-10423', guestName: 'Ahmed Ali', roomType: 'Deluxe', checkIn: 'Dec 18', checkOut: 'Dec 19', nights: 1, rate: '€160', total: '€160', source: 'Phone', status: 'Pending' },
-  { id: 'RSV-10424', guestName: 'Olivia Brown', roomType: 'Suite', checkIn: 'Dec 20', checkOut: 'Dec 23', nights: 3, rate: '€240', total: '€720', source: 'OTA', status: 'Confirmed' },
-  { id: 'RSV-10425', guestName: 'Liam Wilson', roomType: 'Standard', checkIn: 'Dec 05', checkOut: 'Dec 06', nights: 1, rate: '€120', total: '€120', source: 'Walk-in', status: 'Cancelled' },
-  { id: 'RSV-10426', guestName: 'Sophia Chen', roomType: 'Deluxe', checkIn: 'Dec 14', checkOut: 'Dec 16', nights: 2, rate: '€160', total: '€320', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10427', guestName: 'Noah Müller', roomType: 'Standard', checkIn: 'Dec 15', checkOut: 'Dec 17', nights: 2, rate: '€120', total: '€240', source: 'Phone', status: 'Confirmed' },
-  { id: 'RSV-10428', guestName: 'Emma Jones', roomType: 'Suite', checkIn: 'Dec 16', checkOut: 'Dec 20', nights: 4, rate: '€240', total: '€960', source: 'OTA', status: 'Pending' },
-  { id: 'RSV-10429', guestName: 'Jackson Lee', roomType: 'Deluxe Suite', checkIn: 'Dec 18', checkOut: 'Dec 21', nights: 3, rate: '€220', total: '€660', source: 'Corporate', status: 'Confirmed' },
-  { id: 'RSV-10430', guestName: 'Isabella Rossi', roomType: 'Standard', checkIn: 'Dec 20', checkOut: 'Dec 21', nights: 1, rate: '€120', total: '€120', source: 'Walk-in', status: 'Confirmed' },
-  { id: 'RSV-10431', guestName: 'Lucas Dubois', roomType: 'Deluxe', checkIn: 'Dec 22', checkOut: 'Dec 25', nights: 3, rate: '€160', total: '€480', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10432', guestName: 'Mia Tanaka', roomType: 'Standard', checkIn: 'Dec 24', checkOut: 'Dec 26', nights: 2, rate: '€120', total: '€240', source: 'Phone', status: 'Pending' },
-  { id: 'RSV-10433', guestName: 'Ethan Wright', roomType: 'Suite', checkIn: 'Dec 25', checkOut: 'Dec 28', nights: 3, rate: '€240', total: '€720', source: 'OTA', status: 'Confirmed' },
-  { id: 'RSV-10434', guestName: 'Ava Martinez', roomType: 'Deluxe Suite', checkIn: 'Dec 26', checkOut: 'Dec 30', nights: 4, rate: '€220', total: '€880', source: 'Corporate', status: 'Cancelled' },
-  { id: 'RSV-10435', guestName: 'James Bond', roomType: 'Standard', checkIn: 'Dec 28', checkOut: 'Jan 02', nights: 5, rate: '€120', total: '€600', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10436', guestName: 'Charlotte King', roomType: 'Deluxe', checkIn: 'Dec 01', checkOut: 'Dec 04', nights: 3, rate: '€160', total: '€480', source: 'Phone', status: 'Confirmed' },
-  { id: 'RSV-10437', guestName: 'Benjamin Scott', roomType: 'Standard', checkIn: 'Dec 03', checkOut: 'Dec 05', nights: 2, rate: '€120', total: '€240', source: 'OTA', status: 'Confirmed' },
-  { id: 'RSV-10438', guestName: 'Amelia Young', roomType: 'Suite', checkIn: 'Dec 05', checkOut: 'Dec 08', nights: 3, rate: '€240', total: '€720', source: 'Corporate', status: 'Pending' },
-  { id: 'RSV-10439', guestName: 'Alexander Hall', roomType: 'Deluxe Suite', checkIn: 'Dec 07', checkOut: 'Dec 09', nights: 2, rate: '€220', total: '€440', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10440', guestName: 'Harper Allen', roomType: 'Standard', checkIn: 'Dec 09', checkOut: 'Dec 10', nights: 1, rate: '€120', total: '€120', source: 'Walk-in', status: 'Confirmed' },
-  { id: 'RSV-10441', guestName: 'Daniel Hernandez', roomType: 'Deluxe', checkIn: 'Dec 11', checkOut: 'Dec 14', nights: 3, rate: '€160', total: '€480', source: 'Phone', status: 'Confirmed' },
-  { id: 'RSV-10442', guestName: 'Evelyn Lopez', roomType: 'Standard', checkIn: 'Dec 12', checkOut: 'Dec 15', nights: 3, rate: '€120', total: '€360', source: 'OTA', status: 'Cancelled' },
-  { id: 'RSV-10443', guestName: 'Matthew Perez', roomType: 'Suite', checkIn: 'Dec 14', checkOut: 'Dec 17', nights: 3, rate: '€240', total: '€720', source: 'Corporate', status: 'Confirmed' },
-  { id: 'RSV-10444', guestName: 'Elizabeth Green', roomType: 'Deluxe Suite', checkIn: 'Dec 15', checkOut: 'Dec 18', nights: 3, rate: '€220', total: '€660', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10445', guestName: 'David Taylor', roomType: 'Standard', checkIn: 'Dec 17', checkOut: 'Dec 19', nights: 2, rate: '€120', total: '€240', source: 'Walk-in', status: 'Pending' },
-  { id: 'RSV-10446', guestName: 'Joseph Moore', roomType: 'Deluxe', checkIn: 'Dec 19', checkOut: 'Dec 22', nights: 3, rate: '€160', total: '€480', source: 'Phone', status: 'Confirmed' },
-  { id: 'RSV-10447', guestName: 'Susan Clark', roomType: 'Standard', checkIn: 'Dec 20', checkOut: 'Dec 23', nights: 3, rate: '€120', total: '€360', source: 'OTA', status: 'Confirmed' },
-  { id: 'RSV-10448', guestName: 'Charles Lewis', roomType: 'Suite', checkIn: 'Dec 22', checkOut: 'Dec 25', nights: 3, rate: '€240', total: '€720', source: 'Corporate', status: 'Confirmed' },
-  { id: 'RSV-10449', guestName: 'Margaret Lee', roomType: 'Deluxe Suite', checkIn: 'Dec 23', checkOut: 'Dec 26', nights: 3, rate: '€220', total: '€660', source: 'Website', status: 'Confirmed' },
-  { id: 'RSV-10450', guestName: 'Christopher Hill', roomType: 'Standard', checkIn: 'Dec 25', checkOut: 'Dec 27', nights: 2, rate: '€120', total: '€240', source: 'Walk-in', status: 'Cancelled' },
-]
-
-function eurToNumber(value: string) {
-  const cleaned = value.replace(/[^\d.,-]/g, '').replace(/,/g, '')
-  const n = Number(cleaned)
-  return Number.isFinite(n) ? n : 0
+function formatDateShort(iso?: string): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10)
+  return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
 }
 
-function formatEur(n: number) {
-  return `€${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+function calcNights(checkIn?: string, checkOut?: string): number {
+  if (!checkIn || !checkOut) return 1
+  const start = new Date(checkIn).getTime()
+  const end = new Date(checkOut).getTime()
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return 1
+  return Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)))
+}
+
+function mapReservationToRow(r: LocalReservation): ReservationRow {
+  const nights = calcNights(r.checkInDate, r.checkOutDate)
+  const total = r.finance?.grandTotal ?? 0
+  const rate = nights > 0 ? total / nights : total
+  return {
+    id: r.id,
+    guestName: r.guest?.fullName || `${r.guest?.firstName ?? ''} ${r.guest?.lastName ?? ''}`.trim() || 'Guest',
+    roomType: r.roomTypeName || '—',
+    checkIn: r.checkInDate ?? '',
+    checkOut: r.checkOutDate ?? '',
+    nights,
+    rate,
+    total,
+    currency: r.finance?.currency || 'USD',
+    source: r.channelSource || 'Direct',
+    status: r.status || 'Confirmed',
+  }
+}
+
+function formatMoney(n: number, currency = 'USD') {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(n)
 }
 
 export function RevenueSourceDetailsPopup({
   isOpen,
   onClose,
   title = 'Revenue Source Details',
-  subtitle = 'Direct Bookings – December 2025',
+  subtitle = 'Reservations by Booking Source',
   initialTab = 'All',
   allowedTabs,
+  initialDateFrom = '',
+  initialDateTo = '',
 }: {
   isOpen: boolean
   onClose: () => void
@@ -76,19 +80,55 @@ export function RevenueSourceDetailsPopup({
   subtitle?: string
   initialTab?: SourceTab
   allowedTabs?: SourceTab[]
+  initialDateFrom?: string
+  initialDateTo?: string
 }) {
   const [activeTab, setActiveTab] = useState<SourceTab>(initialTab)
   const [search, setSearch] = useState('')
   const [roomType, setRoomType] = useState('All Types')
   const [status, setStatus] = useState('All status')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  const [dateFrom, setDateFrom] = useState(initialDateFrom)
+  const [dateTo, setDateTo] = useState(initialDateTo)
+  const [rows, setRows] = useState<ReservationRow[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab)
+      setDateFrom(initialDateFrom)
+      setDateTo(initialDateTo)
     }
-  }, [isOpen, initialTab])
+  }, [isOpen, initialTab, initialDateFrom, initialDateTo])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const controller = new AbortController()
+    setLoading(true)
+    setError(null)
+    getUnifiedLocalReservations(
+      {
+        fromDate: dateFrom || undefined,
+        toDate: dateTo || undefined,
+        pageNumber: 1,
+        pageSize: 100,
+      },
+      controller.signal
+    )
+      .then((res) => {
+        setRows((res.items ?? []).map(mapReservationToRow))
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Failed to load reservations')
+        setRows([])
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [isOpen, dateFrom, dateTo])
 
   const visibleTabs = useMemo(() => {
     if (!allowedTabs) return tabs
@@ -96,43 +136,38 @@ export function RevenueSourceDetailsPopup({
   }, [allowedTabs])
 
   const filteredRows = useMemo(() => {
-    let rows = mockRows
-    if (activeTab !== 'All') rows = rows.filter((r) => r.source === activeTab)
+    let list = rows
+    if (activeTab !== 'All') {
+      const target = activeTab.toLowerCase()
+      list = list.filter((r) => r.source.toLowerCase().includes(target))
+    }
 
     const q = search.trim().toLowerCase()
     if (q) {
-      rows = rows.filter((r) => r.guestName.toLowerCase().includes(q) || r.id.toLowerCase().includes(q))
+      list = list.filter((r) => r.guestName.toLowerCase().includes(q) || r.id.toLowerCase().includes(q))
     }
 
-    if (roomType !== 'All Types') rows = rows.filter((r) => r.roomType === roomType)
-    if (status !== 'All status') rows = rows.filter((r) => r.status === status)
-
-    if (dateFrom || dateTo) {
-      const fromTime = dateFrom ? new Date(dateFrom).getTime() : -Infinity
-      const toTime = dateTo ? new Date(dateTo).getTime() : Infinity
-
-      rows = rows.filter((r) => {
-        // Mock data uses "Dec 12" format. Convert to comparable timestamp.
-        const rowTime = new Date(`${r.checkIn}, ${new Date().getFullYear()}`).getTime()
-        return rowTime >= fromTime && rowTime <= toTime
-      })
+    if (roomType !== 'All Types') list = list.filter((r) => r.roomType === roomType)
+    if (status !== 'All status') {
+      list = list.filter((r) => r.status.toLowerCase() === status.toLowerCase())
     }
 
-    return rows
-  }, [activeTab, roomType, search, status, dateFrom, dateTo])
+    return list
+  }, [rows, activeTab, roomType, search, status])
 
   const totals = useMemo(() => {
-    const totalRevenue = filteredRows.reduce((sum, r) => sum + eurToNumber(r.total), 0)
+    const totalRevenue = filteredRows.reduce((sum, r) => sum + r.total, 0)
     const nights = filteredRows.reduce((sum, r) => sum + r.nights, 0)
     const reservations = filteredRows.length
     const avgRate = nights > 0 ? Math.round(totalRevenue / nights) : 0
-    return { totalRevenue, nights, reservations, avgRate }
+    const currency = filteredRows[0]?.currency || 'USD'
+    return { totalRevenue, nights, reservations, avgRate, currency }
   }, [filteredRows])
 
   const allRoomTypes = useMemo(() => {
-    const set = new Set(mockRows.map((r) => r.roomType))
+    const set = new Set(rows.map((r) => r.roomType).filter((t) => t && t !== '—'))
     return ['All Types', ...Array.from(set)]
-  }, [])
+  }, [rows])
 
   if (!isOpen) return null
 
@@ -170,11 +205,11 @@ export function RevenueSourceDetailsPopup({
               </div>
               <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
                 <div className="text-[11px] font-medium text-slate-500">Total Revenue</div>
-                <div className="mt-1 text-xl font-bold text-slate-900">{formatEur(totals.totalRevenue)}</div>
+                <div className="mt-1 text-xl font-bold text-slate-900">{formatMoney(totals.totalRevenue, totals.currency)}</div>
               </div>
               <div className="rounded-xl border border-violet-100 bg-violet-50/40 p-4">
                 <div className="text-[11px] font-medium text-slate-500">Average Rate</div>
-                <div className="mt-1 text-xl font-bold text-slate-900">{formatEur(totals.avgRate)}</div>
+                <div className="mt-1 text-xl font-bold text-slate-900">{formatMoney(totals.avgRate, totals.currency)}</div>
               </div>
               <div className="rounded-xl border border-amber-100 bg-amber-50/40 p-4">
                 <div className="text-[11px] font-medium text-slate-500">Total Nights</div>
@@ -204,6 +239,7 @@ export function RevenueSourceDetailsPopup({
               </div>
               <button
                 type="button"
+                onClick={() => window.print()}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#004bb4] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
               >
                 <Printer className="h-4 w-4" />
@@ -226,12 +262,16 @@ export function RevenueSourceDetailsPopup({
                 value={dateFrom}
                 onChange={(val) => setDateFrom(val)}
                 label="From"
+                allowClear
+                size="sm"
               />
 
               <AppDatePicker
                 value={dateTo}
                 onChange={(val) => setDateTo(val)}
                 label="To"
+                allowClear
+                size="sm"
               />
 
               <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
@@ -257,7 +297,7 @@ export function RevenueSourceDetailsPopup({
                   onChange={(e) => setStatus(e.target.value)}
                   className="bg-transparent text-sm outline-none text-slate-600"
                 >
-                  {['All status', 'Confirmed', 'Pending', 'Cancelled'].map((s) => (
+                  {['All status', 'Confirmed', 'Pending', 'Cancelled', 'CheckedIn', 'CheckedOut'].map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
@@ -267,82 +307,92 @@ export function RevenueSourceDetailsPopup({
               </label>
             </div>
 
+            {error && (
+              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+                {error}
+              </div>
+            )}
+
             {/* Info row */}
             <div className="mt-4 flex items-center justify-between gap-4 text-xs text-slate-500">
               <div>Showing {filteredRows.length} reservations</div>
-              <div className="font-semibold text-slate-700">Total Revenue: {formatEur(totals.totalRevenue)}</div>
+              <div className="font-semibold text-slate-700">Total Revenue: {formatMoney(totals.totalRevenue, totals.currency)}</div>
             </div>
 
             {/* Table */}
-            {/* Table */}
-            <div className="mt-4 rounded-xl border border-slate-100">
+            <div className="mt-4 rounded-xl border border-slate-100 overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-sm">
                 <thead className="sticky top-0 z-20 bg-slate-50 text-xs font-semibold text-slate-600 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+                  <tr>
+                    <th className="bg-slate-50 px-4 py-3">Reservation ID</th>
+                    <th className="bg-slate-50 px-4 py-3">Guest Name</th>
+                    <th className="bg-slate-50 px-4 py-3">Room Type</th>
+                    <th className="bg-slate-50 px-4 py-3">Check-in</th>
+                    <th className="bg-slate-50 px-4 py-3">Check-out</th>
+                    <th className="bg-slate-50 px-4 py-3">Nights</th>
+                    <th className="bg-slate-50 px-4 py-3">Rate</th>
+                    <th className="bg-slate-50 px-4 py-3">Total</th>
+                    <th className="bg-slate-50 px-4 py-3">Source</th>
+                    <th className="bg-slate-50 px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
                     <tr>
-                      <th className="bg-slate-50 px-4 py-3">Reservation ID</th>
-                      <th className="bg-slate-50 px-4 py-3">Guest Name</th>
-                      <th className="bg-slate-50 px-4 py-3">Room Type</th>
-                      <th className="bg-slate-50 px-4 py-3">Check-in</th>
-                      <th className="bg-slate-50 px-4 py-3">Check-out</th>
-                      <th className="bg-slate-50 px-4 py-3">Nights</th>
-                      <th className="bg-slate-50 px-4 py-3">Rate</th>
-                      <th className="bg-slate-50 px-4 py-3">Total</th>
-                      <th className="bg-slate-50 px-4 py-3">Source</th>
-                      <th className="bg-slate-50 px-4 py-3">Status</th>
+                      <td colSpan={10} className="px-6 py-14 text-center text-sm text-slate-500">
+                        <span className="inline-flex items-center gap-2">
+                          <Loader2 className="h-4 w-4 animate-spin text-[#004bb4]" />
+                          Loading reservations...
+                        </span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredRows.length === 0 ? (
-                      <tr>
-                        <td colSpan={10} className="px-6 py-14 text-center text-sm text-slate-500">
-                          No reservations found matching your filters
+                  ) : filteredRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={10} className="px-6 py-14 text-center text-sm text-slate-500">
+                        No reservations found matching your filters
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRows.map((r) => (
+                      <tr key={r.id} className="hover:bg-slate-50/60">
+                        <td className="px-4 py-3 font-mono text-xs text-[#004bb4]">
+                          {r.id.slice(0, 8)}...
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">{r.guestName}</td>
+                        <td className="px-4 py-3 text-slate-700">{r.roomType}</td>
+                        <td className="px-4 py-3 text-slate-600">{formatDateShort(r.checkIn)}</td>
+                        <td className="px-4 py-3 text-slate-600">{formatDateShort(r.checkOut)}</td>
+                        <td className="px-4 py-3 text-slate-700">{r.nights}</td>
+                        <td className="px-4 py-3 text-slate-700">{formatMoney(r.rate, r.currency)}</td>
+                        <td className="px-4 py-3 font-semibold text-slate-800">{formatMoney(r.total, r.currency)}</td>
+                        <td className="px-4 py-3">
+                          <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                            {r.source}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={[
+                              'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold',
+                              r.status.toLowerCase().includes('confirm') || r.status.toLowerCase().includes('checked')
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : r.status.toLowerCase().includes('cancel')
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : 'bg-amber-50 text-amber-800',
+                            ].join(' ')}
+                          >
+                            {r.status}
+                          </span>
                         </td>
                       </tr>
-                    ) : (
-                      filteredRows.map((r) => (
-                        <tr key={r.id} className="hover:bg-slate-50/60">
-                          <td className="px-4 py-3">
-                            <button type="button" className="text-[#004bb4] hover:underline">
-                              {r.id.replace('RSV-', 'RSV-\\n')}
-                            </button>
-                          </td>
-                          <td className="px-4 py-3 text-slate-700">{r.guestName}</td>
-                          <td className="px-4 py-3 text-slate-700">{r.roomType}</td>
-                          <td className="px-4 py-3 text-slate-600">{r.checkIn}</td>
-                          <td className="px-4 py-3 text-slate-600">{r.checkOut}</td>
-                          <td className="px-4 py-3 text-slate-700">{r.nights}</td>
-                          <td className="px-4 py-3 text-slate-700">{r.rate}</td>
-                          <td className="px-4 py-3 font-semibold text-slate-800">{r.total}</td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                              {r.source}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={[
-                                'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold',
-                                r.status === 'Confirmed'
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : r.status === 'Cancelled'
-                                    ? 'bg-rose-50 text-rose-700'
-                                    : 'bg-amber-50 text-amber-800',
-                              ].join(' ')}
-                            >
-                              {r.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
-      
+      </div>
     </>
   )
 }
-

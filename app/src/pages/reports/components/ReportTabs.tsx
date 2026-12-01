@@ -1,5 +1,4 @@
 import React from 'react'
-import { dummyTabs } from '../dummyData'
 import {
   MdDashboard,
   MdShowChart,
@@ -8,6 +7,15 @@ import {
   MdCellTower,
   MdCancel,
 } from 'react-icons/md'
+
+const REPORT_TABS = [
+  { id: 'kpi', label: 'KPI Dashboard' },
+  { id: 'revenue', label: 'Revenue Analytics' },
+  { id: 'occupancy', label: 'Occupancy & Forecast' },
+  { id: 'pace', label: 'Pace Report' },
+  { id: 'channel', label: 'Channel Performance' },
+  { id: 'cancellation', label: 'Cancellation & No Show' },
+]
 
 const tabIcons: Record<string, React.ElementType> = {
   kpi: MdDashboard,
@@ -26,7 +34,7 @@ interface ReportTabsProps {
 export function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) {
   return (
     <div className="flex w-full items-center justify-between border-b border-slate-200 overflow-x-auto bg-slate-50/50 rounded-t-xl">
-      {dummyTabs.map((tab) => {
+      {REPORT_TABS.map((tab) => {
         const Icon = tabIcons[tab.id]
         const isActive = activeTab === tab.id
         return (

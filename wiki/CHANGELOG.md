@@ -25,6 +25,86 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-01] - Keep Sales & Revenue Dept Sidebar When Viewing Corporate Contract Details
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: `03-corporate-groups-sales`
+- **Files Changed**:
+  - `app/src/pages/SalesAndRevenuePages/dashboard/SalesAndRevenueDashboardPage.tsx`
+  - `app/src/pages/salesRevenue/CorporateAccountDetails.tsx`
+  - `app/src/pages/salesRevenue/CorporateContractDetailsPage.tsx`
+- **Summary**:
+  - Updated `CorporateAccountDetails.tsx` to navigate to `routes.salesAndRevenue.corporateContractDetails` when opened from the Sales & Revenue Dept (`/sales-and-revenue/*`), instead of `routes.salesRevenue.corporateContractDetails` (which mounted `DashboardLayout` / Reservations sidebar).
+  - Updated `SalesAndRevenueDashboardPage.tsx` `ActivePage()` to render `CorporateContractDetailsPage` for `routes.salesAndRevenue.corporateContractDetails`.
+  - Updated `CorporateContractDetailsPage.tsx` back links (`Back to Corporate Account` / `Back to Corporate Accounts`) to preserve the active department route prefix (`/sales-and-revenue/corporate-account` vs `/sales-revenue/corporate-account`).
+- **Wiki Pages Updated**:
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-01] - Sync Normal Reservations Redux Table After Creating Local Reservations
+- **Type**: `Fix` | `API/Model`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/features/pms/pmsSlice.ts`
+  - `app/src/widgets/reservations/NewReservationModal/NewReservationModal.tsx`
+  - `app/src/pages/reservations/ReservationsPage.tsx`
+- **Summary**:
+  - Added Redux Toolkit `extraReducers` in `pmsSlice.ts` listening to `createLocalReservation.fulfilled`, `editLocalReservation.fulfilled`, `cancelLocalReservationThunk.fulfilled`, and `removeLocalReservation.fulfilled` (plus updating `reservationsTableRows` on `checkInPmsReservation.fulfilled`) so `state.pms.reservationsTableRows` and `state.pms.reservations` stay synchronized immediately in Redux.
+  - Updated `NewReservationModal.tsx` to dispatch `braun:reservations-refresh` with the created/converted `checkInDate` and show the actual returned booking reference/ID in the confirmation dialog instead of a hardcoded placeholder.
+  - Updated `ReservationsPage.tsx` `braun:reservations-refresh` listener to expand `checkInFrom`/`checkInTo` if needed so newly created reservations outside the current month filter appear in the Normal Reservations table immediately.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-01] - Fix Report Default Date Ranges on First Day of Month & Forecast Tabs
+- **Type**: `Fix` | `UI/UX`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportFilters.tsx`
+- **Summary**:
+  - Replaced single-day `getMonthStart()..getToday()` collision on the 1st of each month (e.g., `2026-12-01`..`2026-12-01`) with tab-aware defaults via `getDefaultDateRange(tab)`: forecast/pace tabs (`occupancy`, `pace`) default to `today`..`+30 days`, while historical tabs default to month-to-date or trailing 30 days on day 1 of a month.
+  - Preserved user-selected dates once manually customized (`hasCustomDates`) and enforced `min`/`max` ordering and required non-empty date selection (`allowClear={false}`) in `ReportFilters.tsx`.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-01] - Restore Rich Charts & Tables in Reports Module Using Real Backend Endpoints
+- **Type**: `Feature` | `UI/UX` | `API/Model`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/models/Report.ts`, `app/src/shared/apis/Reports.ts`, `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`, `app/src/pages/reports/utils/reportAggregations.ts` (new)
+  - `app/src/pages/reports/components/KpiTrendCharts.tsx` (new), `app/src/pages/reports/components/KpiOverviewSection.tsx` (new), `app/src/pages/reports/components/KpiArrivalsAndExportSection.tsx` (new)
+  - `app/src/pages/reports/components/RevenueAnalyticsTab.tsx`, `app/src/pages/reports/components/OccupancyForecastTab.tsx`, `app/src/pages/reports/components/PaceReportTab.tsx`
+- **Summary**:
+  - Added `getManagementDashboard` (`GET /api/reports/management/dashboard`) and `getManagementLos` (`GET /api/reports/management/los`) to `Reports.ts`, `Report.ts`, and `reportsSlice.ts`.
+  - Restored full visual density across report tabs strictly from live backend endpoints:
+    - **KPI Dashboard**: Added live 3-chart trend row (`Occupancy Trend`, `ADR Trend`, `Room Revenue Trend` via `management/dashboard`), `Room Status Overview` donut (`fetchRooms`), `Channel Performance` summary table (`reports/channel-performance`), and `Today's Arrivals & Check-ins` (`pms/reports/daily-checkins`).
+    - **Revenue Analytics**: Added live `Room Revenue Trend` (`management/dashboard`), `Revenue by Booking Type` breakdown (`reports/production`), and `Revenue by Booking Channel` table (`reports/channel-performance`) alongside `Revenue Breakdown` pie.
+    - **Occupancy & Forecast**: Added live `Avg. Length of Stay Trend` (`management/los`) and `Occupied vs Available Rooms` stacked chart (`management/dashboard`).
+    - **Pace Report**: Added live `Weekly Booking Pace Comparison` bar chart (`weeklyPace` from `reports/pace`).
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-01] - Clean Dummy Data from Reports Module & Wire Production Report to Backend
+- **Type**: `Refactor` | `UI/UX` | `API/Model`
+- **Module(s)**: `10-accounting-admin-reports`, `03-corporate-groups-sales`
+- **Files Changed**:
+  - Reports (`app/src/pages/reports/`): `ReportsPage.tsx`, `components/ReportTabs.tsx`, `components/ReportExportActions.tsx` (new), `components/RevenueAnalyticsTab.tsx`, `components/OccupancyForecastTab.tsx`, `components/PaceReportTab.tsx`, `components/ChannelPerformanceTab.tsx`, `components/CancellationTab.tsx`
+  - Deleted dummy report files: `app/src/pages/reports/dummyData.ts`, `app/src/pages/reports/components/ReportCharts.tsx`, `app/src/pages/reports/components/ReportStatuses.tsx`, `app/src/pages/reports/components/ReportExportOptions.tsx`
+  - Shared Reports API/State/Models: `app/src/models/Report.ts`, `app/src/shared/apis/Reports.ts`, `app/src/features/reports/reportsSlice.ts`
+  - Sales & Revenue Production Report: `app/src/pages/salesRevenue/ProductionReportPage.tsx`, `app/src/pages/salesRevenue/components/RevenueByBookingType.tsx`, `app/src/pages/salesRevenue/components/TopRevenueSources.tsx`, `app/src/pages/salesRevenue/popups/RevenueByBookingType/RevenueSourceDetailsPopup.tsx`
+- **Summary**:
+  - Removed all `dummyData.ts`-backed charts, tables, and fallback values from all 6 tabs of `ReportsPage.tsx` (`KPI Dashboard`, `Revenue Analytics`, `Occupancy & Forecast`, `Pace Report`, `Channel Performance`, `Cancellation & No Show`) so only live backend-fetched metrics and charts remain.
+  - Replaced duplicate `'Preparing Excel/PDF export...'` stubs across all 6 tabs with a shared `ReportExportActions` bar notifying users that Excel/PDF export will be implemented later in the backend (`window.print()` kept for Print Report).
+  - Fixed `getMonthStart()` and `getToday()` in `ReportsPage.tsx` to use local `YYYY-MM-DD` formatting instead of UTC `.toISOString()`.
+  - Wired `ProductionReportPage.tsx`, `RevenueByBookingType.tsx`, and `TopRevenueSources.tsx` to `GET /api/reports/production` and `GET /api/reports/production/export`, and wired `RevenueSourceDetailsPopup.tsx` to `GET /api/local/reservations/unified`.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/CHANGELOG.md`
+
 ### [2026-11-30] - Refresh Treasury & Cash Drawers Visual System
 - **Type**: `UI/UX`
 - **Module(s)**: `10-accounting-admin-reports`

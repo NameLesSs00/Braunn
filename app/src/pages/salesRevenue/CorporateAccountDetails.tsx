@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calendar, FileText, Mail, Phone, Plus, ShieldCheck, Users } from 'lucide-react'
 import { AddCorporateContractPopup } from './popups/corporateAccount/AddCorporateContractPopup'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
@@ -41,6 +41,7 @@ type SectionKey = 'Company Details' | 'Corporate Contracts'
 const sections: SectionKey[] = ['Company Details', 'Corporate Contracts']
 
 export function CorporateAccountDetails({ onBack, accountId }: CorporateAccountDetailsProps) {
+  const location = useLocation()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const { selected, status, error } = useAppSelector((state) => state.corporateAccounts)
@@ -79,12 +80,18 @@ export function CorporateAccountDetails({ onBack, accountId }: CorporateAccountD
 
   const companyName = selected.companyName || '---'
   const accountPeriod = getAccountPeriod(contracts.length > 0 ? contracts : selected.contracts ?? [])
+  const isSalesAndRevenueDept = location.pathname.startsWith(routes.salesAndRevenue.root)
   const openContract = (contract: CorporateContract) => {
-    navigate(routes.salesRevenue.corporateContractDetails, {
-      state: {
-        contractId: contract.id,
-      },
-    })
+    navigate(
+      isSalesAndRevenueDept
+        ? routes.salesAndRevenue.corporateContractDetails
+        : routes.salesRevenue.corporateContractDetails,
+      {
+        state: {
+          contractId: contract.id,
+        },
+      }
+    )
   }
 
   return (

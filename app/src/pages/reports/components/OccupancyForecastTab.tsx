@@ -1,16 +1,14 @@
-import React from 'react'
-import { showInfoToast } from '../../../shared/ui/toastFeedback'
+import React, { useMemo } from 'react'
 import {
   AreaChart,
   Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
 } from 'recharts'
 import {
   MdPieChart,
@@ -18,13 +16,17 @@ import {
   MdNightlight,
   MdEventAvailable,
   MdEventBusy,
-  MdGridOn,
-  MdPictureAsPdf,
-  MdPrint,
 } from 'react-icons/md'
 import { TrendingUp, TrendingDown, AlertCircle } from 'lucide-react'
-import type { OccupancyForecastData, KpiMetric, ForecastDay } from '../../../models/Report'
-import { alosData30, losDistributionData, bookingWindowData } from '../dummyData'
+import type {
+  OccupancyForecastData,
+  KpiMetric,
+  ForecastDay,
+  LosReportData,
+  ManagementDashboardData,
+} from '../../../models/Report'
+import { aggregateManagementDaily, formatShortYmd } from '../utils/reportAggregations'
+import { ReportExportActions } from './ReportExportActions'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -34,6 +36,10 @@ interface OccupancyForecastTabProps {
   data?: OccupancyForecastData
   status: AsyncStatus
   error?: string
+  losData?: LosReportData
+  losStatus: AsyncStatus
+  managementData?: ManagementDashboardData
+  managementStatus: AsyncStatus
   trendDays: number
   onTrendDaysChange: (days: number) => void
 }
@@ -371,136 +377,195 @@ function OccupancyTrendChart({
   )
 }
 
-// ─── Section 3a: ALOS Trend (dummy) ──────────────────────────────────────────
+// ─── Section 3a: Avg. Length of Stay Trend (LIVE — /api/reports/management/los)
 
-function AlosChart() {
+function LosTrendChart({
+  losData,
+  status,
+  trendDays,
+}: {
+  losData?: LosReportData
+  status: AsyncStatus
+  trendDays: number
+}) {
+  const loading = status === 'idle' || status === 'loading'
+
+  const series = useMemo(() => {
+    const raw = losData?.daily ?? []
+    const sorted = [...raw].sort((a, b) => a.stayDate.localeCompare(b.stayDate))
+    const sliced = trendDays > 0 && sorted.length > trendDays ? sorted.slice(-trendDays) : sorted
+    return sliced.map((p) => ({
+      dateLabel: formatShortYmd(p.stayDate),
+      averageLos: Number((p.averageLos ?? 0).toFixed(2)),
+      reservations: p.reservations,
+    }))
+  }, [losData?.daily, trendDays])
+
   return (
-    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm flex-1 min-w-0">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[14px] font-semibold text-slate-800">Avg. Length of Stay Trend</h3>
+    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm min-w-0">
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="text-[14px] font-semibold text-slate-800">Avg. Length of Stay Trend</h3>
+          <p className="text-[11px] text-slate-400">Daily average nights per reservation</p>
+        </div>
+        {losData && (
+          <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+            Avg {losData.averageLos.toFixed(2)} nights
+          </span>
+        )}
       </div>
-      <div className="flex items-center gap-1.5 mb-3">
-        <div className="h-0.5 w-5 rounded bg-[#2563EB]" />
-        <span className="text-[11px] text-slate-500">ALOS</span>
-      </div>
-      <div className="h-[180px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={alosData30} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <defs>
-              <linearGradient id="fillAlosTrend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2563EB" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 10 }} dy={6} interval={4} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 10 }} domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} width={28} />
-            <Tooltip contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }} formatter={(v: any) => [v.toFixed(1), 'ALOS']} />
-            <Area type="monotone" dataKey="value" stroke="#2563EB" strokeWidth={2} fill="url(#fillAlosTrend)" fillOpacity={1} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  )
-}
 
-// ─── Section 3b: LOS Distribution Donut (dummy) ───────────────────────────────
-
-const RADIAN = Math.PI / 180
-function renderCustomLabel({ cx, cy, midAngle, innerRadius, outerRadius, value }: any) {
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.55
-  const x = cx + radius * Math.cos(-midAngle * RADIAN)
-  const y = cy + radius * Math.sin(-midAngle * RADIAN)
-  if (value < 8) return null
-  return (
-    <text x={x} y={y} fill="#fff" textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700}>
-      {`${value}%`}
-    </text>
-  )
-}
-
-function LosDistributionChart() {
-  return (
-    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm flex-1 min-w-0">
-      <h3 className="text-[14px] font-semibold text-slate-800 mb-3">Length of Stay Distribution</h3>
-      <div className="flex justify-center">
-        <PieChart width={220} height={220}>
-          <Pie data={losDistributionData} cx={105} cy={105} innerRadius={65} outerRadius={105} dataKey="value" strokeWidth={2} stroke="#fff" labelLine={false} label={renderCustomLabel}>
-            {losDistributionData.map((e, i) => <Cell key={i} fill={e.color} />)}
-          </Pie>
-          <Tooltip contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }} formatter={(v: any, _: any, p: any) => [`${v}% (${p.payload.pct})`, p.payload.name]} />
-        </PieChart>
-      </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-4">
-        {losDistributionData.map((item) => (
-          <div key={item.name} className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-              <span className="text-[11px] text-slate-600">{item.name}</span>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-800">{item.value}%</span>
+      <div className="h-[220px]">
+        {loading ? (
+          <div className="h-full w-full animate-pulse rounded-lg bg-slate-50" />
+        ) : series.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-slate-400">
+            No daily LOS data for selected period
           </div>
-        ))}
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={series} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
+              <defs>
+                <linearGradient id="fillLosTrend" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis
+                dataKey="dateLabel"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                dy={6}
+                minTickGap={18}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                tickFormatter={(v) => `${v}N`}
+                width={36}
+              />
+              <Tooltip
+                contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
+                formatter={(value: any, _name: any, entry: any) => [
+                  `${Number(value).toFixed(2)} nights (${entry?.payload?.reservations ?? 0} res.)`,
+                  'Avg. LOS',
+                ]}
+              />
+              <Area
+                type="monotone"
+                dataKey="averageLos"
+                stroke="#8B5CF6"
+                strokeWidth={2}
+                fillOpacity={1}
+                fill="url(#fillLosTrend)"
+                dot={false}
+                activeDot={{ r: 4, strokeWidth: 0 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </div>
   )
 }
 
-// ─── Section 3c: Booking Window (dummy) ──────────────────────────────────────
+// ─── Section 3b: Occupied vs Available Rooms (LIVE — management/dashboard) ───
 
-function BookingWindowChart() {
-  const maxCount = Math.max(...bookingWindowData.map((d) => d.count))
+function RoomCapacityBreakdownChart({
+  managementData,
+  status,
+  trendDays,
+}: {
+  managementData?: ManagementDashboardData
+  status: AsyncStatus
+  trendDays: number
+}) {
+  const loading = status === 'idle' || status === 'loading'
+
+  const series = useMemo(
+    () => aggregateManagementDaily(managementData?.daily, trendDays || undefined),
+    [managementData?.daily, trendDays]
+  )
+
   return (
-    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm flex-1 min-w-0">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[14px] font-semibold text-slate-800">Booking Window <span className="text-slate-400 font-normal text-[12px]">(Days in Advance)</span></h3>
-      </div>
-      <div className="flex flex-col gap-3">
-        {bookingWindowData.map((item) => {
-          const pct = (item.count / maxCount) * 100
-          return (
-            <div key={item.label} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-slate-600">{item.label}</span>
-                <span className="text-[11px] font-semibold text-slate-800">{item.count} <span className="text-slate-400 font-normal">({item.pct})</span></span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full rounded-full bg-[#2563EB] transition-all" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          )
-        })}
-        <div className="flex items-center justify-between mt-1">
-          {['0', '50', '100', '150', '200'].map((t) => (
-            <span key={t} className="text-[9px] text-slate-400">{t}</span>
-          ))}
+    <div className="flex flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-sm min-w-0">
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h3 className="text-[14px] font-semibold text-slate-800">Occupied vs Available Rooms</h3>
+          <p className="text-[11px] text-slate-400">Daily room inventory breakdown</p>
         </div>
       </div>
-    </div>
-  )
-}
 
-// ─── Export Row ───────────────────────────────────────────────────────────────
+      <div className="flex items-center gap-4 mb-3">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#2563EB]" />
+          <span className="text-[11px] text-slate-500">Occupied</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#22C55E]" />
+          <span className="text-[11px] text-slate-500">Available</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" />
+          <span className="text-[11px] text-slate-500">Maintenance</span>
+        </div>
+      </div>
 
-function ExportRow() {
-  return (
-    <div className="flex items-center justify-end gap-3">
-      <button onClick={() => showInfoToast('Preparing Excel export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-green-400 hover:bg-green-50 hover:text-green-600 transition">
-        <MdGridOn size={18} className="text-green-600" /> Export Excel
-      </button>
-      <button onClick={() => showInfoToast('Preparing PDF export...')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-red-400 hover:bg-red-50 hover:text-red-500 transition">
-        <MdPictureAsPdf size={18} className="text-red-500" /> Export PDF
-      </button>
-      <button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-600 shadow-sm hover:border-[#0B4EA2] hover:bg-blue-50 hover:text-[#0B4EA2] transition">
-        <MdPrint size={18} className="text-[#0B4EA2]" /> Print Report
-      </button>
+      <div className="h-[200px]">
+        {loading ? (
+          <div className="h-full w-full animate-pulse rounded-lg bg-slate-50" />
+        ) : series.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-slate-400">
+            No room inventory breakdown for selected period
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={series} margin={{ top: 6, right: 10, left: -16, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+              <XAxis
+                dataKey="dateLabel"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                dy={6}
+                minTickGap={18}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                width={36}
+              />
+              <Tooltip
+                contentStyle={{ borderRadius: '10px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '12px' }}
+              />
+              <Bar dataKey="occupiedRooms" name="Occupied" stackId="rooms" fill="#2563EB" radius={[0, 0, 0, 0]} />
+              <Bar dataKey="availableRooms" name="Available" stackId="rooms" fill="#22C55E" radius={[0, 0, 0, 0]} />
+              <Bar dataKey="maintenanceRooms" name="Maintenance" stackId="rooms" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
     </div>
   )
 }
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 
-export function OccupancyForecastTab({ data, status, error, trendDays, onTrendDaysChange }: OccupancyForecastTabProps) {
+export function OccupancyForecastTab({
+  data,
+  status,
+  error,
+  losData,
+  losStatus,
+  managementData,
+  managementStatus,
+  trendDays,
+  onTrendDaysChange,
+}: OccupancyForecastTabProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* Error banner */}
@@ -523,14 +588,17 @@ export function OccupancyForecastTab({ data, status, error, trendDays, onTrendDa
         <OccupancyTrendChart data={data} trendDays={trendDays} onTrendDaysChange={onTrendDaysChange} />
       </div>
 
-      {/* Bottom 3-column row — ALOS/LOS/Booking stay dummy */}
-      <div className="flex gap-4 items-stretch">
-        <AlosChart />
-        <LosDistributionChart />
-        <BookingWindowChart />
+      {/* Avg. Length of Stay Trend + Occupied vs Available Rooms — live */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <LosTrendChart losData={losData} status={losStatus} trendDays={trendDays} />
+        <RoomCapacityBreakdownChart
+          managementData={managementData}
+          status={managementStatus}
+          trendDays={trendDays}
+        />
       </div>
 
-      <ExportRow />
+      <ReportExportActions />
     </div>
   )
 }

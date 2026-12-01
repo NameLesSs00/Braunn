@@ -1,8 +1,69 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
+import type { LocalReservation } from '../../models/LocalReservation'
 import { PmsReservation, PmsReservationDetails, PmsCheckInByDate, PmsInHouseReservation } from '../../models/PmsReservation'
 import * as api from '../../shared/apis/PmsReservation'
+import {
+  cancelLocalReservationThunk,
+  createLocalReservation,
+  editLocalReservation,
+  removeLocalReservation,
+} from '../localReservations/localReservationsSlice'
 
 type AsyncStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
+
+function mapLocalReservationToPms(res: LocalReservation): PmsReservation {
+  const raw = res as LocalReservation & Record<string, any>
+  const firstRoom = Array.isArray(raw.reservationRooms) ? raw.reservationRooms[0] : undefined
+  const guestName =
+    raw.guestName ||
+    raw.guest?.fullName ||
+    [raw.guest?.firstName, raw.guest?.lastName].filter(Boolean).join(' ')
+  const totalAmount =
+    typeof raw.totalAmount === 'number'
+      ? raw.totalAmount
+      : raw.finance?.grandTotal ?? raw.localFinance?.grandTotal ?? 0
+  const paidAmount =
+    typeof raw.paidAmount === 'number'
+      ? raw.paidAmount
+      : raw.finance?.paidAmount ?? raw.localFinance?.paidAmount ?? 0
+
+  return {
+    ...raw,
+    id: raw.id,
+    bookingReference: raw.bookingReference ?? null,
+    guestId: raw.guestId ?? raw.guest?.id,
+    guest: raw.guest,
+    guestName,
+    roomId: raw.roomId ?? firstRoom?.roomId,
+    roomNumber: raw.roomNumber ?? firstRoom?.roomNumber ?? null,
+    roomTypeId: raw.roomTypeId ?? firstRoom?.roomTypeId,
+    roomTypeName: raw.roomTypeName ?? firstRoom?.roomTypeName ?? '',
+    checkInDate: raw.checkInDate,
+    checkOutDate: raw.checkOutDate,
+    actualCheckOutDate: raw.actualCheckOutDate ?? null,
+    status: raw.status || 'Reserved',
+    bookingSource: raw.bookingSource ?? raw.channelSource ?? undefined,
+    sourceType: raw.sourceType ?? raw.channelSource ?? null,
+    channelName: raw.bookingSource ?? raw.channelName ?? raw.channelSource ?? null,
+    reservationType: raw.reservationType ?? 'Normal',
+    totalAmount,
+    paidAmount,
+    remainingAmount:
+      typeof raw.remainingAmount === 'number'
+        ? raw.remainingAmount
+        : raw.finance?.remainingBalance ?? Math.max(0, totalAmount - paidAmount),
+    currency: raw.currency ?? raw.finance?.currency ?? 'USD',
+  }
+}
+
+function upsertReservationRow(list: PmsReservation[], item: PmsReservation) {
+  const idx = list.findIndex((r) => r.id === item.id)
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...item }
+  } else {
+    list.unshift(item)
+  }
+}
 
 interface PmsState {
   reservations: PmsReservation[]
@@ -237,6 +298,13 @@ const pmsSlice = createSlice({
         if (idx >= 0) {
           state.reservations[idx] = action.payload
         }
+        const tableIdx = state.reservationsTableRows.findIndex((r) => r.id === action.payload.id)
+        if (tableIdx >= 0) {
+          state.reservationsTableRows[tableIdx] = {
+            ...state.reservationsTableRows[tableIdx],
+            ...action.payload,
+          }
+        }
       })
       .addCase(checkInPmsReservation.rejected, (state, action) => {
         state.checkInStatus = 'failed'
@@ -279,6 +347,29 @@ const pmsSlice = createSlice({
       .addCase(addPmsReservationService.rejected, (state, action) => {
         state.detailStatus = 'failed'
         state.error = (action.payload as string) || action.error.message || 'Unknown error'
+      })
+
+      .addCase(createLocalReservation.fulfilled, (state, action) => {
+        if (!action.payload?.id) return
+        const row = mapLocalReservationToPms(action.payload)
+        upsertReservationRow(state.reservationsTableRows, row)
+        upsertReservationRow(state.reservations, row)
+      })
+      .addCase(editLocalReservation.fulfilled, (state, action) => {
+        if (!action.payload?.updated?.id) return
+        const row = mapLocalReservationToPms(action.payload.updated)
+        upsertReservationRow(state.reservationsTableRows, row)
+        upsertReservationRow(state.reservations, row)
+      })
+      .addCase(cancelLocalReservationThunk.fulfilled, (state, action) => {
+        if (!action.payload?.id) return
+        const row = mapLocalReservationToPms(action.payload)
+        upsertReservationRow(state.reservationsTableRows, row)
+        upsertReservationRow(state.reservations, row)
+      })
+      .addCase(removeLocalReservation.fulfilled, (state, action) => {
+        state.reservationsTableRows = state.reservationsTableRows.filter((r) => r.id !== action.payload)
+        state.reservations = state.reservations.filter((r) => r.id !== action.payload)
       })
   },
 })

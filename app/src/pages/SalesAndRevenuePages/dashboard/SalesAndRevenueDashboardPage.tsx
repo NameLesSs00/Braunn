@@ -8,6 +8,7 @@ import { RateCalendarPage } from '../../salesRevenue/RateCalendarPage'
 import { RoomTypesPage } from '../../salesRevenue/RoomTypesPage'
 import { PricingPage } from '../../salesRevenue/PricingPage'
 import { CorporateAccountPage } from '../../salesRevenue/CorporateAccountPage'
+import { CorporateContractDetailsPage } from '../../salesRevenue/CorporateContractDetailsPage'
 import { GroupContractsPage } from '../../salesRevenue/GroupContractsPage'
 import { ProductionReportPage } from '../../salesRevenue/ProductionReportPage'
 import { DiscountsPage } from '../../salesRevenue/DiscountsPage'
@@ -20,6 +21,7 @@ function ActivePage() {
   if (pathname === routes.salesAndRevenue.pricing) return <PricingPage />
   if (pathname === routes.salesAndRevenue.discounts) return <DiscountsPage />
   if (pathname === routes.salesAndRevenue.corporateAccount) return <CorporateAccountPage />
+  if (pathname === routes.salesAndRevenue.corporateContractDetails) return <CorporateContractDetailsPage />
   if (pathname === routes.salesAndRevenue.groupContracts) return <GroupContractsPage />
   if (pathname === routes.salesAndRevenue.productionReport) return <ProductionReportPage />
 

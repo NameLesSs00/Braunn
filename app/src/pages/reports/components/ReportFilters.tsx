@@ -89,9 +89,11 @@ export function ReportFilters({
         <AppDatePicker
           value={dateFrom}
           onChange={(val) => setDateFrom(val)}
+          max={dateTo || undefined}
           label="From"
-          allowClear={true}
+          allowClear={false}
           size="sm"
+          className="w-full"
         />
       </div>
 
@@ -101,9 +103,11 @@ export function ReportFilters({
         <AppDatePicker
           value={dateTo}
           onChange={(val) => setDateTo(val)}
+          min={dateFrom || undefined}
           label="To"
-          allowClear={true}
+          allowClear={false}
           size="sm"
+          className="w-full"
         />
       </div>
 

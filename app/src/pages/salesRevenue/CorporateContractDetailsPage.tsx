@@ -176,6 +176,9 @@ export function CorporateContractDetailsPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
+  const backToAccountHref = location.pathname.startsWith(routes.salesAndRevenue.root)
+    ? routes.salesAndRevenue.corporateAccount
+    : routes.salesRevenue.corporateAccount
   const navigationState = location.state as ContractDetailsLocationState | null
   const contractId = navigationState?.contractId
 
@@ -447,7 +450,7 @@ export function CorporateContractDetailsPage() {
     return (
       <div className="p-8 text-center">
         <p className="mb-4 text-sm font-semibold text-slate-500">Open a contract from the corporate account list to view its details.</p>
-        <button onClick={() => navigate(routes.salesRevenue.corporateAccount)} className="rounded-lg bg-[#004bb4] px-4 py-2 text-sm font-semibold text-white">
+        <button onClick={() => navigate(backToAccountHref)} className="rounded-lg bg-[#004bb4] px-4 py-2 text-sm font-semibold text-white">
           Back to Corporate Accounts
         </button>
       </div>
@@ -462,7 +465,7 @@ export function CorporateContractDetailsPage() {
     return (
       <div className="p-8 text-center">
         <p className="mb-4 text-sm font-semibold text-slate-500">{contractError || 'Contract not found.'}</p>
-        <button onClick={() => navigate(routes.salesRevenue.corporateAccount)} className="rounded-lg bg-[#004bb4] px-4 py-2 text-sm font-semibold text-white">
+        <button onClick={() => navigate(backToAccountHref)} className="rounded-lg bg-[#004bb4] px-4 py-2 text-sm font-semibold text-white">
           Back to Corporate Accounts
         </button>
       </div>
@@ -470,7 +473,6 @@ export function CorporateContractDetailsPage() {
   }
 
   const statusText = activeContract.status ?? activeContract.contractStatus ?? '---'
-  const backToAccountHref = routes.salesRevenue.corporateAccount
 
   return (
     <div className="space-y-6 pb-10">
