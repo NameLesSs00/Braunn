@@ -1,9 +1,11 @@
 import { ReactNode } from 'react'
 import { AccountingSidebar } from './AccountingSidebar'
 import { GenericModuleHeader } from '../components/GenericModuleHeader'
+import { AccountingTranslationBoundary } from '../../../pages/AccountingPages/components/AccountingTranslationBoundary'
 
 export function AccountingLayout({ children }: { children: ReactNode }) {
   return (
+    <AccountingTranslationBoundary>
     <div className="flex h-screen w-full bg-[#f8f9fc] overflow-hidden">
       <div className="flex-shrink-0 bg-white">
         <AccountingSidebar />
@@ -17,5 +19,6 @@ export function AccountingLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
     </div>
+    </AccountingTranslationBoundary>
   )
 }

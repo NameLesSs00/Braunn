@@ -49,3 +49,11 @@ The **Restaurant & POS (Point of Sale)** module provides a multi-role hospitalit
   - `restaurantCouponsApi.ts` (`basePath: 'restaurant/coupons'`): CRUD + `GET /by-meal/${mealId}`.
   - `restaurantInventoryApi.ts` (`basePath: 'restaurant/inventory'`): `GET /`, `GET /${id}`, `GET /transactions`, `GET /transactions/${id}`.
   - `restaurantMaterialRequestsApi.ts` (`basePath: 'restaurant/material-requests'`): `POST /`, `GET /`, `GET /${id}`, `PUT /${id}`, `POST /${id}/cancel`.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Added German restaurant POS copy for pagination, order totals, meals, staff names, and inventory follow-up labels. Menu and backend values remain unchanged.
+
+- **[2026-12-04]**: Extended the Restaurant/POS German dictionary with operational UI text for restaurant inventory, material requirements, warehouse management, restaurant locations, stock history, coupons, table labels, and POS transaction actions. User-facing labels are localized while example dates, items, and other sample data remain unchanged.
+- **[2026-12-04] German locale polish**: Corrected legacy ASCII substitutions and refined the German wording for POS conversion, meal, coupon, and sales-endpoint messages in `pages/POSPages/restaurant/locales/de.ts`.

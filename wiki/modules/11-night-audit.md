@@ -3,6 +3,8 @@
 ## 1. Overview & Business Purpose
 The **Night Audit** subsystem is a standalone operational module launched from the **Select System** hub (`/systems`). It orchestrates the hotel's end-of-day financial and operational rollover against the ASP.NET Core PMS backend: starting/validating/completing the daily Night Audit, reconciling and closing open cashier shifts (required hard gate before audit completion), resolving front office pre-audit exceptions (overdue departures, unsettled in-house balances, pending & unassigned arrivals), simulating and processing No-Shows, releasing expired corporate allotments, and reviewing/exporting the Daily Trial Balance (`.xlsx`) and Property AR Aging Rollup.
 
+German localization uses the term **Tagesabschluss** for Night Audit and provides de-DE status, checklist, reconciliation, and No-Show copy without translating IDs, API values, or audit codes.
+
 ---
 
 ## 2. File Map
@@ -17,6 +19,12 @@ The **Night Audit** subsystem is a standalone operational module launched from t
 | **Redux Slice** | [nightAuditSlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/nightAudit/nightAuditSlice.ts) (`nightAudit` in `store.ts`) |
 | **API Modules** | [nightAuditApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/nightAuditApi.ts), [CashierShift.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/CashierShift.ts) |
 | **Models** | [NightAudit.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/NightAudit.ts), [CashierShift.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/CashierShift.ts), [BusinessDate.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/BusinessDate.ts) |
+
+**Localization**: `pages/nightAudit/locales/de.ts` is registered as the `nightAudit` i18next namespace and provides the German terminology used by `NightAuditTranslationBoundary`, including the current dashboard, audit-history, cashier-reconciliation, and completion-flow messages.
+
+**2026-12-04 follow-up**: Expanded the dictionary for shift cash reconciliation, No-Show eligibility and processing, corporate allotment release, pre-audit exceptions, completion overrides, and daily trial-balance / AR-aging reports. The operational terms retain the established `Tagesabschluss`, `Geschäftstag`, and `Kassenschublade` terminology.
+
+**2026-12-04 checklist follow-up**: Added German guidance for backend validation, cashier and AR-aging status, readiness checks, corporate allotment release, and business-date rollover. Audit references and backend meanings remain unchanged.
 
 ---
 

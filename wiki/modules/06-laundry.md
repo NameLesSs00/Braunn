@@ -40,3 +40,11 @@ The **Laundry** module manages hotel laundry operations: daily laundry overview 
   - `getLaundryIssues`, `getLaundryIssueById`, `createLaundryIssue`, `updateLaundryIssue`, `deleteLaundryIssue`.
 - **Laundry Purchases (`laundryPurchasesApi.ts`, basePath: `'laundry/purchases'`)**:
   - `getLaundryPurchases`, `getLaundryPurchaseById`, `createLaundryPurchase`, `updateLaundryPurchase`, `deleteLaundryPurchase`, `changeLaundryPurchaseStatus`.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Localized remaining laundry purchase and inventory copy in de-DE, while preserving supplier names, identifiers, codes, and stock values.
+
+- **[2026-12-04]**: Completed German Laundry display fragments for stock, totals, requisition counts, and pagination. The remaining audit matches in this module are mock consumable names, dates, and identifiers.
+- **[2026-12-04] Laundry purchase and inventory localization**: Added professional German text for laundry inventory, item selection, stock status, purchase requisitions, delivery dates, approvals, workflow progress, and empty/loading states. Removed one duplicate locale key detected by linting; application behavior remains unchanged.

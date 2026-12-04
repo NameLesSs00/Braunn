@@ -47,3 +47,13 @@ The **Maintenance** module coordinates property engineering, repair requests, wo
 - **Notifications & Real-Time SignalR**:
   - `notificationsApi.ts`: `getNotifications`, `getNotificationById`.
   - `signalRService`: Listens for `PreventiveMaintenanceRequestCreated`, `PreventiveMaintenanceNotification`, and `MaintenanceRequestCreated` on `/api/hubs/notifications`.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Expanded German maintenance copy for elevator incidents, fixture faults, TV faults, door-lock issues, and maintenance placeholder guidance.
+- **[2026-12-04]**: Added German maintenance copy for work-order summaries, equipment issues, repair descriptions, requisitions, and image-operation feedback.
+
+- **[2026-12-04]**: Expanded German maintenance UI coverage for asset attention and reassignment warnings, purchase-requisition guidance, stock indicators, loading states, and list navigation. Sample work-order and asset records remain unchanged.
+- **[2026-12-04] Maintenance purchase and inventory localization**: Added professional German translations for maintenance purchase requirements, spare-part selection, deliveries, approval workflows, status feedback, preventive plans, inventory limits, and related empty/loading states. Consolidated duplicate locale entries found by linting; no workflow or API behavior changed.
+- **[2026-12-04] German locale polish**: Replaced legacy ASCII substitutions in `pages/maintenance/locales/de.ts` with correct German umlauts and refined form/action wording. No application behavior changed.

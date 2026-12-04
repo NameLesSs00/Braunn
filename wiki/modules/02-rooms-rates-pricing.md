@@ -52,3 +52,13 @@ The **Rooms, Rates & Pricing** module manages the property's physical inventory 
   - `AdditionalServices.ts` (`basePath: 'additional-services'`): `getAdditionalServices`, `getAdditionalServiceById`, `createAdditionalService`, `updateAdditionalService`, `deleteAdditionalService`.
 - **Reservation Policies (`reservationPoliciesApi.ts`, basePath: `'admin/reservation-policies'`)**:
   - `getReservationPolicies`, `getReservationPolicyById`, plus dedicated `create*` and `update*` functions for `CancellationPolicy`, `EarlyCheckoutPolicy`, `LateCheckoutPolicy`, `ExtendStayPolicy`, and `RoomChangePolicy`.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Added German PMS copy for sales and rate follow-up labels, including occupancy, room pricing, pricing-period examples, and room-type guidance. No pricing logic or API values changed.
+
+- **[2026-12-04]**: Completed remaining German UI copy for rate and pricing workflows, including occupancy, base and children pricing, bulk editing, room-type actions, seasonal labels, and rate-calendar week selectors. Currency codes and sample values remain unchanged.
+
+- **[2026-12-04]**: Added German copy for rate configuration, OTA rate publishing, package-version validation, room-type management, rate calendars, pricing overrides, and reservation policy feedback. Codes, currencies, and other operational values remain unchanged.
+- **[2026-12-04]**: Expanded German operational copy for room types, rates, pricing overrides, packages, and pricing validation. This includes rate-plan loading and empty states, bulk price changes, inventory availability, child-pricing messages, and policy terminology; no API contract or pricing behavior changed.

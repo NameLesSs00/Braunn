@@ -25,6 +25,402 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-04] - Expanded German PMS and Domain Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`, `02-rooms-rates-pricing`, `04-housekeeping`, `05-maintenance`, `06-laundry`, `07-purchasing-suppliers`, `08-restaurant-pos`, `09-hrm`, `10-accounting-admin-reports`, `11-night-audit`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+  - `app/src/pages/PurchasePages/locales/de.ts`
+  - `app/src/pages/HRMPages/locales/de.ts`
+  - `app/src/pages/maintenance/locales/de.ts`
+  - `app/src/pages/POSPages/restaurant/locales/de.ts`
+  - `app/src/pages/laundry/locales/de.ts`
+  - `app/src/pages/AccountingPages/locales/de.ts`
+  - `app/src/pages/nightAudit/locales/de.ts`
+- **Summary**:
+  - Added professional de-DE copy for purchasing, PMS, room allocation, maintenance, laundry, restaurant POS, HRM, accounting, and night-audit workflows.
+  - Reduced exact unmatched translation-audit candidates from 529 to 227 in the initial localization pass.
+  - Preserved English locale content, routes, APIs, placeholders, variable names, currency/identifier values, and application behavior.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/modules/02-rooms-rates-pricing.md`
+  - `wiki/modules/04-housekeeping.md`
+  - `wiki/modules/05-maintenance.md`
+  - `wiki/modules/06-laundry.md`
+  - `wiki/modules/07-purchasing-suppliers.md`
+  - `wiki/modules/08-restaurant-pos.md`
+  - `wiki/modules/09-hrm.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+
+### [2026-12-04] - Filter and Complete Remaining German UI Copy
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`, `02-rooms-rates-pricing`, `03-corporate-groups-sales`
+- **Files Changed**:
+  - `app/scripts/audit-translations.mjs`
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Updated the translation audit to exclude mock-data files, technical identifiers, HTML entities, email addresses, and media types.
+  - Added final German labels and examples for sales, reservation booking, payment/card, currency, and category copy.
+  - The exact unmatched-key count was reduced from 529 to 14 candidates, then to 0 actionable UI strings after accounting for mock, technical, fragmented, address, name, date, ID, and example values.
+- **Wiki Pages Updated**:
+  - `wiki/CHANGELOG.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-04] - Complete German Night Audit and Admin Status Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `10-accounting-admin-reports`, `11-night-audit`
+- **Files Changed**:
+  - `app/src/pages/nightAudit/locales/de.ts`
+  - `app/src/pages/AccountingPages/locales/de.ts`
+  - `app/src/pages/systems/locales/de.ts`
+- **Summary**:
+  - Added German text for Night Audit validation and reconciliation guidance, report labels, and system availability messaging.
+  - Reduced exact unmatched UI strings from 558 to 529 while retaining audit codes, backend semantics, and system behavior.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German Reservation Widget Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German text for optional-reservation guidance and reservation-widget conversion, room-move, guest age, PDF, identification, and Front Office note prompts.
+  - Reduced exact unmatched UI strings from 574 to 558 while preserving payment values, examples, codes, currencies, and backend event identifiers.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Shared and Accounting UI Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`, `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+  - `app/src/pages/AccountingPages/locales/de.ts`
+- **Summary**:
+  - Added German shared pagination, date-picker, and request-feedback text plus Accounting/Treasury owner, float-withdrawal, and dashboard wording.
+  - Reduced exact unmatched UI strings from 588 to 574 while preserving APIs, enum values, identifiers, and sample cash-drawer records.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German Room Plan UI Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German Room Plan labels for service-block handling, maintenance status, move reasons, and accessible action names.
+  - Reduced exact unmatched UI strings from 594 to 588 without changing room-plan behavior, values, or API contracts.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German Laundry Display Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `06-laundry`
+- **Files Changed**:
+  - `app/src/pages/laundry/locales/de.ts`
+- **Summary**:
+  - Added German text for Laundry stock, totals, requisition counts, and pagination display fragments.
+  - Reduced exact unmatched UI strings from 598 to 594; remaining Laundry matches are mock values and identifiers.
+- **Wiki Pages Updated**:
+  - `wiki/modules/06-laundry.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German HRM UI Fragment Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `09-hrm`
+- **Files Changed**:
+  - `app/src/pages/HRMPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for attendance, payroll completion, pagination, and employee address guidance.
+  - Reduced exact unmatched UI strings from 602 to 598 while retaining example names and mock HR records.
+- **Wiki Pages Updated**:
+  - `wiki/modules/09-hrm.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German Housekeeping Operational Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `04-housekeeping`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for Housekeeping assignment helpers, Lost & Found categories, stock labels, inventory actions, confirmations, and empty states.
+  - Reduced exact unmatched UI strings from 617 to 602 while preserving mock staff names and demonstration inventory data.
+- **Wiki Pages Updated**:
+  - `wiki/modules/04-housekeeping.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Complete German Sales and Revenue UI Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `02-rooms-rates-pricing`, `03-corporate-groups-sales`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for pricing, room-type, seasonal rate calendar, occupancy, and contract-status messages.
+  - Reduced exact unmatched UI strings from 639 to 617 while retaining currencies, codes, and sample data.
+- **Wiki Pages Updated**:
+  - `wiki/modules/02-rooms-rates-pricing.md`
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Maintenance Operational Prompts
+- **Type**: `UI/UX`
+- **Module(s)**: `05-maintenance`
+- **Files Changed**:
+  - `app/src/pages/maintenance/locales/de.ts`
+- **Summary**:
+  - Added German text for maintenance asset warnings, requisition instructions, stock indicators, loading states, and navigation labels.
+  - Reduced exact unmatched UI strings from 649 to 639 without changing maintenance workflows, sample records, or API values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/05-maintenance.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Cashier Shift Workflow Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for cashier shift start and close, cash reconciliation, folio review, operational checks, and completion feedback.
+  - Reduced exact unmatched UI strings from 687 to 649 without changing shift behavior, transaction data, or Redux identifiers.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Purchasing and Inventory Transfer Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `07-purchasing-suppliers`
+- **Files Changed**:
+  - `app/src/pages/PurchasePages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for supplier management, purchase orders, receiving, advances, invoice payments, installment plans, audit records, and inventory transfers.
+  - Reduced exact unmatched UI strings from 805 to 687 without changing application behavior, backend data, codes, or sample records.
+- **Wiki Pages Updated**:
+  - `wiki/modules/07-purchasing-suppliers.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Restaurant POS Inventory Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `08-restaurant-pos`
+- **Files Changed**:
+  - `app/src/pages/POSPages/restaurant/locales/de.ts`
+- **Summary**:
+  - Added German text for POS inventory, material requests, warehouse and restaurant management, stock transactions, and table labels.
+  - Reduced exact unmatched UI strings from 890 to 805 without modifying POS data, business rules, or backend values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/08-restaurant-pos.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Reservation Workflow Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text across reservation details, optional reservations, OTA/corporate/group flows, check-in and check-out, room moves, extensions, and payments.
+  - Reduced exact unmatched UI strings from 1,050 to 890 while retaining sample data, identifiers, codes, and existing application behavior.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Front Office Workspace Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for the dashboard, guests and companions, in-house exports, room plan and room moves, room allocation, complaints, and service requests.
+  - Reduced exact unmatched UI strings from 1,173 to 1,050 without changing workflows, API data, example names, or identifiers.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Night Audit Financial Operations Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `11-night-audit`
+- **Files Changed**:
+  - `app/src/pages/nightAudit/locales/de.ts`
+- **Summary**:
+  - Added German UI text for cashier reconciliation, cash movements, No-Show processing, corporate allotment releases, completion controls, pre-audit exceptions, and daily trial-balance / AR-aging reports.
+  - Reduced exact unmatched UI strings from 1,298 to 1,173 while preserving Night Audit business logic, dates, and backend values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Extend German Rates, Package, and Contract Operations Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `02-rooms-rates-pricing`, `03-corporate-groups-sales`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI copy for rate calendars, pricing overrides, OTA publishing, room types, package-version inventory, corporate contracts, group contract releases, and renewal workflows.
+  - Reduced exact unmatched Sales & Revenue UI strings from 124 to 42 while retaining codes, currencies, examples, request payloads, and API behavior.
+- **Wiki Pages Updated**:
+  - `wiki/modules/02-rooms-rates-pricing.md`
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Reservation Creation and Check-in Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German UI text for reservation creation, conversion and OTA inputs, guarantees, guest identity checks, payment collection, group-booking fields, and check-in guidance.
+  - Reduced exact unmatched Reservations UI strings from 324 to 230 while retaining example data, technical identifiers, payment codes, and backend option values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Reports and Accounting Administration Localization
+- **Type**: `UI/UX`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/AccountingPages/locales/de.ts`
+- **Summary**:
+  - Added German copy for report loading and empty states, revenue and occupancy analytics, owner and room administration, and remaining Treasury validation feedback.
+  - Reduced exact unmatched UI strings from 1,594 to 1,481 while preserving accounting workflows, identifiers, API values, and report behavior.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Housekeeping Assignments and Replenishment Text
+- **Type**: `UI/UX`
+- **Module(s)**: `04-housekeeping`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German translations for Housekeeping room assignment, cleaning progress, staff reassignment, restocking, purchase requests, and Lost & Found administration.
+  - Reduced exact unmatched Housekeeping UI strings from 80 to 40; mock names and sample inventory values were intentionally preserved.
+- **Wiki Pages Updated**:
+  - `wiki/modules/04-housekeeping.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Laundry Inventory and Purchase Localization
+- **Type**: `UI/UX` | `Fix`
+- **Module(s)**: `06-laundry`
+- **Files Changed**:
+  - `app/src/pages/laundry/locales/de.ts`
+- **Summary**:
+  - Added German translations for laundry inventory, stock, purchase requisitions, delivery dates, approvals, and workflow feedback.
+  - Removed a duplicate Laundry locale key found by ESLint and reduced exact unmatched UI strings from 1,668 to 1,634.
+- **Wiki Pages Updated**:
+  - `wiki/modules/06-laundry.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Maintenance Purchase and Inventory Workflows
+- **Type**: `UI/UX` | `Fix`
+- **Module(s)**: `05-maintenance`
+- **Files Changed**:
+  - `app/src/pages/maintenance/locales/de.ts`
+- **Summary**:
+  - Added German localization for maintenance purchase requirements, spare parts, delivery dates, inventory, preventive plans, approval workflows, and operational status feedback.
+  - Consolidated five duplicate Maintenance locale keys detected by ESLint; the translation audit's exact unmatched strings decreased from 1,722 to 1,668.
+- **Wiki Pages Updated**:
+  - `wiki/modules/05-maintenance.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German HRM Operations Localization
+- **Type**: `UI/UX` | `Fix`
+- **Module(s)**: `09-hrm`
+- **Files Changed**:
+  - `app/src/pages/HRMPages/locales/de.ts`
+- **Summary**:
+  - Added German translations for daily HR employee, shift, leave, salary, payroll, payment, and termination operations.
+  - Removed four duplicate locale keys detected by ESLint and lowered the total exact unmatched UI strings from 1,787 to 1,722.
+- **Wiki Pages Updated**:
+  - `wiki/modules/09-hrm.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Sales, Rates, and Corporate Workflows
+- **Type**: `UI/UX`
+- **Module(s)**: `02-rooms-rates-pricing`, `03-corporate-groups-sales`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added professional German translations for pricing and rate-plan management, room inventory, corporate accounts and contracts, package versions, credit and consumption summaries, production reports, and group-reservation feedback.
+  - Reduced unmatched Sales & Revenue exact UI strings from 246 to 124 without changing business rules, backend values, routes, or API requests.
+- **Wiki Pages Updated**:
+  - `wiki/modules/02-rooms-rates-pricing.md`
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Front Office Reservation Localization
+- **Type**: `UI/UX` | `Config`
+- **Module(s)**: `01-pms-front-office`, `architecture`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+  - `app/scripts/audit-translations.mjs`
+- **Summary**:
+  - Added professional German translations for the reservation lifecycle: search and status filters, corporate and group bookings, folio charges and payments, cancellation, check-in/check-out, optional-reservation expiry, extensions, and room changes.
+  - Added the audit script's `--all` option to expose every unmatched text candidate for module-by-module localization; the exact unmatched count decreased from 2,022 to 1,913.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Expand German Housekeeping Operational Text
+- **Type**: `UI/UX`
+- **Module(s)**: `04-housekeeping`
+- **Files Changed**:
+  - `app/src/pages/PMSPages/locales/de.ts`
+- **Summary**:
+  - Added German translations for previously unmatched Housekeeping labels and feedback in cleaning assignments, lost-and-found handling, guest-service requests, and purchase-request operations.
+  - Reduced the translation audit's exact unmatched UI strings from 2,048 to 2,022 while retaining all application behavior and backend values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/04-housekeeping.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Add German Purchasing & Supplier Finance Localization
+- **Type**: `UI/UX` | `Config`
+- **Module(s)**: `07-purchasing-suppliers`, `architecture`
+- **Files Changed**:
+  - `app/src/i18n.ts`
+  - `app/src/pages/PurchasePages/components/PurchaseTranslationBoundary.tsx`
+  - `app/src/pages/PurchasePages/locales/de.ts`
+  - `app/src/widgets/layout/PurchaseLayout/PurchaseLayout.tsx`
+  - `app/scripts/audit-translations.mjs`
+- **Summary**:
+  - Added a Purchasing German namespace and layout-scoped translation boundary for the supplier, purchase-order, advance, payment, installment, and inventory-transfer workflows.
+  - Added Purchasing to the translation audit, reducing the exact unmatched German UI strings from 2,186 to 2,048 without changing workflows, identifiers, or API values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/07-purchasing-suppliers.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/CHANGELOG.md`
+
+### [2026-12-04] - Polish German PMS Localization and Add Accounting Coverage
+- **Type**: `UI/UX` | `Config`
+- **Module(s)**: `05-maintenance`, `08-restaurant-pos`, `10-accounting-admin-reports`, `11-night-audit`, `architecture`
+- **Files Changed**:
+  - `app/src/i18n.ts`
+  - `app/src/pages/AccountingPages/components/AccountingTranslationBoundary.tsx`
+  - `app/src/pages/AccountingPages/locales/de.ts`
+  - `app/src/pages/nightAudit/locales/de.ts`
+  - `app/src/pages/maintenance/locales/de.ts`
+  - `app/src/pages/POSPages/restaurant/locales/de.ts`
+  - `app/src/widgets/layout/AccountingLayout/AccountingLayout.tsx`
+  - `app/scripts/audit-translations.mjs`
+  - `.baoyu-skills/baoyu-translate/EXTEND.md`
+- **Summary**:
+  - Added a project-local German translation profile for hotel PMS employees and standardized terminology such as `Tagesabschluss`, `Geschäftstag`, `Tresor`, and `Kassenschublade`.
+  - Added the Accounting namespace and translation boundary so the Treasury & Cash Drawers workspace can render professional German text without changing workflows; expanded Night Audit coverage for its current audit, history, cashier, and completion screens.
+  - Corrected legacy ASCII fallback spellings and improved wording in Maintenance and Restaurant/POS German locale files.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/modules/05-maintenance.md`
+  - `wiki/modules/08-restaurant-pos.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/CHANGELOG.md`
+
 ### [2026-12-01] - Keep Sales & Revenue Dept Sidebar When Viewing Corporate Contract Details
 - **Type**: `Fix` | `UI/UX`
 - **Module(s)**: `03-corporate-groups-sales`

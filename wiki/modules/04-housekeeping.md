@@ -45,3 +45,20 @@ The **Housekeeping (HK)** module manages room cleanliness statuses, daily cleani
   - `getHkmPurchases`, `getHkmPurchaseById`, `createHkmPurchase`, `updateHkmPurchase`, `deleteHkmPurchase`, `updateHkmPurchaseStatus`, `markPurchaseAsReceived`.
 - **Lost & Found (`lostAndFoundApi.ts`, basePath: `'lost-found'` & `lostFoundCategoriesApi.ts`, basePath: `'lost-found-categories'`)**:
   - `getLostAndFound`, `createLostAndFound`, `getLostAndFoundById`, `updateLostAndFound`, `deleteLostAndFound`, `claimLostItem(id, employeeId)`, `claimFoundItem(id, guestId)`, plus category CRUD.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Expanded German Housekeeping copy for inventory, requisitions, lost-and-found categories, assignment details, and status feedback. Operational values and mock identifiers remain unchanged.
+
+- **[2026-12-04]**: Completed remaining German Housekeeping operational copy for cleaning-task assignment helpers, Lost & Found categories, stock labels, inventory actions, confirmation text, and empty states. Demonstration staff names and mock inventory remain unchanged.
+
+### [2026-12-04] Housekeeping German localization expansion
+
+- Expanded the German text available to the existing `HKTranslationBoundary` for room-cleaning assignments, lost-and-found records, guest-service requests, and purchase requests.
+- Preserved route paths, internal status values, API contracts, and Housekeeping workflows; only visible English labels and messages are localized.
+
+### [2026-12-04] Housekeeping assignment and replenishment follow-up
+
+- Added German wording for room assignment feedback, cleaning progress, staff reassignment, stock replenishment, purchase-request editing, search, and Lost & Found category administration.
+- Exact unmatched Housekeeping UI text decreased from 80 to 40; mock names and sample inventory values remain intentionally untouched.

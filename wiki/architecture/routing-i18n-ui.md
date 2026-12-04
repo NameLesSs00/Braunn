@@ -38,11 +38,12 @@ All authenticated routes are wrapped in [AuthGuard.tsx](file:///c:/Users/VIP/Des
 
 Braun supports full **English (`en`)** and **German (`de`)** localization through two complementary mechanisms:
 1. **`i18next` & Namespace Dictionaries**:
-   - Configured in `app/src/i18n.ts` and domain `locales/de.ts` files (e.g., `HRMPages/locales/de.ts`, `laundry/locales/de.ts`, `maintenance/locales/de.ts`, `PMSPages/locales/de.ts`, `POSPages/restaurant/locales/de.ts`, `systems/locales/de.ts`).
+   - Configured in `app/src/i18n.ts` and domain `locales/de.ts` files (including `AccountingPages/locales/de.ts`, `HRMPages/locales/de.ts`, `laundry/locales/de.ts`, `maintenance/locales/de.ts`, `nightAudit/locales/de.ts`, `PMSPages/locales/de.ts`, `POSPages/restaurant/locales/de.ts`, `PurchasePages/locales/de.ts`, and `systems/locales/de.ts`).
 2. **Translation Boundary Components & `appTranslation.ts`**:
    - Helper utilities in [appTranslation.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/appTranslation.ts) and [dateLocalization.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/lib/dateLocalization.ts) provide exact, case-insensitive, and pattern-based translation lookup.
-   - Domain boundary wrappers (`PMSTranslationBoundary`, `HKTranslationBoundary`, `HRMTranslationBoundary`, `LaundryTranslationBoundary`, `MaintenanceTranslationBoundary`, `PosTranslationBoundary`, `AuthTranslationBoundary`, `SystemTranslationBoundary`) ensure all rendered UI text and dynamic labels are localized consistently.
-   - Translation completeness can be audited via `npm run audit:translations` (`app/scripts/audit-translations.mjs`).
+   - Domain boundary wrappers (`AccountingTranslationBoundary`, `PMSTranslationBoundary`, `HKTranslationBoundary`, `HRMTranslationBoundary`, `LaundryTranslationBoundary`, `MaintenanceTranslationBoundary`, `PosTranslationBoundary`, `PurchaseTranslationBoundary`, `AuthTranslationBoundary`, `SystemTranslationBoundary`) ensure all rendered UI text and dynamic labels are localized consistently. `AccountingTranslationBoundary` wraps `AccountingLayout`, while `PurchaseTranslationBoundary` wraps `PurchaseLayout`, enabling their operational workspaces to use their respective German namespaces.
+   - Translation completeness can be audited via `npm run audit:translations` (`app/scripts/audit-translations.mjs`), which scans every registered German domain dictionary, including Accounting, Night Audit, and Purchasing. Add `-- --all` to list every unmatched candidate when prioritizing a domain. Shared pagination, date-picker, and generic request-feedback wording is also covered through the global `pms` dictionary.
+   - German copy is maintained in de-DE form for hotel/PMS staff, with consistent terminology for reservations, guests, rooms, Housekeeping, purchasing, cash drawers, and the Night Audit as the Tagesabschluss. Proper nouns, currencies, API values, codes, placeholders, JSX identifiers, and mock/demo values remain unchanged.
 
 ---
 

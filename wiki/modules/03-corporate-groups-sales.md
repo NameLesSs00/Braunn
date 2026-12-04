@@ -56,4 +56,8 @@ The **Corporate, Groups & Sales** module handles B2B hospitality commercial oper
 
 ## 5. Recent Changes
 
+- **[2026-12-04]**: Completed remaining German corporate and group-sales copy for contract status wording and stay occupancy labels; backend values, sample contacts, and identifiers remain unchanged.
+
+- **[2026-12-04]**: Added German text for corporate contract releases and package versions, generated inventory, group contract summaries, sales overviews, contract renewal, and related operational feedback.
+- **[2026-12-04]**: Expanded German text for corporate-account and contract workspaces, package versions, generated room inventory, credit and consumption summaries, production reporting, and group-reservation validation. The translations are tailored for hotel PMS employees and retain all domain values and request payloads.
 - **[2026-12-01]**: Fixed Sales & Revenue Dept sidebar switching to the PMS/Reservations sidebar when opening a corporate contract (`CorporateAccountDetails.tsx` now routes to `routes.salesAndRevenue.corporateContractDetails`, `SalesAndRevenueDashboardPage.tsx` renders `CorporateContractDetailsPage` for that route, and `CorporateContractDetailsPage.tsx` preserves `/sales-and-revenue` on back navigation).

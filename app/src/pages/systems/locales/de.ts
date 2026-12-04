@@ -34,6 +34,7 @@ export const systemsDe = {
 
     'Night Audit': 'Nachtaudit',
     'End-of-day rollover, cashier reconciliation, no-shows, and daily trial balance': 'Tagesabschluss, Kassenabstimmung, No-Shows und tägliche Rohbilanz',
+    'This module is available on contract.': 'Dieses Modul ist vertraglich verfügbar.',
   },
 } as const
 

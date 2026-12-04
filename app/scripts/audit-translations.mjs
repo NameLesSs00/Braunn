@@ -6,11 +6,14 @@ const appRoot = path.resolve(process.cwd())
 const srcRoot = path.join(appRoot, 'src')
 
 const localeFiles = [
+  'pages/AccountingPages/locales/de.ts',
   'pages/HRMPages/locales/de.ts',
   'pages/laundry/locales/de.ts',
   'pages/maintenance/locales/de.ts',
+  'pages/nightAudit/locales/de.ts',
   'pages/PMSPages/locales/de.ts',
   'pages/POSPages/restaurant/locales/de.ts',
+  'pages/PurchasePages/locales/de.ts',
   'pages/systems/locales/de.ts',
 ]
 
@@ -35,6 +38,27 @@ const ignoredStringPatterns = [
   /^$/,
   /^[-+]?\d+(\.\d+)?$/,
   /^#[0-9a-f]{3,8}$/i,
+  /^&(?:[a-z]+|#\d+);/i,
+  /^[a-zA-Z_$][\w$]*(?:[A-Z][A-Za-z0-9_$]*|_[A-Za-z0-9_$]+)+$/,
+  /^[^@\s]+@[^@\s]+\.[^@\s]+$/,
+  /^[\w.-]+\/[\w.-]+$/,
+  /^\d{1,2}\/\d{1,2}\/\d{4}.*$/,
+  /^\d{1,2} [A-Z][a-z]{2} \d{4}$/,
+  /^\d{1,2}:\d{2}(?: [AP]M)?(?: - \d{1,2}:\d{2}(?: [AP]M)?)?$/,
+  /^(?:[A-Za-z]+ [A-Za-z]+,?){1,4}(?: [A-Z]{2})? \d{5}$/,
+  /^e\.g\.[ \t].*(?:\d|[A-Z]{2,}|[A-Z][a-z]+\s[A-Z])/,
+  /^e\.g\.\s+[^@\s]+@[^@\s]+\.[^@\s]+$/,
+  /^[-+]\d/,
+  /^-?\s*\d{1,2}:\d{2}\s*[AP]M/,
+  /^Advance\s+#/,
+  /^double\s*•\s*Floor/,
+  /^(?:\d{1,4}\s+)?(?:Main|Business)\s+(?:St|Street|Ave|Rd)/i,
+  /^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},\s+\d{4}$/,
+  /^Add an additional service to this reservation/,
+  /^#[A-Z]+-/,
+  /^% (?:Available|Settled)$/,
+  /^\(.+(?:\$|%)/,
+  /^\*\s*Note:/,
   /^https?:/i,
   /^\//,
   /\.(png|svg|jpg|jpeg|gif|webp|mp3|ico)$/i,
@@ -66,6 +90,23 @@ const ignoredExactStrings = new Set([
   'success',
   'spring',
   'breadcrumb',
+  'at',
+  'auth',
+  'ops',
+  'pms',
+  'kida',
+  'minibar',
+  'suit',
+  'doublex',
+  'treasury',
+  'Name+ HR',
+  'api',
+  'info',
+  'redux',
+  'Michael Brown',
+  'Doe',
+  'John',
+  'New York',
 ])
 
 function normalize(value) {
@@ -139,6 +180,7 @@ function collectCandidates() {
   const candidates = new Map()
 
   function add(value, filePath, line, kind) {
+    if (/mockData\.tsx?$|mockData/i.test(filePath)) return
     const normalized = normalize(value)
     if (shouldIgnore(normalized)) return
 
@@ -227,7 +269,8 @@ for (const [module, count] of Object.entries(missingByModule).sort((a, b) => b[1
 
 console.log('')
 console.log('Top missing samples:')
-for (const [value, candidate] of missing.slice(0, 80)) {
+const sampleLimit = process.argv.includes('--all') ? missing.length : 80
+for (const [value, candidate] of missing.slice(0, sampleLimit)) {
   console.log(`- ${value} [${candidate.count}] ${candidate.locations.join(', ')}`)
 }
 

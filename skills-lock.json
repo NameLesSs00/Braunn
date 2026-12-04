@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "baoyu-translate": {
+      "commit": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "computedHash": "3d311b43d8dfc5da0c0af49cc5fdf94d302e683bc55bb40078479d1b5ea1eec6",
+      "skillPath": "skills/baoyu-translate/SKILL.md",
+      "source": "JimLiu/baoyu-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

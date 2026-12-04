@@ -51,3 +51,12 @@ The **Human Resources Management (HRM)** module oversees hotel workforce operati
 - **Payroll & Processing (`payrollApi.ts` & `payrollProcessingApi.ts`)**:
   - `generatePayroll`, `reviewPayroll`, `getPayrolls`, `getPayrollSnapshots`, `getPayrollSnapshotById`.
   - `processPayrolls`, `getProcessingRecords`, `getProcessingById`, `getProcessingByPayrollId`, `getProcessingBatch`.
+
+---
+
+## 5. Recent Changes
+- **[2026-12-04]**: Expanded German HRM copy for employee data, payroll and attendance review, departments, shifts, and selected-employee feedback. Names and technical fields remain source values.
+
+- **[2026-12-04]**: Completed remaining German HRM UI fragments for attendance, payroll completion wording, employee list pagination, and address input guidance. Example employee names and sample data remain unchanged.
+
+- **[2026-12-04]**: Expanded German HRM copy for employee validation, shift assignment and transfer, leave balances, payroll review and processing, payment-history details, salary changes, bonuses, and terminations. Consolidated duplicate HRM locale keys found by linting; behavior and API values are unchanged.
