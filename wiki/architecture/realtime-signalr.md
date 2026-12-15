@@ -14,7 +14,7 @@ This document explains the real-time WebSocket / SignalR layer implemented in [a
 
 - **Hub Endpoint Resolution (`getPossibleHubUrls`)**:
   1. Uses `import.meta.env.VITE_NOTIFICATION_HUB_URL` if configured in environment variables.
-  2. Defaults to `https://pms.premiumasp.net/api/hubs/notifications`.
+  2. Defaults to `https://brun-pms-backend.runasp.net/api/hubs/notifications`.
 - **JWT Bearer Token Injection**:
   - Uses `accessTokenFactory: () => getAccessToken() || ''` from [authUtils.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/utils/authUtils.ts).
   - If no access token is present when `startConnection()` is called, the connection attempt is skipped cleanly.

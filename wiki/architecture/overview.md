@@ -69,6 +69,6 @@ The root [package.json](file:///c:/Users/VIP/Desktop/work/Braun/package.json) pr
 ### Vercel Serverless API Proxy (`api/[...path].js`)
 In production on Vercel, the browser runs over HTTPS while communicating with `/api/*`.
 - [vercel.json](file:///c:/Users/VIP/Desktop/work/Braun/vercel.json) routes `/api/(.*)` to `/api/[...path].js?path=$1` and falls back all SPA routes to `/index.html`.
-- [api/[...path].js](file:///c:/Users/VIP/Desktop/work/Braun/api/%5B...path%5D.js) forwards requests to `BACKEND_BASE_URL` (defaults to `https://pms.premiumasp.net`).
+- [api/[...path].js](file:///c:/Users/VIP/Desktop/work/Braun/api/%5B...path%5D.js) forwards requests to `BACKEND_BASE_URL` (defaults to `https://brun-pms-backend.runasp.net`).
 - **Automatic `/api` Prefix Retry**: Because some backend ASP.NET controllers are mounted under `/api/<controller>` while others are mounted at root `/<controller>`, `getCandidatePaths(path)` in `api/[...path].js` first attempts the stripped path (`<cleanPath>`) and, if the upstream returns `404`, automatically retries once with `api/<cleanPath>`.
 - Adds `X-Proxy-Target` response header and permissive CORS headers (`Access-Control-Allow-Origin: *`).

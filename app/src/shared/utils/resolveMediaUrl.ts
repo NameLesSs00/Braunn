@@ -16,7 +16,7 @@ function getBackendOrigin(): string {
 
   if (apiBase) {
     try {
-      // e.g. "https://pms.premiumasp.net/api" → "https://pms.premiumasp.net"
+      // e.g. "https://brun-pms-backend.runasp.net/api" → "https://brun-pms-backend.runasp.net"
       const url = new URL(apiBase);
       return url.origin;
     } catch {
@@ -30,8 +30,7 @@ function getBackendOrigin(): string {
 
   // Last resort: in dev the Vite proxy target is the real backend
   // Return the backend base so relative paths resolve correctly
-  // return import.meta.env.DEV ? 'https://pms.premiumasp.net' : '';
-   return import.meta.env.DEV ? 'https://pmss.runasp.net' : '';
+   return import.meta.env.DEV ? 'https://brun-pms-backend.runasp.net' : '';
 }
 
 const BACKEND_ORIGIN = getBackendOrigin();

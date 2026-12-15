@@ -68,7 +68,7 @@ flowchart TB
     end
 
     subgraph Backend["Upstream ASP.NET Core PMS Backend"]
-        REST["REST Controllers (https://pms.premiumasp.net)"]
+        REST["REST Controllers (https://brun-pms-backend.runasp.net)"]
         Hub["SignalR NotificationHub (/api/hubs/notifications)"]
     end
 

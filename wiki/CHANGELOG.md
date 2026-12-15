@@ -25,6 +25,26 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-15] - Standardize the Braun Backend Host
+- **Type**: `Config`
+- **Module(s)**: `Architecture`, `SignalR`, `Shared API`
+- **Files Changed**:
+  - `api/[...path].js`
+  - `app/api/[...path].js`
+  - `app/vite.config.js`
+  - `app/src/services/signalr.service.ts`
+  - `app/src/shared/utils/resolveMediaUrl.ts`
+  - `app/src/shared/HRMshared/utils/imageUrl.ts`
+  - `app/src/pages/maintenance/MaintenanceRequestDetailsPage.tsx`
+- **Summary**:
+  - Replaced active backend and media host references with `https://brun-pms-backend.runasp.net`.
+  - Updated the Vite development proxy, Vercel serverless proxies, SignalR NotificationHub endpoint, and media URL resolvers.
+- **Wiki Pages Updated**:
+  - `wiki/README.md`
+  - `wiki/architecture/overview.md`
+  - `wiki/architecture/realtime-signalr.md`
+  - `wiki/CHANGELOG.md`
+
 ### [2026-12-04] - Expanded German PMS and Domain Localization
 - **Type**: `UI/UX`
 - **Module(s)**: `01-pms-front-office`, `02-rooms-rates-pricing`, `04-housekeeping`, `05-maintenance`, `06-laundry`, `07-purchasing-suppliers`, `08-restaurant-pos`, `09-hrm`, `10-accounting-admin-reports`, `11-night-audit`

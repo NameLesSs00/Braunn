@@ -27,7 +27,7 @@ class SignalRService {
     }
 
     return [
-      `https://pms.premiumasp.net/api/hubs/notifications`
+      `https://brun-pms-backend.runasp.net/api/hubs/notifications`
     ];
   }
 
