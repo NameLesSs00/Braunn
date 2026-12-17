@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, type MouseEventHandler } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '../../store/store'
 import { 
@@ -12,6 +12,8 @@ import {
   fetchManagementLos,
   fetchDailyCheckinsReport,
   fetchProductionReport,
+  fetchReservationsPeriodReport,
+  fetchDailyOccupancyReport,
 } from '../../features/reports/reportsSlice'
 import { fetchRoomTypes } from '../../features/roomTypes/roomTypesSlice'
 import { fetchRooms } from '../../features/rooms/roomsSlice'
@@ -26,6 +28,8 @@ import { OccupancyForecastTab } from './components/OccupancyForecastTab'
 import { PaceReportTab } from './components/PaceReportTab'
 import { ChannelPerformanceTab } from './components/ChannelPerformanceTab'
 import { CancellationTab } from './components/CancellationTab'
+import { ReservationsPeriodTab } from './components/ReservationsPeriodTab'
+import { DailyRevenueTab } from './components/DailyRevenueTab'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -77,6 +81,18 @@ function getDefaultDateRange(tab: string): { from: string; to: string } {
   }
 }
 
+function mapBookingTypeFilter(src: string): string | undefined {
+  if (!src) return undefined
+  if (src === 'Online') return 'OTA'
+  if (src === 'Corporate' || src === 'Direct' || src === 'Walk-in') return src
+  return undefined
+}
+
+function mapReservationSourceFilter(source: string): string | undefined {
+  if (!source) return undefined
+  return source === 'Online' ? 'OTA' : source
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function ReportsPage() {
@@ -118,6 +134,12 @@ export function ReportsPage() {
 
   const productionData = useSelector((s: RootState) => s.reports.productionReport.data)
   const productionStatus = useSelector((s: RootState) => s.reports.productionReport.status)
+  const reservationsPeriodData = useSelector((s: RootState) => s.reports.reservationsPeriod.data)
+  const reservationsPeriodStatus = useSelector((s: RootState) => s.reports.reservationsPeriod.status)
+  const reservationsPeriodError = useSelector((s: RootState) => s.reports.reservationsPeriod.error)
+  const dailyOccupancyData = useSelector((s: RootState) => s.reports.dailyOccupancy.data)
+  const dailyOccupancyStatus = useSelector((s: RootState) => s.reports.dailyOccupancy.status)
+  const dailyOccupancyError = useSelector((s: RootState) => s.reports.dailyOccupancy.error)
 
   const rooms = useSelector((s: RootState) => s.rooms.items)
   const roomsStatus = useSelector((s: RootState) => s.rooms.status)
@@ -127,6 +149,8 @@ export function ReportsPage() {
 
   // ── Tab ──
   const [activeTab, setActiveTab] = useState('kpi')
+  const [reservationsPage, setReservationsPage] = useState(1)
+  const [dailyOccupancyPage, setDailyOccupancyPage] = useState(1)
 
   // ── Filters — smart defaults per tab type until user customizes ──
   const [hasCustomDates, setHasCustomDates] = useState(false)
@@ -153,12 +177,16 @@ export function ReportsPage() {
     }
   }
 
-  const handleTabChange = (nextTab: string) => {
+  const handleTabChange: MouseEventHandler<HTMLButtonElement> = (event) => {
+    const nextTab = event.currentTarget.dataset.tabId
+    if (!nextTab) return
     if (!hasCustomDates) {
       const nextRange = getDefaultDateRange(nextTab)
       setDateFrom(nextRange.from)
       setDateTo(nextRange.to)
     }
+    if (nextTab === 'reservations') setReservationsPage(1)
+    if (nextTab === 'occupancy') setDailyOccupancyPage(1)
     setActiveTab(nextTab)
   }
 
@@ -172,13 +200,6 @@ export function ReportsPage() {
   }, [dispatch])
 
   // ── Fetch functions ──
-  const mapBookingTypeFilter = (src: string): string | undefined => {
-    if (!src) return undefined
-    if (src === 'Online') return 'OTA'
-    if (src === 'Corporate' || src === 'Direct' || src === 'Walk-in') return src
-    return undefined
-  }
-
   const getEffectiveRange = useCallback(
     (tab: string) => {
       const fallback = getDefaultDateRange(tab)
@@ -322,7 +343,34 @@ export function ReportsPage() {
     )
   }, [dispatch, getEffectiveRange, roomTypeId, reservationSource, trendDays])
 
-  // ── Auto-fetch when tab is activated or trendDays changes ──
+  const fetchReservations = useCallback((page: number) => {
+    const { startDate, endDate } = getEffectiveRange('reservations')
+    dispatch(
+      fetchReservationsPeriodReport({
+        fromDate: startDate,
+        toDate: endDate,
+        roomTypeId: roomTypeId || undefined,
+        sourceType: mapReservationSourceFilter(reservationSource),
+        page,
+        pageSize: 10,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId, reservationSource])
+
+  const fetchDailyOccupancy = useCallback((page: number) => {
+    const { startDate, endDate } = getEffectiveRange('occupancy')
+    dispatch(
+      fetchDailyOccupancyReport({
+        fromDate: startDate,
+        toDate: endDate,
+        roomTypeId: roomTypeId || undefined,
+        page,
+        pageSize: 10,
+      })
+    )
+  }, [dispatch, getEffectiveRange, roomTypeId])
+
+  // ── Auto-fetch when a report tab, trend range, or reservation page changes ──
   useEffect(() => {
     if (activeTab === 'kpi') fetchKpi()
     if (activeTab === 'revenue') fetchRevenue()
@@ -330,17 +378,29 @@ export function ReportsPage() {
     if (activeTab === 'pace') fetchPace()
     if (activeTab === 'channel') fetchChannel()
     if (activeTab === 'cancellation') fetchCancellation()
-  }, [activeTab, trendDays]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Note: intentionally only re-runs when tab/trendDays changes, not on general filter changes.
-  // Filters are applied explicitly via the "Apply Filters" button.
+    if (activeTab === 'reservations') fetchReservations(reservationsPage)
+  }, [activeTab, trendDays, reservationsPage]) // eslint-disable-line react-hooks/exhaustive-deps
+  // General filters are applied explicitly with the "Apply Filters" button.
+
+  useEffect(() => {
+    if (activeTab === 'occupancy') fetchDailyOccupancy(dailyOccupancyPage)
+  }, [activeTab, dailyOccupancyPage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleApplyFilters = () => {
     if (activeTab === 'kpi') fetchKpi()
     if (activeTab === 'revenue') fetchRevenue()
-    if (activeTab === 'occupancy') fetchOccupancy()
+    if (activeTab === 'occupancy') {
+      fetchOccupancy()
+      setDailyOccupancyPage(1)
+      fetchDailyOccupancy(1)
+    }
     if (activeTab === 'pace') fetchPace()
     if (activeTab === 'channel') fetchChannel()
     if (activeTab === 'cancellation') fetchCancellation()
+    if (activeTab === 'reservations') {
+      setReservationsPage(1)
+      fetchReservations(1)
+    }
   }
 
   return (
@@ -348,20 +408,21 @@ export function ReportsPage() {
       {/* Tabs Navigation */}
       <ReportTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
-      {/* Filters panel — shared across all tabs */}
-      <ReportFilters
-        dateFrom={dateFrom}
-        setDateFrom={handleDateFromChange}
-        dateTo={dateTo}
-        setDateTo={handleDateToChange}
-        roomTypeId={roomTypeId}
-        setRoomTypeId={setRoomTypeId}
-        reservationSource={reservationSource}
-        setReservationSource={setReservationSource}
-        roomTypes={roomTypes}
-        roomTypesLoading={roomTypesLoading}
-        onApply={handleApplyFilters}
-      />
+      {activeTab !== 'dailyRevenue' && (
+        <ReportFilters
+          dateFrom={dateFrom}
+          setDateFrom={handleDateFromChange}
+          dateTo={dateTo}
+          setDateTo={handleDateToChange}
+          roomTypeId={roomTypeId}
+          setRoomTypeId={setRoomTypeId}
+          reservationSource={reservationSource}
+          setReservationSource={setReservationSource}
+          roomTypes={roomTypes}
+          roomTypesLoading={roomTypesLoading}
+          onApply={handleApplyFilters}
+        />
+      )}
 
       {/* ── Tab 1: KPI Dashboard ── */}
       {activeTab === 'kpi' && (
@@ -411,6 +472,12 @@ export function ReportsPage() {
           losStatus={losStatus}
           managementData={managementData}
           managementStatus={managementStatus}
+          dailyOccupancyData={dailyOccupancyData}
+          dailyOccupancyStatus={dailyOccupancyStatus}
+          dailyOccupancyError={dailyOccupancyError}
+          dailyOccupancyPage={dailyOccupancyPage}
+          onDailyOccupancyPageChange={setDailyOccupancyPage}
+          onRetryDailyOccupancy={() => fetchDailyOccupancy(dailyOccupancyPage)}
           trendDays={trendDays}
           onTrendDaysChange={setTrendDays}
         />
@@ -447,8 +514,21 @@ export function ReportsPage() {
         />
       )}
 
+      {activeTab === 'reservations' && (
+        <ReservationsPeriodTab
+          data={reservationsPeriodData}
+          status={reservationsPeriodStatus}
+          error={reservationsPeriodError}
+          page={reservationsPage}
+          onPageChange={setReservationsPage}
+          onRetry={() => fetchReservations(reservationsPage)}
+        />
+      )}
+
+      {activeTab === 'dailyRevenue' && <DailyRevenueTab />}
+
       {/* ── Other tabs: placeholder ── */}
-      {!['kpi', 'revenue', 'occupancy', 'pace', 'channel', 'cancellation'].includes(activeTab) && (
+      {!['kpi', 'revenue', 'occupancy', 'pace', 'channel', 'cancellation', 'reservations', 'dailyRevenue'].includes(activeTab) && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-slate-400 text-[14px]">
           This report view is coming soon.
         </div>

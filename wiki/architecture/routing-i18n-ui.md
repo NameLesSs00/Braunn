@@ -14,7 +14,7 @@ Defined in [app/src/shared/lib/routes.ts](file:///c:/Users/VIP/Desktop/work/Brau
   - `germanRoutes`: Localized German paths (e.g., `/reservierungen`, `/wartung/uebersicht`, `/personalwesen/mitarbeiter`, `/restaurant-kasse/speisekarte`, `/haushaltsplan/uebersicht`, `/einkauf/uebersicht`, `/buchhaltung/eigentuemer`).
 - **Automatic Aliasing**:
   - `routes` resolves to the active language's route map, while `alternateRoutes` resolves to the other language.
-  - `App.tsx` generates `<Navigate to={to} replace />` redirect routes for all `alternateRoutes` across PMS, POS, Laundry, HRM, HK, and Maintenance so links or bookmarks in either language always resolve cleanly.
+  - `App.tsx` generates `<Navigate to={to} replace />` redirect routes for all `alternateRoutes` across PMS, POS, Laundry, HRM, HK, Maintenance, and Night Audit so links or bookmarks in either language always resolve cleanly.
 
 ---
 
@@ -31,6 +31,18 @@ All authenticated routes are wrapped in [AuthGuard.tsx](file:///c:/Users/VIP/Des
 | **HRMLayout** | `app/src/widgets/layout/HRMLayout/HRMLayout.tsx` | Human Resources (`/HRM/*`) |
 | **NightAuditLayout** | `app/src/widgets/layout/NightAuditLayout/NightAuditLayout.tsx` | Night Audit (`/night-audit/*`, German: `/nachtaudit/*`) |
 | **Self-Contained Module Layouts** | Inside `RestaurantPOSPage`, `PurchasePages`, `AccountingPages`, `SalesAndRevenuePages` | `/POS/*`, `/purchase/*`, `/accounting/*`, `/sales-and-revenue/*` |
+
+### Subsystem-Owned Reports
+
+Each subsystem should expose its own **Reports** tab inside its operational
+workspace rather than routing domain-specific reports into one monolithic
+global page. The `/reports` workspace remains the home for cross-functional
+analytics; reports for Guests, Night Audit, Treasury, Housekeeping,
+Maintenance, Purchasing, and Restaurant belong in their respective subsystem
+workspaces. Night Audit now exposes `/night-audit/reports` (German:
+`/nachtaudit/berichte`) in its own sidebar, with Cashier Daily and Closing
+Summary views. Integrate the remaining subsystem tabs incrementally with their
+endpoint groups.
 
 ---
 

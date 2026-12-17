@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef, type ReactNode } from 'react'
 import { GuestDetailsPopup } from './popups/GuestDetailsPopup'
 import type { Companion } from './popups/GuestDetailsPopup'
 import {
@@ -10,12 +10,17 @@ import {
   User,
   ChevronDown,
   Download,
+  AlertCircle,
 } from 'lucide-react'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
 import { useAppDispatch, useAppSelector } from '../../shared/apis/hooks'
-import { fetchGuests, fetchGuestById } from '../../features/guests/guestsSlice'
+import {
+  fetchDailyGuestReport,
+  fetchGuests,
+  fetchGuestById,
+} from '../../features/guests/guestsSlice'
 import type { Guest as ApiGuest } from '../../models/Guest'
 import { AppDatePicker } from '../../shared/ui/AppDatePicker'
 
@@ -71,7 +76,7 @@ function FilterSelect({
   label: string
   value: string
   onChange: (v: string) => void
-  children: React.ReactNode
+  children: ReactNode
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -194,6 +199,297 @@ function GuestCard({ guest, onClick, onDownload }: { guest: Guest; onClick: () =
   )
 }
 
+type DailyGuestReportFilters = {
+  fromDate: string
+  toDate: string
+  guestName: string
+  nationality: string
+  roomNumber: string
+  reservationNumber: string
+  minStays: string
+}
+
+function toLocalDateInputValue(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function DailyGuestReportTab() {
+  const dispatch = useAppDispatch()
+  const report = useAppSelector((s) => s.guests.dailyReport.data)
+  const status = useAppSelector((s) => s.guests.dailyReport.status)
+  const error = useAppSelector((s) => s.guests.dailyReport.error)
+  const initialFilters = (): DailyGuestReportFilters => {
+    const now = new Date()
+    return {
+      fromDate: toLocalDateInputValue(new Date(now.getFullYear(), now.getMonth(), 1)),
+      toDate: toLocalDateInputValue(now),
+      guestName: '',
+      nationality: '',
+      roomNumber: '',
+      reservationNumber: '',
+      minStays: '',
+    }
+  }
+  const [draftFilters, setDraftFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState(initialFilters)
+  const [page, setPage] = useState(1)
+  const pageSize = 10
+
+  const loadReport = useCallback(() => dispatch(fetchDailyGuestReport({
+      fromDate: filters.fromDate || undefined,
+      toDate: filters.toDate || undefined,
+      guestName: filters.guestName || undefined,
+      nationality: filters.nationality || undefined,
+      roomNumber: filters.roomNumber || undefined,
+      reservationNumber: filters.reservationNumber || undefined,
+      minStays: filters.minStays ? Number(filters.minStays) : undefined,
+      page,
+      pageSize,
+    })), [dispatch, filters, page])
+
+  useEffect(() => {
+    void loadReport()
+  }, [loadReport])
+
+  const applyFilters = () => {
+    setFilters({ ...draftFilters })
+    setPage(1)
+  }
+  const currency = report?.currency ?? report?.summary.currency ?? ''
+  const formatMoney = (value: number) => `${currency} ${value.toFixed(2)}`.trim()
+
+  return (
+    <section className="space-y-5">
+      <div className="rounded-2xl bg-white p-5 shadow-sm">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold text-slate-800">Daily Guest Statistics</h2>
+          <p className="mt-1 text-sm text-slate-500">Review guest counts, stays, demographics, and room occupancy for a selected period.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <DateInput
+            label="From"
+            value={draftFilters.fromDate}
+            onChange={(fromDate) => setDraftFilters((previous) => ({
+              ...previous,
+              fromDate,
+              toDate: previous.toDate && fromDate > previous.toDate ? fromDate : previous.toDate,
+            }))}
+          />
+          <DateInput
+            label="To"
+            value={draftFilters.toDate}
+            onChange={(toDate) => setDraftFilters((previous) => ({
+              ...previous,
+              toDate,
+              fromDate: previous.fromDate && toDate < previous.fromDate ? toDate : previous.fromDate,
+            }))}
+          />
+          {([
+            ['Guest name', 'guestName'],
+            ['Nationality', 'nationality'],
+            ['Room number', 'roomNumber'],
+            ['Reservation number', 'reservationNumber'],
+          ] as const).map(([label, key]) => (
+            <label key={key} className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold text-slate-700">{label}</span>
+              <input
+                value={draftFilters[key]}
+                onChange={(event) => setDraftFilters((previous) => ({
+                  ...previous,
+                  [key]: event.target.value,
+                }))}
+                className="h-10 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-[#0B4EA2]"
+              />
+            </label>
+          ))}
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-slate-700">Minimum stays</span>
+            <input
+              type="number"
+              min="0"
+              value={draftFilters.minStays}
+              onChange={(event) => setDraftFilters((previous) => ({
+                ...previous,
+                minStays: event.target.value,
+              }))}
+              className="h-10 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-[#0B4EA2]"
+            />
+          </label>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={applyFilters}
+            className="rounded-lg bg-[#0B4EA2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#093d81]"
+          >
+            Apply Filters
+          </button>
+        </div>
+      </div>
+
+      {status === 'failed' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error ?? 'Failed to load daily guest statistics.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadReport()}
+            className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-red-100"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {(status === 'idle' || status === 'loading') && (
+        <div className="grid gap-4 md:grid-cols-5" aria-label="Loading daily guest statistics">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="h-20 animate-pulse rounded-xl bg-white shadow-sm" />
+          ))}
+          <div className="h-56 animate-pulse rounded-xl bg-white shadow-sm md:col-span-5" />
+        </div>
+      )}
+
+      {status === 'succeeded' && report && (
+        <>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            {[
+              { label: 'Unique guests', value: report.summary.uniqueGuestCount },
+              { label: 'Arrival events', value: report.summary.arrivalEventsCount },
+              { label: 'Guests in house', value: report.summary.inHouseGuestCount },
+              { label: 'Guest nights', value: report.summary.guestNights },
+              { label: 'Adults / children', value: `${report.summary.totalAdults} / ${report.summary.totalChildren}` },
+            ].map((metric) => (
+              <div key={metric.label} className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{metric.label}</p>
+                <p className="mt-1 text-lg font-semibold text-slate-800">{typeof metric.value === 'number' ? metric.value.toLocaleString() : metric.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-semibold text-slate-800">Daily demographics</h3>
+              {report.dailyDemographics.length === 0 ? (
+                <p className="py-6 text-center text-sm text-slate-400">No daily demographic data for this period.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead><tr className="border-b border-slate-100 text-slate-500">
+                      {['Date', 'Reservations', 'Adults', 'Children', 'Guests', 'Guest nights'].map((label) => <th key={label} className="px-2 py-2 font-medium">{label}</th>)}
+                    </tr></thead>
+                    <tbody>{report.dailyDemographics.map((row) => (
+                      <tr key={row.date} className="border-b border-slate-50 text-slate-700 last:border-0">
+                        <td className="whitespace-nowrap px-2 py-2">{row.date.slice(0, 10)}</td>
+                        <td className="px-2 py-2">{row.reservationsCount}</td>
+                        <td className="px-2 py-2">{row.adults}</td>
+                        <td className="px-2 py-2">{row.children}</td>
+                        <td className="px-2 py-2">{row.totalGuests}</td>
+                        <td className="px-2 py-2">{row.guestNights}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-semibold text-slate-800">Guests by nationality</h3>
+              {report.byNationality.length === 0 ? (
+                <p className="py-6 text-center text-sm text-slate-400">No nationality breakdown available.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead><tr className="border-b border-slate-100 text-slate-500">
+                      {['Nationality', 'Guests', 'Adults', 'Children', 'Guest nights', 'Share'].map((label) => <th key={label} className="px-2 py-2 font-medium">{label}</th>)}
+                    </tr></thead>
+                    <tbody>{report.byNationality.slice(0, 8).map((row) => (
+                      <tr key={row.nationality} className="border-b border-slate-50 text-slate-700 last:border-0">
+                        <td className="px-2 py-2">{row.nationality || 'Not specified'}</td>
+                        <td className="px-2 py-2">{row.uniqueGuestCount}</td>
+                        <td className="px-2 py-2">{row.adults}</td>
+                        <td className="px-2 py-2">{row.children}</td>
+                        <td className="px-2 py-2">{row.guestNights}</td>
+                        <td className="px-2 py-2">{row.sharePercentage.toFixed(1)}%</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h3 className="mb-3 text-sm font-semibold text-slate-800">Guests by room</h3>
+            {report.byRoom.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-400">No room breakdown available.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead><tr className="border-b border-slate-100 text-slate-500">
+                    {['Room', 'Room type', 'Reservations', 'Adults', 'Children', 'Guests', 'Guest nights'].map((label) => <th key={label} className="px-2 py-2 font-medium">{label}</th>)}
+                  </tr></thead>
+                  <tbody>{report.byRoom.map((row) => (
+                    <tr key={row.roomNumber} className="border-b border-slate-50 text-slate-700 last:border-0">
+                      <td className="px-2 py-2">{row.roomNumber}</td>
+                      <td className="px-2 py-2">{row.roomType}</td>
+                      <td className="px-2 py-2">{row.reservationCount}</td>
+                      <td className="px-2 py-2">{row.adults}</td>
+                      <td className="px-2 py-2">{row.children}</td>
+                      <td className="px-2 py-2">{row.totalGuests}</td>
+                      <td className="px-2 py-2">{row.guestNights}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h3 className="mb-3 text-sm font-semibold text-slate-800">Guest stays</h3>
+            {report.items.length === 0 ? (
+              <p className="py-8 text-center text-sm text-slate-400">No guest stays match the selected filters.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[980px] text-left text-xs">
+                  <thead><tr className="border-b border-slate-100 text-slate-500">
+                    {['Guest', 'Nationality', 'Room', 'Check-in', 'Check-out', 'Adults', 'Children', 'Nights', 'Revenue'].map((label) => <th key={label} className="px-3 py-2 font-medium">{label}</th>)}
+                  </tr></thead>
+                  <tbody>{report.items.map((row) => (
+                    <tr key={`${row.reservationId}-${row.guestId}`} className="border-b border-slate-50 text-slate-700 last:border-0">
+                      <td className="px-3 py-2.5 font-medium">{row.guestName}</td>
+                      <td className="px-3 py-2.5">{row.nationality || 'Not specified'}</td>
+                      <td className="px-3 py-2.5">{row.roomNumber} · {row.roomType}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5">{row.checkInDate.slice(0, 10)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5">{row.checkOutDate.slice(0, 10)}</td>
+                      <td className="px-3 py-2.5">{row.adults}</td>
+                      <td className="px-3 py-2.5">{row.children}</td>
+                      <td className="px-3 py-2.5">{row.numberOfNights}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5">{formatMoney(row.totalRevenue)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+            {report.totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <span className="text-xs text-slate-500">
+                  Page {report.page} of {report.totalPages} · {report.totalCount.toLocaleString()} stays
+                </span>
+                <div className="flex gap-2">
+                  <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)} className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40">Previous</button>
+                  <button type="button" disabled={page >= report.totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40">Next</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
 
 
 export function GuestsPage() {
@@ -211,6 +507,7 @@ export function GuestsPage() {
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null)
 
   const [currentPage, setCurrentPage] = useState(1)
+  const [activeView, setActiveView] = useState<'directory' | 'daily-report'>('directory')
   const pageSize = 50
   const topRef = useRef<HTMLDivElement>(null)
 
@@ -391,6 +688,26 @@ export function GuestsPage() {
 
   return (
     <div ref={topRef} className="space-y-5">
+      <div className="flex gap-2 border-b border-slate-200">
+        <button
+          type="button"
+          aria-pressed={activeView === 'directory'}
+          onClick={() => setActiveView('directory')}
+          className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${activeView === 'directory' ? 'border-[#0B4EA2] text-[#0B4EA2]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+        >
+          Guest Directory
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeView === 'daily-report'}
+          onClick={() => setActiveView('daily-report')}
+          className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${activeView === 'daily-report' ? 'border-[#0B4EA2] text-[#0B4EA2]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+        >
+          Reports
+        </button>
+      </div>
+      {activeView === 'daily-report' ? <DailyGuestReportTab /> : (
+        <>
       {/* ── Filter panel ── */}
       <div className="rounded-2xl bg-white p-6 shadow-sm">
         {/* Search bar */}
@@ -497,6 +814,8 @@ export function GuestsPage() {
         onClose={() => setSelectedGuest(null)}
         guest={selectedGuest}
       />
+        </>
+      )}
     </div>
   )
 }

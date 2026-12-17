@@ -13,6 +13,12 @@ import type {
   ManagementDashboardData,
   LosReportData,
   ManagementReportParams,
+  ReservationsPeriodParams,
+  ReservationsPeriodReport,
+  DailyOccupancyReport,
+  DailyOccupancyReportParams,
+  DailyRevenueReport,
+  DailyRevenueReportParams,
 } from '../../models/Report'
 import * as api from '../../shared/apis/Reports'
 
@@ -81,6 +87,23 @@ type ReportsState = {
     status: AsyncStatus
     error?: string
   }
+  reservationsPeriod: {
+    data?: ReservationsPeriodReport
+    status: AsyncStatus
+    error?: string
+  }
+  dailyOccupancy: {
+    data?: DailyOccupancyReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
+  dailyRevenue: {
+    data?: DailyRevenueReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
 }
 
 const initialState: ReportsState = {
@@ -95,6 +118,9 @@ const initialState: ReportsState = {
   productionReport: { data: undefined, status: 'idle', error: undefined },
   managementDashboard: { data: undefined, status: 'idle', error: undefined },
   managementLos: { data: undefined, status: 'idle', error: undefined },
+  reservationsPeriod: { data: undefined, status: 'idle', error: undefined },
+  dailyOccupancy: { data: undefined, status: 'idle', error: undefined },
+  dailyRevenue: { data: undefined, status: 'idle', error: undefined },
 }
 
 // ─── Thunks ───────────────────────────────────────────────────────────────────
@@ -220,6 +246,45 @@ export const fetchManagementLos = createAsyncThunk(
   }
 )
 
+export const fetchReservationsPeriodReport = createAsyncThunk(
+  'reports/fetchReservationsPeriodReport',
+  async (params: ReservationsPeriodParams, thunkApi) => {
+    try {
+      return await api.getReservationsPeriodReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load reservations period report'
+      )
+    }
+  }
+)
+
+export const fetchDailyOccupancyReport = createAsyncThunk(
+  'reports/fetchDailyOccupancyReport',
+  async (params: DailyOccupancyReportParams, thunkApi) => {
+    try {
+      return await api.getDailyOccupancyReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load daily occupancy report'
+      )
+    }
+  }
+)
+
+export const fetchDailyRevenueReport = createAsyncThunk(
+  'reports/fetchDailyRevenueReport',
+  async (params: DailyRevenueReportParams, thunkApi) => {
+    try {
+      return await api.getDailyRevenueReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load daily revenue report'
+      )
+    }
+  }
+)
+
 // ─── Slice ────────────────────────────────────────────────────────────────────
 
 const reportsSlice = createSlice({
@@ -238,6 +303,9 @@ const reportsSlice = createSlice({
       state.productionReport.error = undefined
       state.managementDashboard.error = undefined
       state.managementLos.error = undefined
+      state.reservationsPeriod.error = undefined
+      state.dailyOccupancy.error = undefined
+      state.dailyRevenue.error = undefined
     },
   },
   extraReducers: (builder) => {
@@ -394,6 +462,61 @@ const reportsSlice = createSlice({
       .addCase(fetchManagementLos.rejected, (state, action) => {
         state.managementLos.status = 'failed'
         state.managementLos.error = (action.payload as string | undefined) ?? action.error.message
+      })
+
+      // Reservations Period Report
+      .addCase(fetchReservationsPeriodReport.pending, (state) => {
+        state.reservationsPeriod.status = 'loading'
+        state.reservationsPeriod.error = undefined
+      })
+      .addCase(fetchReservationsPeriodReport.fulfilled, (state, action) => {
+        state.reservationsPeriod.status = 'succeeded'
+        state.reservationsPeriod.data = action.payload
+      })
+      .addCase(fetchReservationsPeriodReport.rejected, (state, action) => {
+        state.reservationsPeriod.status = 'failed'
+        state.reservationsPeriod.error =
+          (action.payload as string | undefined) ?? action.error.message
+      })
+
+      // Daily Occupancy Report
+      .addCase(fetchDailyOccupancyReport.pending, (state, action) => {
+        state.dailyOccupancy.status = 'loading'
+        state.dailyOccupancy.error = undefined
+        state.dailyOccupancy.requestId = action.meta.requestId
+      })
+      .addCase(fetchDailyOccupancyReport.fulfilled, (state, action) => {
+        if (state.dailyOccupancy.requestId !== action.meta.requestId) return
+        state.dailyOccupancy.status = 'succeeded'
+        state.dailyOccupancy.data = action.payload
+        state.dailyOccupancy.requestId = undefined
+      })
+      .addCase(fetchDailyOccupancyReport.rejected, (state, action) => {
+        if (state.dailyOccupancy.requestId !== action.meta.requestId) return
+        state.dailyOccupancy.status = 'failed'
+        state.dailyOccupancy.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.dailyOccupancy.requestId = undefined
+      })
+
+      // Daily Revenue Report
+      .addCase(fetchDailyRevenueReport.pending, (state, action) => {
+        state.dailyRevenue.status = 'loading'
+        state.dailyRevenue.error = undefined
+        state.dailyRevenue.requestId = action.meta.requestId
+      })
+      .addCase(fetchDailyRevenueReport.fulfilled, (state, action) => {
+        if (state.dailyRevenue.requestId !== action.meta.requestId) return
+        state.dailyRevenue.status = 'succeeded'
+        state.dailyRevenue.data = action.payload
+        state.dailyRevenue.requestId = undefined
+      })
+      .addCase(fetchDailyRevenueReport.rejected, (state, action) => {
+        if (state.dailyRevenue.requestId !== action.meta.requestId) return
+        state.dailyRevenue.status = 'failed'
+        state.dailyRevenue.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.dailyRevenue.requestId = undefined
       })
   },
 })

@@ -1,7 +1,7 @@
 # Module 11: Night Audit Subsystem
 
 ## 1. Overview & Business Purpose
-The **Night Audit** subsystem is a standalone operational module launched from the **Select System** hub (`/systems`). It orchestrates the hotel's end-of-day financial and operational rollover against the ASP.NET Core PMS backend: starting/validating/completing the daily Night Audit, reconciling and closing open cashier shifts (required hard gate before audit completion), resolving front office pre-audit exceptions (overdue departures, unsettled in-house balances, pending & unassigned arrivals), simulating and processing No-Shows, releasing expired corporate allotments, and reviewing/exporting the Daily Trial Balance (`.xlsx`) and Property AR Aging Rollup.
+The **Night Audit** subsystem is a standalone operational module launched from the **Select System** hub (`/systems`). It orchestrates the hotel's end-of-day financial and operational rollover against the ASP.NET Core PMS backend: starting/validating/completing the daily Night Audit, reconciling and closing open cashier shifts (required hard gate before audit completion), reviewing cashier reports, resolving front office pre-audit exceptions (overdue departures, unsettled in-house balances, pending & unassigned arrivals), simulating and processing No-Shows, releasing expired corporate allotments, and reviewing/exporting the Daily Trial Balance (`.xlsx`) and Property AR Aging Rollup.
 
 German localization uses the term **Tagesabschluss** for Night Audit and provides de-DE status, checklist, reconciliation, and No-Show copy without translating IDs, API values, or audit codes.
 
@@ -11,9 +11,9 @@ German localization uses the term **Tagesabschluss** for Night Audit and provide
 
 | Layer | Files |
 | :--- | :--- |
-| **Routes (EN / DE)** | `/night-audit/dashboard` (`/nachtaudit/uebersicht`), `/night-audit/cashier-reconciliation` (`/nachtaudit/kassenabstimmung`), `/night-audit/exceptions` (`/nachtaudit/ausnahmen`), `/night-audit/no-shows` (`/nachtaudit/no-shows`), `/night-audit/corporate-allotments` (`/nachtaudit/kontingente`), `/night-audit/trial-balance` (`/nachtaudit/rohbilanz`) |
+| **Routes (EN / DE)** | `/night-audit/dashboard` (`/nachtaudit/uebersicht`), `/night-audit/reports` (`/nachtaudit/berichte`), `/night-audit/cashier-reconciliation` (`/nachtaudit/kassenabstimmung`), `/night-audit/exceptions` (`/nachtaudit/ausnahmen`), `/night-audit/no-shows` (`/nachtaudit/no-shows`), `/night-audit/corporate-allotments` (`/nachtaudit/kontingente`), `/night-audit/trial-balance` (`/nachtaudit/rohbilanz`) |
 | **Layout & Shell** | [NightAuditLayout.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/layout/NightAuditLayout/NightAuditLayout.tsx), [NightAuditSidebar.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/layout/NightAuditLayout/NightAuditSidebar.tsx), [NightAuditHeader.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/widgets/layout/NightAuditLayout/NightAuditHeader.tsx) |
-| **Pages** | [NightAuditDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx), [CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx), [PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx), [NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx), [CorporateAllotmentsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx), [TrialBalanceAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx) |
+| **Pages** | [NightAuditDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/dashboard/NightAuditDashboardPage.tsx), [NightAuditReportsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/reports/NightAuditReportsPage.tsx), [NightAuditClosingReportTab.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/reports/NightAuditClosingReportTab.tsx), [CashierReconciliationPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/cashierReconciliation/CashierReconciliationPage.tsx), [PreAuditExceptionsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/exceptions/PreAuditExceptionsPage.tsx), [NoShowsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/noShows/NoShowsAuditPage.tsx), [CorporateAllotmentsAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage.tsx), [TrialBalanceAuditPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/trialBalance/TrialBalanceAuditPage.tsx) |
 | **Modals & Drawers** | `StartNightAuditModal.tsx`, `CompleteNightAuditModal.tsx`, `ShiftAuditDrawer.tsx`, `CloseShiftAuditModal.tsx`, `RecordMovementModal.tsx`, `ProcessNoShowsModal.tsx` |
 | **Localization & Utils** | [NightAuditTranslationBoundary.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/components/NightAuditTranslationBoundary.tsx), [NightAuditDatePicker.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/components/NightAuditDatePicker.tsx), [de.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/locales/de.ts), [nightAuditFormatters.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/nightAudit/utils/nightAuditFormatters.ts) |
 | **Redux Slice** | [nightAuditSlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/nightAudit/nightAuditSlice.ts) (`nightAudit` in `store.ts`) |
@@ -38,6 +38,8 @@ German localization uses the term **Tagesabschluss** for Night Audit and provide
   - `AllotmentReleaseItem`, `AllotmentReleaseResult`, `AllotmentReleaseAudit`.
 - **Financial & Cashier Reconciliation (`models/NightAudit.ts` & `models/CashierShift.ts`)**:
   - `PropertyCashierAuditReport`, `CashierAuditShiftDetail`, `CashierShiftSummary`, `CashierShiftMovement`, `CashierMovementType`, `RecordCashierMovementPayload`, `CloseShiftPayload` (with `varianceReason`).
+  - `CashierDailyReportResponse`, `CashierDailyReportSummary`, `CashierDailyReportShift`, `CashierDailyEmployeeCollection`, and `CashierDailyReportQuery` for the paginated guide report; transaction row details remain unrendered until their response schema is verified.
+  - `NightAuditClosingReportResponse`, `NightAuditClosingAuditRun`, and `NightAuditClosingReportQuery` for the paginated closing summary; unverified `details` rows are excluded from Redux.
   - `DailyTrialBalanceReport` (`debitLines`, `creditLines`, `arTransferLines`, `departmentCharges`, `paymentMethods`), `PropertyArAgingRollup`.
   - `FrontOfficeStayItem` (`FrontOfficeStayDto` for pre-audit exception views).
 - **Business Date (`models/BusinessDate.ts`)**:
@@ -61,6 +63,8 @@ All paths are written as explicit string literals (no `basePath` variable):
 - `releaseCorporateAllotments(businessDate, signal)` → `POST /corporate/night-audit/release-allotments`
 - `getCorporateAllotmentReleaseAudits(params, signal)` → `GET /corporate/night-audit/release-audits`
 - `getCashierAuditReport(businessDate, signal)` → `GET /reports/cashier-audit`
+- `getCashierDailyReport(params, signal)` → `GET /reports/cashier/daily` (filters: date range/business date, employee, shift, treasury account, audit run, and paging)
+- `getNightAuditClosingReport(params, signal)` → `GET /reports/night-audit/closing` (same documented filters and paging)
 - `getDailyTrialBalance(params, signal)` → `GET /reports/trial-balance`
 - `downloadDailyTrialBalanceExcel(params, signal)` → `GET /reports/trial-balance/export` (`.xlsx` binary download)
 - `getArAgingRollup(params, signal)` → `GET /reports/ar-aging-rollup`
@@ -68,6 +72,8 @@ All paths are written as explicit string literals (no `basePath` variable):
 - `getPreAuditDueOut(date, signal)` → `GET /frontoffice/due-out`
 - `getPreAuditInHouse(date, signal)` → `GET /frontoffice/in-house`
 - `getPreAuditUnassignedArrivals(date, signal)` → `GET /frontoffice/unassigned-arrivals`
+
+The Night Audit sidebar includes a dedicated **Reports** destination with **Cashier Daily** and **Closing Summary** views. Cashier Daily shows verified summary metrics, a cash-movement bar chart, paginated shift totals, and employee collection totals across the complete filter scope. Closing Summary shows execution status, financial totals, a revenue-by-audit-run chart, and paginated audit runs. Both API services project only verified fields into Redux; unknown transaction/detail rows and the separate Excel/PDF export endpoints are not yet integrated. In the Cashier Daily development response, `summary.transactionCount` and `totalCount` were both `2` while `transactions` was empty; backend clarification is needed if transaction-level rows are part of the intended contract. The Closing Summary `details` array was empty for the verified date range.
 
 ### Extended Cashier Shift API (`app/src/shared/apis/CashierShift.ts`)
 - `getShiftSummary(shiftId, signal)` → `GET /cashier/shifts/${shiftId}/summary`

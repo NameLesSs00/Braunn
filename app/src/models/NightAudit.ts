@@ -184,6 +184,131 @@ export interface PropertyCashierAuditReport {
   shifts: CashierAuditShiftDetail[]
 }
 
+export interface CashierDailyReportSummary {
+  openingBalance: number
+  cashCollections: number
+  cardCollections: number
+  otherPaymentCollections: number
+  deposits: number
+  refunds: number
+  safeDrops: number
+  expectedClosingBalance: number
+  actualClosingBalance: number | null
+  variance: number
+  shiftCount: number
+  transactionCount: number
+  currency: string
+}
+
+export interface CashierDailyReportShift {
+  shiftId: string
+  businessDate: string
+  cashierUserId: string | null
+  shiftType: string | null
+  status: string | null
+  openedAtUtc: string | null
+  closedAtUtc: string | null
+  openingBalance: number
+  cashCollections: number
+  cardCollections: number
+  otherPaymentCollections: number
+  deposits: number
+  refunds: number
+  safeDrops: number
+  expectedClosingBalance: number
+  actualClosingBalance: number | null
+  variance: number
+  varianceReason: string | null
+  currency: string | null
+}
+
+export interface CashierDailyEmployeeCollection {
+  employeeUserId: string | null
+  transactionCount: number
+  cashCollections: number
+  cardCollections: number
+  otherCollections: number
+  deposits: number
+  refunds: number
+  netCollections: number
+}
+
+export interface CashierDailyReportQuery {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  employeeUserId?: string
+  shiftId?: string
+  treasuryAccountId?: string
+  nightAuditRunId?: string
+  page?: number
+  pageSize?: number
+}
+
+export type NightAuditClosingReportQuery = CashierDailyReportQuery
+
+export interface CashierDailyReportResponse {
+  reportType: string
+  reportTitle: string
+  fromDate: string | null
+  toDate: string | null
+  businessDate: string | null
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  summary: CashierDailyReportSummary
+  shifts: CashierDailyReportShift[]
+  employeeCollections: CashierDailyEmployeeCollection[]
+}
+
+export interface NightAuditClosingAuditRun {
+  auditExecutionReference: string
+  businessDate: string
+  auditStatus: string
+  startedAtUtc: string | null
+  completedAtUtc: string | null
+  executingUser: string | null
+  roomRevenue: number
+  serviceRevenue: number
+  otherDepartmentRevenue: number
+  totalRevenue: number
+  grossPayments: number
+  successfulRefunds: number
+  netCollections: number
+  cashVariances: number
+  roomChargesPostedCount: number
+  roomChargesSkippedCount: number
+  roomChargesFailedCount: number
+  failedOperationsCount: number
+}
+
+export interface NightAuditClosingReportResponse {
+  reportType: string
+  reportTitle: string
+  fromDate: string | null
+  toDate: string | null
+  businessDate: string | null
+  auditExecutionReference: string | null
+  auditStatus: string | null
+  executionTimeUtc: string | null
+  executingUser: string | null
+  failedOperations: number
+  unpostedTransactions: number
+  reconciliationDifferences: number
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  totalAmount: number
+  totalTax: number
+  auditRuns: NightAuditClosingAuditRun[]
+}
+
 // ─── Daily Trial Balance & AR Aging DTOs ──────────────────────────────────────
 
 export interface TrialBalanceDepartmentSummary {

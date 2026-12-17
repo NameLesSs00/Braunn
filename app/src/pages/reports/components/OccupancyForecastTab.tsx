@@ -24,6 +24,7 @@ import type {
   ForecastDay,
   LosReportData,
   ManagementDashboardData,
+  DailyOccupancyReport,
 } from '../../../models/Report'
 import { aggregateManagementDaily, formatShortYmd } from '../utils/reportAggregations'
 import { ReportExportActions } from './ReportExportActions'
@@ -40,8 +41,14 @@ interface OccupancyForecastTabProps {
   losStatus: AsyncStatus
   managementData?: ManagementDashboardData
   managementStatus: AsyncStatus
+  dailyOccupancyData?: DailyOccupancyReport
+  dailyOccupancyStatus: AsyncStatus
+  dailyOccupancyError?: string
+  dailyOccupancyPage: number
+  onDailyOccupancyPageChange: React.Dispatch<React.SetStateAction<number>>
+  onRetryDailyOccupancy: () => void
   trendDays: number
-  onTrendDaysChange: (days: number) => void
+  onTrendDaysChange: React.Dispatch<React.SetStateAction<number>>
 }
 
 const TREND_DAY_OPTIONS = [7, 14, 30, 60, 90]
@@ -294,7 +301,7 @@ function OccupancyTrendChart({
 }: {
   data?: OccupancyForecastData
   trendDays: number
-  onTrendDaysChange: (d: number) => void
+  onTrendDaysChange: React.Dispatch<React.SetStateAction<number>>
 }) {
   const chartData = data?.occupancyTrend?.points?.map((p) => ({
     date: p.date.slice(5),   // show MM-DD
@@ -553,6 +560,140 @@ function RoomCapacityBreakdownChart({
   )
 }
 
+function DailyOccupancyReportSection({
+  data,
+  status,
+  error,
+  page,
+  onPageChange,
+  onRetry,
+}: {
+  data?: DailyOccupancyReport
+  status: AsyncStatus
+  error?: string
+  page: number
+  onPageChange: React.Dispatch<React.SetStateAction<number>>
+  onRetry: () => void
+}) {
+  const currency = data?.currency ?? data?.summary.currency ?? ''
+  const formatMoney = (value: number) => `${currency} ${value.toFixed(2)}`.trim()
+
+  return (
+    <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div className="mb-4">
+        <h3 className="text-[14px] font-semibold text-slate-800">Daily Occupancy, ADR &amp; RevPAR</h3>
+        <p className="mt-1 text-[11px] text-slate-500">
+          Occupancy and room revenue for the selected date range and room type.
+        </p>
+      </div>
+
+      {(status === 'idle' || status === 'loading') && (
+        <div className="grid gap-3 md:grid-cols-5" aria-label="Loading daily occupancy report">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="h-20 animate-pulse rounded-lg bg-slate-50" />
+          ))}
+          <div className="h-48 animate-pulse rounded-lg bg-slate-50 md:col-span-5" />
+        </div>
+      )}
+
+      {status === 'failed' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-100 bg-red-50 p-4 text-red-600">
+          <div className="flex items-center gap-2 text-[13px]">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error ?? 'Failed to load the daily occupancy report.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-red-100"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {status === 'succeeded' && data && (
+        <>
+          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+            {[
+              { label: 'Inventory room nights', value: data.summary.totalInventoryRoomNights.toLocaleString() },
+              { label: 'Occupied room nights', value: data.summary.occupiedRoomNights.toLocaleString() },
+              { label: 'Occupancy', value: `${data.summary.occupancyPercentage.toFixed(1)}%` },
+              { label: 'ADR', value: formatMoney(data.summary.adr) },
+              { label: 'RevPAR', value: formatMoney(data.summary.revPar) },
+            ].map((metric) => (
+              <div key={metric.label} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-3">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{metric.label}</p>
+                <p className="mt-1 text-base font-semibold text-slate-800">{metric.value}</p>
+              </div>
+            ))}
+          </div>
+
+          {data.dailyRows.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+              No daily occupancy data for the selected filters.
+            </div>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-slate-500">
+                      {['Date', 'Inventory', 'Occupied', 'Available', 'Occupancy', 'Room Revenue', 'ADR', 'RevPAR'].map((label) => (
+                        <th key={label} className="px-3 py-2 font-medium">{label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.dailyRows.map((row) => (
+                      <tr key={row.date} className="border-b border-slate-50 text-slate-700 last:border-0">
+                        <td className="whitespace-nowrap px-3 py-2.5 font-medium">{row.date.slice(0, 10)}</td>
+                        <td className="px-3 py-2.5">{row.totalInventoryRooms.toLocaleString()}</td>
+                        <td className="px-3 py-2.5">{row.occupiedRooms.toLocaleString()}</td>
+                        <td className="px-3 py-2.5">{row.availableRooms.toLocaleString()}</td>
+                        <td className="px-3 py-2.5">{row.occupancyPercentage.toFixed(1)}%</td>
+                        <td className="whitespace-nowrap px-3 py-2.5">{formatMoney(row.roomRevenue)}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5">{formatMoney(row.adr)}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5">{formatMoney(row.revPar)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {data.totalPages > 1 && (
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-xs text-slate-500">
+                    Page {data.page} of {data.totalPages} · {data.totalCount.toLocaleString()} days
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => onPageChange(page - 1)}
+                      className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      disabled={page >= data.totalPages}
+                      onClick={() => onPageChange(page + 1)}
+                      className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
 // ─── Main Export ──────────────────────────────────────────────────────────────
 
 export function OccupancyForecastTab({
@@ -563,6 +704,12 @@ export function OccupancyForecastTab({
   losStatus,
   managementData,
   managementStatus,
+  dailyOccupancyData,
+  dailyOccupancyStatus,
+  dailyOccupancyError,
+  dailyOccupancyPage,
+  onDailyOccupancyPageChange,
+  onRetryDailyOccupancy,
   trendDays,
   onTrendDaysChange,
 }: OccupancyForecastTabProps) {
@@ -597,6 +744,15 @@ export function OccupancyForecastTab({
           trendDays={trendDays}
         />
       </div>
+
+      <DailyOccupancyReportSection
+        data={dailyOccupancyData}
+        status={dailyOccupancyStatus}
+        error={dailyOccupancyError}
+        page={dailyOccupancyPage}
+        onPageChange={onDailyOccupancyPageChange}
+        onRetry={onRetryDailyOccupancy}
+      />
 
       <ReportExportActions />
     </div>

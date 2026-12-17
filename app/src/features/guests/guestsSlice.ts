@@ -1,7 +1,13 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
-import type { CreateGuestRequest, Guest, UpdateGuestRequest } from '../../models/Guest'
+import type {
+  CreateGuestRequest,
+  DailyGuestReport,
+  DailyGuestReportParams,
+  Guest,
+  UpdateGuestRequest,
+} from '../../models/Guest'
 import * as api from '../../shared/apis/guestsApi'
 
 type AsyncStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
@@ -14,6 +20,12 @@ type GuestsState = {
   selected?: Guest
   status: AsyncStatus
   error?: string
+  dailyReport: {
+    data?: DailyGuestReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
 }
 
 const initialState: GuestsState = {
@@ -24,6 +36,11 @@ const initialState: GuestsState = {
   selected: undefined,
   status: 'idle',
   error: undefined,
+  dailyReport: {
+    data: undefined,
+    status: 'idle',
+    error: undefined,
+  },
 }
 
 export const fetchGuests = createAsyncThunk('guests/fetchAll', async (params: { pageNumber?: number; pageSize?: number; search?: string; status?: string; guestType?: string; roomType?: string; checkInFrom?: string; checkInTo?: string } | void, thunkApi) => {
@@ -35,6 +52,19 @@ export const fetchGuests = createAsyncThunk('guests/fetchAll', async (params: { 
     return thunkApi.rejectWithValue(message)
   }
 })
+
+export const fetchDailyGuestReport = createAsyncThunk(
+  'guests/fetchDailyGuestReport',
+  async (params: DailyGuestReportParams, thunkApi) => {
+    try {
+      return await api.getDailyGuestReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load daily guest report'
+      )
+    }
+  }
+)
 
 export const fetchGuestById = createAsyncThunk('guests/fetchById', async (id: string, thunkApi) => {
   try {
@@ -113,6 +143,25 @@ const guestsSlice = createSlice({
       .addCase(fetchGuests.rejected, (state, action) => {
         state.status = 'failed'
         state.error = (action.payload as string | undefined) ?? action.error.message
+      })
+
+      .addCase(fetchDailyGuestReport.pending, (state, action) => {
+        state.dailyReport.status = 'loading'
+        state.dailyReport.error = undefined
+        state.dailyReport.requestId = action.meta.requestId
+      })
+      .addCase(fetchDailyGuestReport.fulfilled, (state, action) => {
+        if (state.dailyReport.requestId !== action.meta.requestId) return
+        state.dailyReport.status = 'succeeded'
+        state.dailyReport.data = action.payload
+        state.dailyReport.requestId = undefined
+      })
+      .addCase(fetchDailyGuestReport.rejected, (state, action) => {
+        if (state.dailyReport.requestId !== action.meta.requestId) return
+        state.dailyReport.status = 'failed'
+        state.dailyReport.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.dailyReport.requestId = undefined
       })
 
       .addCase(fetchGuestById.pending, (state) => {

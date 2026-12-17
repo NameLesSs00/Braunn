@@ -87,6 +87,7 @@ import { SalesAndRevenueDashboardPage } from './pages/SalesAndRevenuePages/dashb
 import { OwnersPage } from './pages/AccountingPages/owners/OwnersPage'
 import { NightAuditLayout } from './widgets/layout/NightAuditLayout/NightAuditLayout'
 import { NightAuditDashboardPage } from './pages/nightAudit/dashboard/NightAuditDashboardPage'
+import { NightAuditReportsPage } from './pages/nightAudit/reports/NightAuditReportsPage'
 import { CashierReconciliationPage } from './pages/nightAudit/cashierReconciliation/CashierReconciliationPage'
 import { PreAuditExceptionsPage } from './pages/nightAudit/exceptions/PreAuditExceptionsPage'
 import { NoShowsAuditPage } from './pages/nightAudit/noShows/NoShowsAuditPage'
@@ -200,6 +201,7 @@ export default function App() {
   const nightAuditAliases = [
     { from: alternateRoutes.nightAudit.root, to: routes.nightAudit.dashboard },
     { from: alternateRoutes.nightAudit.dashboard, to: routes.nightAudit.dashboard },
+    { from: alternateRoutes.nightAudit.reports, to: routes.nightAudit.reports },
     { from: alternateRoutes.nightAudit.cashierReconciliation, to: routes.nightAudit.cashierReconciliation },
     { from: alternateRoutes.nightAudit.exceptions, to: routes.nightAudit.exceptions },
     { from: alternateRoutes.nightAudit.noShows, to: routes.nightAudit.noShows },
@@ -393,6 +395,7 @@ export default function App() {
               from === to ? null : <Route key={from} path={from} element={<Navigate to={to} replace />} />
             ))}
             <Route path={routes.nightAudit.dashboard} element={<NightAuditDashboardPage />} />
+            <Route path={routes.nightAudit.reports} element={<NightAuditReportsPage />} />
             <Route path={routes.nightAudit.cashierReconciliation} element={<CashierReconciliationPage />} />
             <Route path={routes.nightAudit.exceptions} element={<PreAuditExceptionsPage />} />
             <Route path={routes.nightAudit.noShows} element={<NoShowsAuditPage />} />

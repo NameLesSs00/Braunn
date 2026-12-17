@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { routes } from '../../../shared/lib/routes'
 import {
   AlertTriangle,
+  BarChart3,
   Building2,
   FileSpreadsheet,
   LayoutGrid,
@@ -19,6 +20,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { to: routes.nightAudit.dashboard, label: 'Overview & Run Audit', icon: MoonStar },
+  { to: routes.nightAudit.reports, label: 'Reports', icon: BarChart3 },
   { to: routes.nightAudit.cashierReconciliation, label: 'Cashier Reconciliation', icon: Wallet },
   { to: routes.nightAudit.exceptions, label: 'Pre-Audit Exceptions', icon: AlertTriangle },
   { to: routes.nightAudit.noShows, label: 'No-Show Processing', icon: UserX },

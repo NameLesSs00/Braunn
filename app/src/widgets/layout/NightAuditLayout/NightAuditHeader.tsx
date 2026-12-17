@@ -12,6 +12,7 @@ import { ShiftCloseModal } from '../../../features/shiftClose'
 import { ShiftStartModal } from '../../../features/shiftStart'
 
 function resolveHeaderTitle(pathname: string): string {
+  if (pathname === routes.nightAudit.reports) return 'Night Audit Reports'
   if (pathname === routes.nightAudit.cashierReconciliation) return 'Cashier Reconciliation'
   if (pathname === routes.nightAudit.exceptions) return 'Pre-Audit Exceptions'
   if (pathname === routes.nightAudit.noShows) return 'No-Show Processing'

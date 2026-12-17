@@ -27,6 +27,7 @@ This document describes the high-level architecture, technology stack, directory
 ```text
 Braun/
 ├── AGENTS.md                   # Mandatory rules for AI agents & developers (Wiki sync rule)
+├── .gitignore                  # Excludes local environment files such as .env
 ├── README.md                   # Repository landing page
 ├── package.json                # Root workspace wrapper scripts (delegates to cd app && npm ...)
 ├── vercel.json                 # Vercel deployment & /api/* rewrite configuration

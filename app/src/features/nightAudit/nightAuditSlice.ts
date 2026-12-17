@@ -5,10 +5,14 @@ import { fetchBusinessDate, fetchCurrentShift } from '../shift/shiftSlice'
 import type {
   AllotmentReleaseAudit,
   AllotmentReleaseResult,
+  CashierDailyReportQuery,
+  CashierDailyReportResponse,
   CompleteNightAuditRequest,
   DailyTrialBalanceReport,
   FrontOfficeStayItem,
   NightAuditSummary,
+  NightAuditClosingReportQuery,
+  NightAuditClosingReportResponse,
   NoShowAnalytics,
   NoShowCandidate,
   ProcessNoShowRequest,
@@ -33,6 +37,14 @@ export interface NightAuditState {
 
   cashierAudit: PropertyCashierAuditReport | null
   cashierAuditStatus: AsyncStatus
+  cashierDailyReport: CashierDailyReportResponse | null
+  cashierDailyReportStatus: AsyncStatus
+  cashierDailyReportError: string | null
+  cashierDailyReportRequestId: string | null
+  closingReport: NightAuditClosingReportResponse | null
+  closingReportStatus: AsyncStatus
+  closingReportError: string | null
+  closingReportRequestId: string | null
   selectedShiftSummary: CashierShiftSummary | null
   shiftSummaryStatus: AsyncStatus
 
@@ -69,6 +81,14 @@ const initialState: NightAuditState = {
 
   cashierAudit: null,
   cashierAuditStatus: 'idle',
+  cashierDailyReport: null,
+  cashierDailyReportStatus: 'idle',
+  cashierDailyReportError: null,
+  cashierDailyReportRequestId: null,
+  closingReport: null,
+  closingReportStatus: 'idle',
+  closingReportError: null,
+  closingReportRequestId: null,
   selectedShiftSummary: null,
   shiftSummaryStatus: 'idle',
 
@@ -184,6 +204,28 @@ export const fetchCashierAuditReportThunk = createAsyncThunk(
       return await nightAuditApi.getCashierAuditReport(businessDate, thunkApi.signal)
     } catch (e) {
       return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load cashier audit report')
+    }
+  }
+)
+
+export const fetchCashierDailyReportThunk = createAsyncThunk(
+  'nightAudit/fetchCashierDailyReport',
+  async (params: CashierDailyReportQuery | undefined, thunkApi) => {
+    try {
+      return await nightAuditApi.getCashierDailyReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load Cashier Daily report')
+    }
+  }
+)
+
+export const fetchNightAuditClosingReportThunk = createAsyncThunk(
+  'nightAudit/fetchClosingReport',
+  async (params: NightAuditClosingReportQuery | undefined, thunkApi) => {
+    try {
+      return await nightAuditApi.getNightAuditClosingReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(e instanceof Error ? e.message : 'Failed to load Night Audit Closing report')
     }
   }
 )
@@ -417,6 +459,46 @@ const nightAuditSlice = createSlice({
       .addCase(fetchCashierAuditReportThunk.rejected, (state, action) => {
         state.cashierAuditStatus = 'failed'
         state.error = (action.payload as string) ?? 'Failed to load cashier audit'
+      })
+
+      .addCase(fetchCashierDailyReportThunk.pending, (state, action) => {
+        state.cashierDailyReportStatus = 'loading'
+        state.cashierDailyReportError = null
+        state.cashierDailyReportRequestId = action.meta.requestId
+        state.cashierDailyReport = null
+      })
+      .addCase(fetchCashierDailyReportThunk.fulfilled, (state, action) => {
+        if (state.cashierDailyReportRequestId !== action.meta.requestId) return
+        state.cashierDailyReportStatus = 'succeeded'
+        state.cashierDailyReport = action.payload
+        state.cashierDailyReportRequestId = null
+      })
+      .addCase(fetchCashierDailyReportThunk.rejected, (state, action) => {
+        if (state.cashierDailyReportRequestId !== action.meta.requestId) return
+        state.cashierDailyReportStatus = 'failed'
+        state.cashierDailyReportError =
+          (action.payload as string) ?? action.error.message ?? 'Failed to load Cashier Daily report'
+        state.cashierDailyReportRequestId = null
+      })
+
+      .addCase(fetchNightAuditClosingReportThunk.pending, (state, action) => {
+        state.closingReportStatus = 'loading'
+        state.closingReportError = null
+        state.closingReportRequestId = action.meta.requestId
+        state.closingReport = null
+      })
+      .addCase(fetchNightAuditClosingReportThunk.fulfilled, (state, action) => {
+        if (state.closingReportRequestId !== action.meta.requestId) return
+        state.closingReportStatus = 'succeeded'
+        state.closingReport = action.payload
+        state.closingReportRequestId = null
+      })
+      .addCase(fetchNightAuditClosingReportThunk.rejected, (state, action) => {
+        if (state.closingReportRequestId !== action.meta.requestId) return
+        state.closingReportStatus = 'failed'
+        state.closingReportError =
+          (action.payload as string) ?? action.error.message ?? 'Failed to load Night Audit Closing report'
+        state.closingReportRequestId = null
       })
 
       .addCase(fetchShiftSummaryThunk.pending, (state) => {

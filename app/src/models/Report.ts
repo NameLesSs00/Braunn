@@ -412,5 +412,212 @@ export interface ManagementReportParams {
   sourceType?: string
 }
 
+// ─── Reservation Period Report ────────────────────────────────────────────────
 
+export interface ReservationsPeriodSummary {
+  totalReservations: number
+  totalRooms: number
+  totalNights: number
+  totalAdults: number
+  totalChildren: number
+  totalReservationAmount: number
+  totalPaid: number
+  totalDeposit: number
+  totalOutstandingBalance: number
+  expectedArrivalsCount: number
+  actualArrivalsCount: number
+  expectedDeparturesCount: number
+  actualDeparturesCount: number
+  currency: string
+}
+
+export interface ReservationPeriodRow {
+  reservationId: string
+  reservationNumber: string
+  guestId: string
+  guestName: string
+  roomNumber: string | null
+  roomTypeId: string
+  roomType: string
+  checkInDate: string
+  checkOutDate: string
+  actualCheckInAt: string | null
+  actualCheckOutAt: string | null
+  numberOfNights: number
+  roomsCount: number
+  adults: number
+  children: number
+  ratePerNight: number
+  totalReservationAmount: number
+  totalPaid: number
+  deposit: number
+  outstandingBalance: number
+  currency: string
+  reservationStatus: string
+  bookingSource: string
+  isActualArrival: boolean
+  isActualDeparture: boolean
+  createdAt: string
+}
+
+export interface ReservationsPeriodReport {
+  reportType: string
+  reportTitle: string
+  fromDate: string
+  toDate: string
+  businessDate: string
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  summary: ReservationsPeriodSummary
+  items: ReservationPeriodRow[]
+}
+
+export interface ReservationsPeriodParams {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  status?: string
+  roomTypeId?: string
+  guestId?: string
+  guestName?: string
+  reservationNumber?: string
+  sourceType?: string
+  channelCode?: string
+  page?: number
+  pageSize?: number
+  sortBy?: string
+  sortDirection?: string
+}
+
+// ─── Daily Occupancy Report ───────────────────────────────────────────────────
+
+export interface DailyOccupancySummary {
+  totalInventoryRoomNights: number
+  outOfOrderRoomNights: number
+  sellableRoomNights: number
+  occupiedRoomNights: number
+  bookedRoomNights: number
+  roomNightsSold: number
+  availableRoomNights: number
+  occupancyPercentage: number
+  roomRevenue: number
+  adr: number
+  revPar: number
+  completedStays: number
+  totalCompletedStayNights: number
+  averageLengthOfStay: number
+  currency: string
+}
+
+export interface DailyOccupancyRow {
+  date: string
+  totalInventoryRooms: number
+  outOfOrderRooms: number
+  sellableRoomNights: number
+  occupiedRooms: number
+  bookedRooms: number
+  roomNightsSold: number
+  availableRooms: number
+  occupancyPercentage: number
+  roomRevenue: number
+  adr: number
+  revPar: number
+}
+
+export interface DailyOccupancyReport {
+  reportType: string
+  reportTitle: string
+  fromDate: string
+  toDate: string
+  businessDate: string
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  summary: DailyOccupancySummary
+  dailyRows: DailyOccupancyRow[]
+}
+
+export interface DailyOccupancyReportParams {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  roomTypeId?: string
+  blockType?: string
+  page?: number
+  pageSize?: number
+}
+
+// ─── Daily Revenue Report ─────────────────────────────────────────────────────
+
+export interface DailyRevenueSummary {
+  totalNetRevenue: number
+  totalTax: number
+  totalGrossRevenue: number
+  totalCollectedPayments: number
+  totalDepositsReceived: number
+  totalUnappliedDeposits: number
+  totalRefunds: number
+  totalDiscounts: number
+  totalOutstandingBalance: number
+  transactionCount: number
+  currency: string
+}
+
+export interface DailyRevenuePeriodRow {
+  periodKey: string
+  periodLabel: string
+  transactionCount: number
+  roomRevenueNet: number
+  restaurantRevenueNet: number
+  roomServiceRevenueNet: number
+  otherServicesRevenueNet: number
+  totalNetRevenue: number
+  totalTax: number
+  totalGrossRevenue: number
+}
+
+export interface DailyRevenueReport {
+  reportType: string
+  reportTitle: string
+  fromDate: string
+  toDate: string
+  businessDate: string | null
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  summary: DailyRevenueSummary
+  periodRows: DailyRevenuePeriodRow[]
+}
+
+export interface DailyRevenueReportApiResponse extends DailyRevenueReport {
+  chargeRows: unknown[]
+  breakdownRows: unknown[]
+  paymentMethodRows: unknown[]
+  discountRows: unknown[]
+  refundRows: unknown[]
+  ledgerRows: unknown[]
+}
+
+export interface DailyRevenueReportParams {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  departmentType?: string
+  roomTypeId?: string
+  paymentMethod?: string
+  corporateAccountId?: string
+  reservationNumber?: string
+  page?: number
+  pageSize?: number
+}
 

@@ -25,6 +25,148 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-17] - Ignore Local Environment Files
+- **Type**: `Config`
+- **Module(s)**: `Repository Configuration`, `Architecture`
+- **Files Changed**:
+  - `.gitignore`
+- **Summary**:
+  - Ignore local `.env` files so development credentials are not accidentally added to version control.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/overview.md`
+
+### [2026-12-17] - Add Night Audit Closing Summary
+- **Type**: `Feature`
+- **Module(s)**: `11-night-audit`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/NightAudit.ts`
+  - `app/src/shared/apis/nightAuditApi.ts`
+  - `app/src/features/nightAudit/nightAuditSlice.ts`
+  - `app/src/pages/nightAudit/reports/NightAuditReportsPage.tsx`
+  - `app/src/pages/nightAudit/reports/NightAuditClosingReportTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added the documented Night Audit Closing endpoint as a second view in the subsystem's Reports area.
+  - Added typed summary/run data, Redux request state, documented filters and backend-driven pagination, and a revenue-by-audit-run chart.
+  - Excluded the unverified `details` array from Redux; the development response returned no detail rows for the tested date range.
+- **Wiki Pages Updated**:
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Night Audit Cashier Reports
+- **Type**: `Feature`
+- **Module(s)**: `11-night-audit`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/NightAudit.ts`
+  - `app/src/shared/apis/nightAuditApi.ts`
+  - `app/src/features/nightAudit/nightAuditSlice.ts`
+  - `app/src/pages/nightAudit/reports/NightAuditReportsPage.tsx`
+  - `app/src/shared/lib/routes.ts`
+  - `app/src/App.tsx`
+  - `app/src/widgets/layout/NightAuditLayout/NightAuditSidebar.tsx`
+  - `app/src/widgets/layout/NightAuditLayout/NightAuditHeader.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added bilingual Night Audit Reports routes and a dedicated sidebar destination.
+  - Integrated the Cashier Daily report endpoint with typed filters, Redux loading/error state, summary metrics, a cash-movement chart, shift totals, and employee collections.
+  - Added backend-driven page and page-size controls after verifying that shift rows change across pages; employee totals remain aggregate across the full filter scope.
+  - Kept transaction-row rendering and exports out of scope until the row schema and export contracts are verified.
+- **Wiki Pages Updated**:
+  - `wiki/modules/11-night-audit.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Organize Reports Within Their Subsystems
+- **Type**: `UI/UX`
+- **Module(s)**: `01-pms-front-office`, `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/pages/guests/GuestsPage.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+- **Summary**:
+  - Made the guest statistics view a clearly named Reports tab within the Guests workspace.
+  - Documented the direction that each subsystem owns its domain-specific Reports tab; the global Reports workspace remains for cross-functional analytics.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add the Daily Revenue Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/models/Report.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportTabs.tsx`
+  - `app/src/pages/reports/components/DailyRevenueTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added typed access to `GET /reports/revenue/daily` and a dedicated Daily Revenue tab in the Reports subsystem.
+  - The tab provides period, room-type, department, payment-method, corporate-account, and reservation filters; revenue/tax/payment summaries; and paginated revenue-by-period rows.
+  - A read-only development-backend check returned HTTP 200 and confirmed the response shape without retaining report values. UI copy remains English; German localization is deferred.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Daily Guest Statistics
+- **Type**: `Feature`
+- **Module(s)**: `01-pms-front-office`
+- **Files Changed**:
+  - `app/src/models/Guest.ts`
+  - `app/src/shared/apis/guestsApi.ts`
+  - `app/src/features/guests/guestsSlice.ts`
+  - `app/src/pages/guests/GuestsPage.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added typed access to `GET /reports/guests/daily` and a Daily Guest Report view alongside the existing guest directory.
+  - The view includes guest-count summaries, daily demographics, nationality and room breakdowns, filtered guest stays, and paging. The API service strips identity numbers and contact details before report records enter Redux state.
+  - A read-only development-backend check returned HTTP 200 and confirmed the response shape without recording report values. UI copy remains English; German localization is deferred.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-17] - Add the Daily Occupancy Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/models/Report.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/OccupancyForecastTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added typed, cancellable access to `GET /reports/occupancy/daily` and a paginated daily occupancy, ADR, and RevPAR table with summary metrics in the existing Occupancy & Forecast view.
+  - The report uses the selected date range and room type while preserving the existing occupancy forecast charts. UI copy remains English; German localization is deferred.
+  - A read-only development-backend check returned HTTP 200 and confirmed the response shape without recording report values.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-17] - Add the Reservations Period Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/models/Report.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportTabs.tsx`
+  - `app/src/pages/reports/components/ReservationsPeriodTab.tsx`
+- **Summary**:
+  - Added typed access to `GET /reports/reservations/period` and a Reservations tab with date/source/room filters, summary totals, paginated results, and loading/error/empty states.
+  - Kept the initial UI copy in English; German localization is deferred to the planned localization phase.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+
 ### [2026-12-15] - Standardize the Braun Backend Host
 - **Type**: `Config`
 - **Module(s)**: `Architecture`, `SignalR`, `Shared API`

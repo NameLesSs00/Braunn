@@ -6,7 +6,10 @@ import {
   MdSpeed,
   MdCellTower,
   MdCancel,
+  MdEventNote,
+  MdAttachMoney,
 } from 'react-icons/md'
+import type { MouseEventHandler } from 'react'
 
 const REPORT_TABS = [
   { id: 'kpi', label: 'KPI Dashboard' },
@@ -15,6 +18,8 @@ const REPORT_TABS = [
   { id: 'pace', label: 'Pace Report' },
   { id: 'channel', label: 'Channel Performance' },
   { id: 'cancellation', label: 'Cancellation & No Show' },
+  { id: 'reservations', label: 'Reservations' },
+  { id: 'dailyRevenue', label: 'Daily Revenue' },
 ]
 
 const tabIcons: Record<string, React.ElementType> = {
@@ -24,11 +29,13 @@ const tabIcons: Record<string, React.ElementType> = {
   pace: MdSpeed,
   channel: MdCellTower,
   cancellation: MdCancel,
+  reservations: MdEventNote,
+  dailyRevenue: MdAttachMoney,
 }
 
 interface ReportTabsProps {
   activeTab: string
-  onTabChange: (tabId: string) => void
+  onTabChange: MouseEventHandler<HTMLButtonElement>
 }
 
 export function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) {
@@ -40,8 +47,9 @@ export function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) {
         return (
           <button
             key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={`flex flex-1 items-center justify-center gap-2 px-4 py-3.5 text-[14px] font-semibold transition-colors relative ${
+            data-tab-id={tab.id}
+            onClick={onTabChange}
+            className={`flex min-w-max flex-none items-center justify-center gap-2 px-4 py-3.5 text-[14px] font-semibold transition-colors relative ${
               isActive ? 'bg-white text-[#0B4EA2] border-b-[3px] border-[#0B4EA2] shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100 border-b-[3px] border-transparent'
             }`}
           >

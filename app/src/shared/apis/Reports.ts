@@ -14,6 +14,13 @@ import type {
   ManagementDashboardData,
   LosReportData,
   ManagementReportParams,
+  ReservationsPeriodParams,
+  ReservationsPeriodReport,
+  DailyOccupancyReportParams,
+  DailyOccupancyReport,
+  DailyRevenueReport,
+  DailyRevenueReportApiResponse,
+  DailyRevenueReportParams,
 } from '../../models/Report'
 
 
@@ -205,4 +212,91 @@ export function getManagementLos(params: ManagementReportParams, signal?: AbortS
     path: `reports/management/los?${buildManagementQp(params)}`,
     signal,
   }).then((r) => unwrapApiResponse<LosReportData>(r))
+}
+
+export function getReservationsPeriodReport(
+  params: ReservationsPeriodParams,
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.status) query.set('Status', params.status)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.guestId) query.set('GuestId', params.guestId)
+  if (params.guestName) query.set('GuestName', params.guestName)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.sourceType) query.set('SourceType', params.sourceType)
+  if (params.channelCode) query.set('ChannelCode', params.channelCode)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  if (params.sortBy) query.set('SortBy', params.sortBy)
+  if (params.sortDirection) query.set('SortDirection', params.sortDirection)
+
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/reservations/period?${query.toString()}`,
+    signal,
+  }).then((response) => unwrapApiResponse<ReservationsPeriodReport>(response))
+}
+
+export function getDailyOccupancyReport(
+  params: DailyOccupancyReportParams,
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.blockType) query.set('BlockType', params.blockType)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/occupancy/daily?${query.toString()}`,
+    signal,
+  }).then((response) => unwrapApiResponse<DailyOccupancyReport>(response))
+}
+
+export function getDailyRevenueReport(
+  params: DailyRevenueReportParams,
+  signal?: AbortSignal
+): Promise<DailyRevenueReport> {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.departmentType) query.set('DepartmentType', params.departmentType)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.paymentMethod) query.set('PaymentMethod', params.paymentMethod)
+  if (params.corporateAccountId) query.set('CorporateAccountId', params.corporateAccountId)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/revenue/daily?${query.toString()}`,
+    signal,
+  }).then((response) => {
+    const report = unwrapApiResponse<DailyRevenueReportApiResponse>(response)
+    return {
+      reportType: report.reportType,
+      reportTitle: report.reportTitle,
+      fromDate: report.fromDate,
+      toDate: report.toDate,
+      businessDate: report.businessDate,
+      generatedAtUtc: report.generatedAtUtc,
+      currency: report.currency,
+      page: report.page,
+      pageSize: report.pageSize,
+      totalCount: report.totalCount,
+      totalPages: report.totalPages,
+      summary: report.summary,
+      periodRows: report.periodRows,
+    }
+  })
 }

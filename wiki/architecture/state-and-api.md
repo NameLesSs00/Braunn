@@ -50,7 +50,8 @@ API modules are located in two places depending on domain evolution:
    - Corporate & Groups (`CorporateAccount.ts`, `CorporateContract.ts`, `CorporateReservation.ts`, `corporateCancellationPoliciesApi.ts`, `GroupContract.ts`, `GroupReservations.ts`, `reservationPoliciesApi.ts`)
    - Maintenance (`maintenanceRequestsApi.ts`, `preventiveMaintenanceApi.ts`, `maintenanceItemsApi.ts`, `maintenanceCategoriesApi.ts`, `maintenanceUnitsApi.ts`, `maintenanceIssuesApi.ts`, `maintenancePurchasesApi.ts`, `notificationsApi.ts`)
    - Restaurant (`restaurantRestaurantsApi.ts`, `restaurantWarehousesApi.ts`, `restaurantUnitsApi.ts`, `restaurantMaterialsApi.ts`, `restaurantMaterialRequestsApi.ts`, `restaurantProductsApi.ts`, `restaurantMealsApi.ts`, `restaurantCouponsApi.ts`, `restaurantInventoryApi.ts`)
-   - Auth, Guests, Reports, Night Audit & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `nightAuditApi.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`)
+   - Auth, Guests, Reports, Night Audit & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `nightAuditApi.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`). `guestsApi.ts` includes the typed, cancellable `GET /reports/guests/daily` service; its data and request state live in the existing `guests` Redux key.
+   - The Reports API includes typed, cancellable report services for `GET /reports/reservations/period`, `GET /reports/occupancy/daily`, and `GET /reports/revenue/daily`, wired to the existing reports Redux slice and their dedicated Reports workspace tabs/views.
 
 2. **Domain-Scoped Shared Folders (`app/src/shared/*shared/`)**:
    - **Accounting**: `app/src/shared/Accountingshared/` (`ownersApi.ts`, `roomManagementContractsApi.ts`)
@@ -80,3 +81,13 @@ The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/s
 | **HRM** | `departments`, `hrShifts`, `shiftAssignments`, `positions`, `hrEmployees`, `bonuses`, `deductions`, `hrLeaves`, `hrPayroll`, `hrTerminations`, `hrManagement` |
 | **Accounting, Admin & Auth** | `auth`, `owners`, `roomManagementContracts`, `financialSettings`, `reports` |
 | **Night Audit** | `nightAudit` |
+
+The existing `reports` Redux key also stores Reservations Period, Daily
+Occupancy, and Daily Revenue report data, request status, and errors in
+`reportsSlice.ts`; this adds no new store slice.
+The existing `guests` Redux key also stores Daily Guest Report data, request
+status, and errors in `guestsSlice.ts`; this adds no new store slice.
+The existing `nightAudit` Redux key also stores Cashier Daily and Night Audit
+Closing report responses, request statuses, and isolated errors/request IDs in
+`nightAuditSlice.ts`; their API helpers are `getCashierDailyReport` and
+`getNightAuditClosingReport` in `nightAuditApi.ts`.

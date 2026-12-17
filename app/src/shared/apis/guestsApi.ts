@@ -1,5 +1,12 @@
 import { apiRequest, unwrapApiResponse, PaginatedResponse } from './apiClient'
-import type { CreateGuestRequest, Guest, UpdateGuestRequest } from '../../models/Guest'
+import type {
+  CreateGuestRequest,
+  DailyGuestReport,
+  DailyGuestReportApiResponse,
+  DailyGuestReportParams,
+  Guest,
+  UpdateGuestRequest,
+} from '../../models/Guest'
 
 
 export function getGuests(params?: { pageNumber?: number; pageSize?: number; search?: string; status?: string; guestType?: string; roomType?: string; checkInFrom?: string; checkInTo?: string }, signal?: AbortSignal) {
@@ -15,6 +22,61 @@ export function getGuests(params?: { pageNumber?: number; pageSize?: number; sea
   if (p.checkInTo) urlParams.append('checkInTo', p.checkInTo)
 
   return apiRequest<unknown>({ method: 'GET', path: `/guests?${urlParams.toString()}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Guest>>(r))
+}
+
+export function getDailyGuestReport(
+  params: DailyGuestReportParams,
+  signal?: AbortSignal
+): Promise<DailyGuestReport> {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.guestId) query.set('GuestId', params.guestId)
+  if (params.guestName) query.set('GuestName', params.guestName)
+  if (params.nationality) query.set('Nationality', params.nationality)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.roomNumber) query.set('RoomNumber', params.roomNumber)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.minStays !== undefined) query.set('MinStays', String(params.minStays))
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  if (params.sortBy) query.set('SortBy', params.sortBy)
+  if (params.sortDirection) query.set('SortDirection', params.sortDirection)
+
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/guests/daily?${query.toString()}`,
+    signal,
+  }).then((response) => {
+    const report = unwrapApiResponse<DailyGuestReportApiResponse>(response)
+    return {
+      ...report,
+      items: report.items.map((item) => ({
+        guestId: item.guestId,
+        guestName: item.guestName,
+        nationality: item.nationality,
+        reservationId: item.reservationId,
+        reservationNumber: item.reservationNumber,
+        roomNumber: item.roomNumber,
+        roomType: item.roomType,
+        checkInDate: item.checkInDate,
+        checkOutDate: item.checkOutDate,
+        actualCheckInAt: item.actualCheckInAt,
+        actualCheckOutAt: item.actualCheckOutAt,
+        numberOfNights: item.numberOfNights,
+        adults: item.adults,
+        children: item.children,
+        totalGuestsInParty: item.totalGuestsInParty,
+        guestNights: item.guestNights,
+        companionsCount: item.companionsCount,
+        reservationStatus: item.reservationStatus,
+        totalStays: item.totalStays,
+        totalRevenue: item.totalRevenue,
+        currency: item.currency,
+      })),
+    }
+  })
 }
 
 export function getGuestById(id: string, signal?: AbortSignal) {

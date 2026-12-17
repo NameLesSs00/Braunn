@@ -3,12 +3,16 @@ import { clearAuth, getAccessToken } from '../utils/authUtils'
 import type {
   AllotmentReleaseAudit,
   AllotmentReleaseResult,
+  CashierDailyReportQuery,
+  CashierDailyReportResponse,
   CompleteNightAuditRequest,
   DailyTrialBalanceReport,
   FrontOfficeStayItem,
   NightAuditSummary,
   NoShowAnalytics,
   NoShowCandidate,
+  NightAuditClosingReportQuery,
+  NightAuditClosingReportResponse,
   ProcessNoShowRequest,
   ProcessNoShowResponse,
   PropertyArAgingRollup,
@@ -184,6 +188,93 @@ export function getCashierAuditReport(businessDate?: string, signal?: AbortSigna
     path: `/reports/cashier-audit${qs}`,
     signal,
   }).then((r) => unwrapApiResponse<PropertyCashierAuditReport>(r))
+}
+
+export async function getCashierDailyReport(
+  params?: CashierDailyReportQuery,
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params?.shiftId) query.set('ShiftId', params.shiftId)
+  if (params?.treasuryAccountId) query.set('TreasuryAccountId', params.treasuryAccountId)
+  if (params?.nightAuditRunId) query.set('NightAuditRunId', params.nightAuditRunId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/cashier/daily?${qs}` : '/reports/cashier/daily',
+    signal,
+  })
+  const report = unwrapApiResponse<CashierDailyReportResponse>(response)
+  if (!report) throw new Error('Cashier Daily report returned an empty response')
+  return {
+    reportType: report.reportType,
+    reportTitle: report.reportTitle,
+    fromDate: report.fromDate,
+    toDate: report.toDate,
+    businessDate: report.businessDate,
+    generatedAtUtc: report.generatedAtUtc,
+    currency: report.currency,
+    page: report.page,
+    pageSize: report.pageSize,
+    totalCount: report.totalCount,
+    totalPages: report.totalPages,
+    summary: report.summary,
+    shifts: report.shifts,
+    employeeCollections: report.employeeCollections,
+  }
+}
+
+export async function getNightAuditClosingReport(
+  params?: NightAuditClosingReportQuery,
+  signal?: AbortSignal
+) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params?.shiftId) query.set('ShiftId', params.shiftId)
+  if (params?.treasuryAccountId) query.set('TreasuryAccountId', params.treasuryAccountId)
+  if (params?.nightAuditRunId) query.set('NightAuditRunId', params.nightAuditRunId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/night-audit/closing?${qs}` : '/reports/night-audit/closing',
+    signal,
+  })
+  const report = unwrapApiResponse<NightAuditClosingReportResponse>(response)
+  if (!report) throw new Error('Night Audit Closing report returned an empty response')
+  return {
+    reportType: report.reportType,
+    reportTitle: report.reportTitle,
+    fromDate: report.fromDate,
+    toDate: report.toDate,
+    businessDate: report.businessDate,
+    auditExecutionReference: report.auditExecutionReference,
+    auditStatus: report.auditStatus,
+    executionTimeUtc: report.executionTimeUtc,
+    executingUser: report.executingUser,
+    failedOperations: report.failedOperations,
+    unpostedTransactions: report.unpostedTransactions,
+    reconciliationDifferences: report.reconciliationDifferences,
+    generatedAtUtc: report.generatedAtUtc,
+    currency: report.currency,
+    page: report.page,
+    pageSize: report.pageSize,
+    totalCount: report.totalCount,
+    totalPages: report.totalPages,
+    totalAmount: report.totalAmount,
+    totalTax: report.totalTax,
+    auditRuns: report.auditRuns,
+  }
 }
 
 export function getDailyTrialBalance(

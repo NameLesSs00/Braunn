@@ -149,6 +149,7 @@ export const englishRoutes = {
   nightAudit: {
     root: '/night-audit',
     dashboard: '/night-audit/dashboard',
+    reports: '/night-audit/reports',
     cashierReconciliation: '/night-audit/cashier-reconciliation',
     exceptions: '/night-audit/exceptions',
     noShows: '/night-audit/no-shows',
@@ -300,6 +301,7 @@ export const germanRoutes = {
   nightAudit: {
     root: '/nachtaudit',
     dashboard: '/nachtaudit/uebersicht',
+    reports: '/nachtaudit/berichte',
     cashierReconciliation: '/nachtaudit/kassenabstimmung',
     exceptions: '/nachtaudit/ausnahmen',
     noShows: '/nachtaudit/no-shows',
