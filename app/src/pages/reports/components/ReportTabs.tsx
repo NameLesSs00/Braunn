@@ -8,6 +8,7 @@ import {
   MdCancel,
   MdEventNote,
   MdAttachMoney,
+  MdBusiness,
 } from 'react-icons/md'
 import type { MouseEventHandler } from 'react'
 
@@ -20,6 +21,8 @@ const REPORT_TABS = [
   { id: 'cancellation', label: 'Cancellation & No Show' },
   { id: 'reservations', label: 'Reservations' },
   { id: 'dailyRevenue', label: 'Daily Revenue' },
+  { id: 'departmentPerformance', label: 'Department Performance' },
+  { id: 'reservationsWithoutDeposit', label: 'Reservations Without Deposit' },
 ]
 
 const tabIcons: Record<string, React.ElementType> = {
@@ -31,6 +34,8 @@ const tabIcons: Record<string, React.ElementType> = {
   cancellation: MdCancel,
   reservations: MdEventNote,
   dailyRevenue: MdAttachMoney,
+  departmentPerformance: MdBusiness,
+  reservationsWithoutDeposit: MdEventNote,
 }
 
 interface ReportTabsProps {

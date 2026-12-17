@@ -23,6 +23,7 @@ import {
 } from '../../features/guests/guestsSlice'
 import type { Guest as ApiGuest } from '../../models/Guest'
 import { AppDatePicker } from '../../shared/ui/AppDatePicker'
+import { AdultsChildrenReportTab } from './AdultsChildrenReportTab'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -508,6 +509,7 @@ export function GuestsPage() {
 
   const [currentPage, setCurrentPage] = useState(1)
   const [activeView, setActiveView] = useState<'directory' | 'daily-report'>('directory')
+  const [activeGuestReport, setActiveGuestReport] = useState<'daily' | 'adults-children'>('daily')
   const pageSize = 50
   const topRef = useRef<HTMLDivElement>(null)
 
@@ -706,7 +708,29 @@ export function GuestsPage() {
           Reports
         </button>
       </div>
-      {activeView === 'daily-report' ? <DailyGuestReportTab /> : (
+      {activeView === 'daily-report' ? (
+        <section className="space-y-5">
+          <div className="flex gap-2 border-b border-slate-200">
+            <button
+              type="button"
+              aria-pressed={activeGuestReport === 'daily'}
+              onClick={() => setActiveGuestReport('daily')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${activeGuestReport === 'daily' ? 'border-[#0B4EA2] text-[#0B4EA2]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            >
+              Daily Guest Statistics
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeGuestReport === 'adults-children'}
+              onClick={() => setActiveGuestReport('adults-children')}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold ${activeGuestReport === 'adults-children' ? 'border-[#0B4EA2] text-[#0B4EA2]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            >
+              Adults &amp; Children
+            </button>
+          </div>
+          {activeGuestReport === 'daily' ? <DailyGuestReportTab /> : <AdultsChildrenReportTab />}
+        </section>
+      ) : (
         <>
       {/* ── Filter panel ── */}
       <div className="rounded-2xl bg-white p-6 shadow-sm">

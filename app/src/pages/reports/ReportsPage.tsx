@@ -30,6 +30,7 @@ import { ChannelPerformanceTab } from './components/ChannelPerformanceTab'
 import { CancellationTab } from './components/CancellationTab'
 import { ReservationsPeriodTab } from './components/ReservationsPeriodTab'
 import { DailyRevenueTab } from './components/DailyRevenueTab'
+import { ManagementRecordReportTab } from './components/ManagementRecordReportTab'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -408,7 +409,9 @@ export function ReportsPage() {
       {/* Tabs Navigation */}
       <ReportTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
-      {activeTab !== 'dailyRevenue' && (
+      {activeTab !== 'dailyRevenue' &&
+        activeTab !== 'departmentPerformance' &&
+        activeTab !== 'reservationsWithoutDeposit' && (
         <ReportFilters
           dateFrom={dateFrom}
           setDateFrom={handleDateFromChange}
@@ -526,9 +529,26 @@ export function ReportsPage() {
       )}
 
       {activeTab === 'dailyRevenue' && <DailyRevenueTab />}
+      {activeTab === 'departmentPerformance' && (
+        <ManagementRecordReportTab reportKind="departmentPerformance" />
+      )}
+      {activeTab === 'reservationsWithoutDeposit' && (
+        <ManagementRecordReportTab reportKind="reservationsWithoutDeposit" />
+      )}
 
       {/* ── Other tabs: placeholder ── */}
-      {!['kpi', 'revenue', 'occupancy', 'pace', 'channel', 'cancellation', 'reservations', 'dailyRevenue'].includes(activeTab) && (
+      {![
+        'kpi',
+        'revenue',
+        'occupancy',
+        'pace',
+        'channel',
+        'cancellation',
+        'reservations',
+        'dailyRevenue',
+        'departmentPerformance',
+        'reservationsWithoutDeposit',
+      ].includes(activeTab) && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-slate-400 text-[14px]">
           This report view is coming soon.
         </div>

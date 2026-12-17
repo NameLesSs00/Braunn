@@ -2,6 +2,11 @@
 
 ## Status
 
+> **NEEDS REVIEW:** Before release, review the new report views and validate
+> their backend response shapes and pagination with a current development
+> credential. Outstanding limitations are recorded below and in the endpoint
+> matrix.
+
 Contract validation and frontend placement mapping are underway. Four initial
 mapped reports are implemented: Reservations Period, Daily Occupancy, Daily
 Guest Statistics, and Daily Revenue. The Cashier Daily endpoint is partially
@@ -13,9 +18,37 @@ are implemented; the empty `details` array and its row contract remain pending
 verification. The other endpoint groups remain in progress. The 82-page source
 guide is available locally at
 `docs/new requments/PMS_Reports_Invoices_API_Guide_AR.pdf`; the source PDF is
-not included in this push.
+maintained as a local reference and excluded from version control.
 The route-by-route working ledger is
 [`PMS_Reports_Invoices_Endpoint_Matrix.csv`](./PMS_Reports_Invoices_Endpoint_Matrix.csv).
+The Treasury Balances endpoint is now partially integrated in Accounting >
+Treasury > Reports with summary metrics, an account balance table, a chart, and
+documented filters. Its transaction rows remain omitted pending schema review;
+backend pagination still needs revalidation with a current development token.
+The Treasury Daily Summary endpoint is now available in the same Reports area,
+reusing only the response fields documented in the guide; the current credential
+also returned HTTP 401 for its read-only check.
+The Deposits and Withdrawals endpoint is now available as a third Treasury
+report view. Its guide sample exposes the shared report summary and account
+fields; detail rows and pagination still need runtime verification.
+Safe Transfers, Statement, and Transactions are now available as additional
+Treasury report views. The guide samples document only the shared report
+metadata, summary, and accounts fields; transaction-level detail and server
+pagination remain unverified. The current development credential has returned
+HTTP 401 for Treasury report checks, so these three endpoints have not been
+independently verified at runtime.
+The Management > Department Performance report now has a dedicated tab using
+the guide's report fields, row schema, filters, and backend pagination metadata.
+Its live response and paging behavior remain unverified with the current
+development credential.
+Reservations Without Deposit is now a second Management report tab using the
+same documented row contract and filters. Its live response and paging also
+remain unverified.
+The Guests > Reports area now includes an Adults & Children summary view with
+the guide-documented filters, aggregate counts, and a composition chart. The
+guide truncates its `items` schema after identity/contact fields, so row details
+are intentionally excluded from the UI and Redux. The endpoint has not been
+live-checked; filtering and backend pagination still need validation.
 
 The guide lists 352 endpoint entries and reports `352 VERIFIED / 0 FAILED`.
 That is the guide's stated result; it is not independent confirmation that the
@@ -129,16 +162,24 @@ report catalog:
 | --- | --- | --- |
 | Reservations for a date period | `GET /api/reports/reservations/period` | Reports > Reservations |
 | Daily guest statistics | `GET /api/reports/guests/daily` | Front Office > Guests > Daily Guest Report (implemented; date, guest, nationality, room, reservation, stay-count, and paging filters) |
+| Adults and children totals | `GET /api/reports/guests/adults-children` | Front Office > Guests > Reports > Adults & Children (documented filters and summary chart implemented; detail rows withheld because the guide truncates their schema; live filtering/paging unverified) |
 | Daily occupancy, ADR, and RevPAR | `GET /api/reports/occupancy/daily` | Reports > Occupancy (implemented; date, room type, and paging filters) |
 | Daily revenue, tax, and payments | `GET /api/reports/revenue/daily` | Reports subsystem > Daily Revenue (implemented; own date, department, room, payment, account, reservation, and paging filters) |
 | Invoice register | `GET /api/invoices/register/period` | Front Office > Invoices |
 | Guest folio statement | `GET /api/invoices/folio-statement/{reservationId}` | Reservation details and Invoices |
 | Cashier shifts and variances | `GET /api/reports/cashier/daily` | Night Audit > Reports > Cashier Daily (summary, shift, and employee aggregates implemented; transaction detail pending schema verification) |
-| Treasury balances and movements | `GET /api/reports/treasury/balances` | Accounting > Treasury Reports |
+| Treasury balances and movements | `GET /api/reports/treasury/balances` | Accounting > Treasury > Reports (summary, account balances, chart, filters and metadata-driven paging implemented; transaction detail and pagination behavior require revalidation) |
+| Daily Treasury Summary | `GET /api/reports/treasury/daily-summary` | Accounting > Treasury > Reports > Daily Summary (summary, account balances, chart, filters, and metadata-driven paging; live validation blocked by HTTP 401) |
+| Treasury deposits and withdrawals | `GET /api/reports/treasury/deposits-withdrawals` | Accounting > Treasury > Reports > Deposits & Withdrawals (documented summary/account fields, filters, and metadata-driven paging; detail rows and live paging not verified) |
+| Treasury safe transfers | `GET /api/reports/treasury/safe-transfers` | Accounting > Treasury > Reports > Safe Transfers (guide-documented summary/account fields; detail rows and live paging not verified) |
+| Treasury statement | `GET /api/reports/treasury/statement` | Accounting > Treasury > Reports > Statement (guide-documented summary/account fields; statement rows and live paging not verified) |
+| Treasury transactions | `GET /api/reports/treasury/transactions` | Accounting > Treasury > Reports > Transactions (guide-documented summary/account fields; transaction rows and live paging not verified) |
 | Night audit closing summary | `GET /api/reports/night-audit/closing` | Night Audit > Reports > Closing Summary (summary, revenue chart, audit runs, and server paging implemented; detail rows pending schema verification) |
 | Housekeeping room status and discrepancies | `GET /api/reports/housekeeping/room-status` | Housekeeping > Reports |
 | Restaurant sales and coupons | `GET /api/reports/restaurant/daily-sales` | Restaurant/POS Admin > Reports |
 | Daily management performance | `GET /api/reports/management/hotel-daily-summary` | Reports > Management |
+| Department performance | `GET /api/reports/management/department-performance` | Reports > Management > Department Performance (guide schema, filters, summary, category chart, rows, and paging controls implemented; runtime paging unverified) |
+| Reservations without deposit | `GET /api/reports/management/reservations-without-deposit` | Reports > Management > Reservations Without Deposit (shared documented row schema and filters implemented; runtime response and paging unverified) |
 
 ## Initial Live Development-Backend Checks
 
@@ -183,6 +224,35 @@ Only HTTP statuses and response field names/types were retained:
   distinct audit-run rows and accurate page metadata. The `details` array was
   empty for the tested range; only response field names/types and array counts
   were retained.
+- On 2026-12-17, the Treasury Balances endpoint returned HTTP 401 during a
+  follow-up check because the stored development credential was no longer
+  accepted. Earlier read-only validation on 2026-12-10 returned HTTP 200 and
+  recorded response field names. The report UI currently uses only the
+  documented summary and account fields; pagination and transaction rows need
+  revalidation with a current credential before being considered complete.
+  The current production build and focused ESLint pass; the repository-wide
+  TypeScript check still has unrelated existing errors, with none in the
+  changed Treasury files.
+- On 2026-12-17, the Treasury Daily Summary guide sample documented the same
+  summary and account shapes as Treasury Balances. A read-only development
+  request returned HTTP 401; its runtime response and pagination behavior
+  could not be verified with the current credential.
+- On 2026-12-17, the Deposits and Withdrawals guide sample documented report
+  metadata, summary metrics, and account rows. A read-only development request
+  returned HTTP 401; transaction detail and pagination behavior remain
+  unverified.
+- The Department Performance guide sample documents a paginated report with
+  total amount, record rows, and filters for dates, room type, floor, and
+  employee. The UI uses those documented fields; the endpoint has not yet been
+  live-validated, so its runtime schema and paging still need verification.
+- The Reservations Without Deposit guide sample documents the same row
+  contract and filters as Department Performance. It uses the shared typed
+  Management report view; live schema and pagination remain unverified.
+- The guide samples for Treasury Safe Transfers, Statement, and Transactions
+  document the same report metadata, summary metrics, and account-row shape.
+  Their report views project only those documented fields; transaction/detail
+  rows and live paging are not verified because the current development
+  credential has returned HTTP 401 for Treasury report checks.
 
 ## Delivery Sequence
 

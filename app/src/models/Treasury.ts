@@ -91,6 +91,68 @@ export interface TreasuryTransactionsQueryParams {
   pageSize?: number
 }
 
+export interface TreasuryBalancesReportQuery {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  employeeUserId?: string
+  shiftId?: string
+  treasuryAccountId?: string
+  nightAuditRunId?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface TreasuryBalancesReportSummary {
+  totalLedgerBalance: number
+  totalCredits: number
+  totalDebits: number
+  totalSafeDrops: number
+  totalBankDeposits: number
+  totalTransfers: number
+  transactionCount: number
+  currency: string
+}
+
+export interface TreasuryBalancesReportAccount {
+  accountId: string
+  accountCode: string | null
+  accountName: string | null
+  accountType: string
+  isActive: boolean
+  openingBalance: number
+  totalCredits: number
+  totalDebits: number
+  closingBalance: number
+}
+
+export interface TreasuryBalancesReport {
+  reportType: string
+  reportTitle: string
+  fromDate: string | null
+  toDate: string | null
+  businessDate: string | null
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  summary: TreasuryBalancesReportSummary
+  accounts: TreasuryBalancesReportAccount[]
+}
+
+export type TreasuryDailySummaryReportQuery = TreasuryBalancesReportQuery
+export type TreasuryDailySummaryReport = TreasuryBalancesReport
+export type TreasuryDepositsWithdrawalsReportQuery = TreasuryBalancesReportQuery
+export type TreasuryDepositsWithdrawalsReport = TreasuryBalancesReport
+export type TreasurySafeTransfersReportQuery = TreasuryBalancesReportQuery
+export type TreasurySafeTransfersReport = TreasuryBalancesReport
+export type TreasuryStatementReportQuery = TreasuryBalancesReportQuery
+export type TreasuryStatementReport = TreasuryBalancesReport
+export type TreasuryTransactionsReportQuery = TreasuryBalancesReportQuery
+export type TreasuryTransactionsReport = TreasuryBalancesReport
+
 export interface VerifySafeDropRequest {
   actualAmount?: number | null
   reference?: string | null

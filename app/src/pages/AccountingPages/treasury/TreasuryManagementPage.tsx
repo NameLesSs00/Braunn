@@ -34,6 +34,7 @@ import { fetchBusinessDate } from '../../../features/shift/shiftSlice'
 import { showErrorToast, showSuccessToast } from '../../../shared/ui/toastFeedback'
 import { Modal } from '../../../shared/ui/Modal'
 import { formatMoney, formatUtcDateTime } from '../../nightAudit/utils/nightAuditFormatters'
+import { TreasuryReportsTab } from './TreasuryReportsTab'
 import { AccountingLayout } from '../../../widgets/layout/AccountingLayout/AccountingLayout'
 import type {
   TreasuryAccountDto,
@@ -41,7 +42,7 @@ import type {
   TreasuryTransactionDto,
 } from '../../../models/Treasury'
 
-type Tab = 'accounts' | 'transactions' | 'drawers' | 'snapshots'
+type Tab = 'accounts' | 'transactions' | 'drawers' | 'snapshots' | 'reports'
 
 export function TreasuryManagementPage() {
   const dispatch = useAppDispatch()
@@ -456,6 +457,7 @@ export function TreasuryManagementPage() {
               },
               { key: 'drawers', label: `Cash Drawers (${drawers.length})`, Icon: Wallet },
               { key: 'snapshots', label: 'Daily Snapshots', Icon: CalendarDays },
+              { key: 'reports', label: 'Reports', Icon: ShieldCheck },
             ] as const
           ).map(({ key, label, Icon }) => {
             const isActive = tab === key
@@ -822,6 +824,8 @@ export function TreasuryManagementPage() {
             </div>
           </section>
         )}
+
+        {tab === 'reports' && <TreasuryReportsTab />}
       </div>
 
       {/* Create Treasury Account Modal */}

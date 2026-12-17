@@ -621,3 +621,50 @@ export interface DailyRevenueReportParams {
   pageSize?: number
 }
 
+// ─── Management Department Performance Report ────────────────────────────────
+
+export interface DepartmentPerformanceRow {
+  referenceId: string
+  referenceNumber: string
+  date: string
+  category: string
+  titleOrGuest: string
+  status: string
+  notes: string | null
+  amount: number
+  secondaryAmount: number
+  percentage: number
+  currency: string
+}
+
+export interface DepartmentPerformanceReport {
+  reportType: string
+  reportTitle: string
+  fromDate: string
+  toDate: string
+  businessDate: string | null
+  generatedAtUtc: string
+  currency: string
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+  totalAmount: number
+  kpiSummary: null
+  rows: DepartmentPerformanceRow[]
+}
+
+export interface DepartmentPerformanceReportParams {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  roomTypeId?: string
+  floor?: number
+  employeeUserId?: string
+  page?: number
+  pageSize?: number
+}
+
+export type ReservationsWithoutDepositReport = DepartmentPerformanceReport
+export type ReservationsWithoutDepositReportParams = DepartmentPerformanceReportParams
+

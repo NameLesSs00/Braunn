@@ -25,6 +25,143 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-17] - Add Adults & Children Guest Report Summary
+- **Type**: `Feature`
+- **Module(s)**: `01-pms-front-office`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Guest.ts`
+  - `app/src/shared/apis/guestsApi.ts`
+  - `app/src/features/guests/guestsSlice.ts`
+  - `app/src/pages/guests/GuestsPage.tsx`
+  - `app/src/pages/guests/AdultsChildrenReportTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added the guide-documented Adults & Children filters, aggregate report state, summary cards, and chart inside Guests > Reports.
+  - Row details are intentionally excluded because the guide truncates their schema after identity/contact fields; live filtering and pagination remain unverified.
+  - **NEEDS REVIEW** before release, including runtime schema and pagination checks for partially integrated reports.
+- **Wiki Pages Updated**:
+  - `wiki/modules/01-pms-front-office.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Reservations Without Deposit Management Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Report.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportTabs.tsx`
+  - `app/src/pages/reports/components/ManagementRecordReportTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added Reservations Without Deposit using the guide-confirmed shared Management row schema and filters.
+  - Runtime response and pagination remain unverified.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Management Department Performance Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Report.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/features/reports/reportsSlice.ts`
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportTabs.tsx`
+  - `app/src/pages/reports/components/ManagementRecordReportTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added the guide-mapped Department Performance report with documented filters, summary, category chart, and backend-metadata-driven paging.
+  - Live response and pagination behavior remain unverified.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Treasury Safe Transfers, Statement, and Transactions Reports
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Treasury.ts`
+  - `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/features/treasury/treasurySlice.ts`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added three Treasury report views using the guide-documented shared summary/account fields and common report filters.
+  - Detail rows and backend pagination remain unverified because the current development credential is rejected.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Treasury Deposits and Withdrawals Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Treasury.ts`
+  - `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/features/treasury/treasurySlice.ts`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added Deposits and Withdrawals as a third view in Treasury Reports with the documented filters, summary metrics, and account balances.
+  - Current development credentials returned HTTP 401; detail rows and pagination still need runtime verification.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-17] - Add Treasury Daily Summary Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Treasury.ts`
+  - `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/features/treasury/treasurySlice.ts`
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added Treasury Daily Summary as a second view in the subsystem Reports tab, with documented summary/account projection, filters, charts, and paging controls.
+  - Current development credentials returned HTTP 401, so runtime response and pagination remain unverified.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
+### [2026-12-17] - Add Treasury Balances Report
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Treasury.ts`
+  - `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/features/treasury/treasurySlice.ts`
+  - `app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx`
+  - `app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added the guide-mapped Treasury Balances report inside the existing Treasury workspace with documented filters, summary metrics, account balances, a chart, and paging controls.
+  - Projected only documented summary/account fields into Redux; transaction rows and pagination behavior await verification with a current development credential.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
 ### [2026-12-17] - Ignore Local Environment Files
 - **Type**: `Config`
 - **Module(s)**: `Repository Configuration`, `Architecture`

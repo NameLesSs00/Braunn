@@ -8,10 +8,22 @@ import type {
   ReverseTreasuryTransactionRequest,
   TreasuryAccountDto,
   TreasuryAccountReconciliationDto,
+  TreasuryBalancesReport,
+  TreasuryBalancesReportQuery,
   TreasuryBankDepositRequest,
   TreasuryDailySnapshotDto,
+  TreasuryDailySummaryReport,
+  TreasuryDailySummaryReportQuery,
+  TreasuryDepositsWithdrawalsReport,
+  TreasuryDepositsWithdrawalsReportQuery,
+  TreasurySafeTransfersReport,
+  TreasurySafeTransfersReportQuery,
+  TreasuryStatementReport,
+  TreasuryStatementReportQuery,
   TreasuryTransactionDto,
   TreasuryTransactionsQueryParams,
+  TreasuryTransactionsReport,
+  TreasuryTransactionsReportQuery,
   TreasuryTransferRequest,
   TreasuryWithdrawalRequest,
   UpdateTreasuryAccountRequest,
@@ -93,6 +105,128 @@ export function getTreasuryTransactions(params?: TreasuryTransactionsQueryParams
     path: qs ? `/Treasury/transactions?${qs}` : '/Treasury/transactions',
     signal,
   }).then((r) => unwrapApiResponse<TreasuryTransactionDto[]>(r) ?? [])
+}
+
+function serializeTreasuryReportQuery(params?: TreasuryBalancesReportQuery) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params?.shiftId) query.set('ShiftId', params.shiftId)
+  if (params?.treasuryAccountId) query.set('TreasuryAccountId', params.treasuryAccountId)
+  if (params?.nightAuditRunId) query.set('NightAuditRunId', params.nightAuditRunId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return query.toString()
+}
+
+function projectTreasuryReport(report: TreasuryBalancesReport): TreasuryBalancesReport {
+  return {
+    reportType: report.reportType,
+    reportTitle: report.reportTitle,
+    fromDate: report.fromDate,
+    toDate: report.toDate,
+    businessDate: report.businessDate,
+    generatedAtUtc: report.generatedAtUtc,
+    currency: report.currency,
+    page: report.page,
+    pageSize: report.pageSize,
+    totalCount: report.totalCount,
+    totalPages: report.totalPages,
+    summary: report.summary,
+    accounts: report.accounts,
+  }
+}
+
+export async function getTreasuryBalancesReport(
+  params?: TreasuryBalancesReportQuery,
+  signal?: AbortSignal
+): Promise<TreasuryBalancesReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/balances?${qs}` : '/reports/treasury/balances',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasuryBalancesReport>(response)
+  if (!report) throw new Error('Treasury Balances report returned an empty response')
+  return projectTreasuryReport(report)
+}
+
+export async function getTreasuryDailySummaryReport(
+  params?: TreasuryDailySummaryReportQuery,
+  signal?: AbortSignal
+): Promise<TreasuryDailySummaryReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/daily-summary?${qs}` : '/reports/treasury/daily-summary',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasuryDailySummaryReport>(response)
+  if (!report) throw new Error('Treasury Daily Summary report returned an empty response')
+  return projectTreasuryReport(report)
+}
+
+export async function getTreasuryDepositsWithdrawalsReport(
+  params?: TreasuryDepositsWithdrawalsReportQuery,
+  signal?: AbortSignal
+): Promise<TreasuryDepositsWithdrawalsReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/deposits-withdrawals?${qs}` : '/reports/treasury/deposits-withdrawals',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasuryDepositsWithdrawalsReport>(response)
+  if (!report) throw new Error('Treasury Deposits and Withdrawals report returned an empty response')
+  return projectTreasuryReport(report)
+}
+
+export async function getTreasurySafeTransfersReport(
+  params?: TreasurySafeTransfersReportQuery,
+  signal?: AbortSignal
+): Promise<TreasurySafeTransfersReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/safe-transfers?${qs}` : '/reports/treasury/safe-transfers',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasurySafeTransfersReport>(response)
+  if (!report) throw new Error('Treasury Safe Transfers report returned an empty response')
+  return projectTreasuryReport(report)
+}
+
+export async function getTreasuryStatementReport(
+  params?: TreasuryStatementReportQuery,
+  signal?: AbortSignal
+): Promise<TreasuryStatementReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/statement?${qs}` : '/reports/treasury/statement',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasuryStatementReport>(response)
+  if (!report) throw new Error('Treasury Statement report returned an empty response')
+  return projectTreasuryReport(report)
+}
+
+export async function getTreasuryTransactionsReport(
+  params?: TreasuryTransactionsReportQuery,
+  signal?: AbortSignal
+): Promise<TreasuryTransactionsReport> {
+  const qs = serializeTreasuryReportQuery(params)
+  const response = await apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `/reports/treasury/transactions?${qs}` : '/reports/treasury/transactions',
+    signal,
+  })
+  const report = unwrapApiResponse<TreasuryTransactionsReport>(response)
+  if (!report) throw new Error('Treasury Transactions report returned an empty response')
+  return projectTreasuryReport(report)
 }
 
 export function verifySafeDrop(movementId: string, payload: VerifySafeDropRequest, signal?: AbortSignal) {

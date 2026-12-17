@@ -39,10 +39,17 @@ workspace rather than routing domain-specific reports into one monolithic
 global page. The `/reports` workspace remains the home for cross-functional
 analytics; reports for Guests, Night Audit, Treasury, Housekeeping,
 Maintenance, Purchasing, and Restaurant belong in their respective subsystem
-workspaces. Night Audit now exposes `/night-audit/reports` (German:
+workspaces. The `/guests` workspace exposes Daily Guest Statistics and Adults &
+Children summary views in its Reports tab; Adults & Children detail rows remain
+withheld until the API guide documents their complete schema. Treasury Reports,
+with Balances, Daily Summary, Deposits & Withdrawals, Safe
+Transfers, Statement, and Transactions views, are available inside the
+existing `/accounting/treasury` workspace. Night Audit
+exposes `/night-audit/reports` (German:
 `/nachtaudit/berichte`) in its own sidebar, with Cashier Daily and Closing
-Summary views. Integrate the remaining subsystem tabs incrementally with their
-endpoint groups.
+Summary views. The cross-functional `/reports` workspace contains Department
+Performance and Reservations Without Deposit views under Management. Integrate
+the remaining subsystem tabs incrementally with their endpoint groups.
 
 ---
 

@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
 import type {
+  AdultsChildrenGuestReport,
   CreateGuestRequest,
   DailyGuestReport,
   DailyGuestReportParams,
@@ -26,6 +27,12 @@ type GuestsState = {
     error?: string
     requestId?: string
   }
+  adultsChildrenReport: {
+    data?: AdultsChildrenGuestReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
 }
 
 const initialState: GuestsState = {
@@ -37,6 +44,11 @@ const initialState: GuestsState = {
   status: 'idle',
   error: undefined,
   dailyReport: {
+    data: undefined,
+    status: 'idle',
+    error: undefined,
+  },
+  adultsChildrenReport: {
     data: undefined,
     status: 'idle',
     error: undefined,
@@ -61,6 +73,19 @@ export const fetchDailyGuestReport = createAsyncThunk(
     } catch (e) {
       return thunkApi.rejectWithValue(
         e instanceof Error ? e.message : 'Failed to load daily guest report'
+      )
+    }
+  }
+)
+
+export const fetchAdultsChildrenGuestReport = createAsyncThunk(
+  'guests/fetchAdultsChildrenGuestReport',
+  async (params: DailyGuestReportParams, thunkApi) => {
+    try {
+      return await api.getAdultsChildrenGuestReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load Adults & Children report'
       )
     }
   }
@@ -162,6 +187,25 @@ const guestsSlice = createSlice({
         state.dailyReport.error =
           (action.payload as string | undefined) ?? action.error.message
         state.dailyReport.requestId = undefined
+      })
+
+      .addCase(fetchAdultsChildrenGuestReport.pending, (state, action) => {
+        state.adultsChildrenReport.status = 'loading'
+        state.adultsChildrenReport.error = undefined
+        state.adultsChildrenReport.requestId = action.meta.requestId
+      })
+      .addCase(fetchAdultsChildrenGuestReport.fulfilled, (state, action) => {
+        if (state.adultsChildrenReport.requestId !== action.meta.requestId) return
+        state.adultsChildrenReport.status = 'succeeded'
+        state.adultsChildrenReport.data = action.payload
+        state.adultsChildrenReport.requestId = undefined
+      })
+      .addCase(fetchAdultsChildrenGuestReport.rejected, (state, action) => {
+        if (state.adultsChildrenReport.requestId !== action.meta.requestId) return
+        state.adultsChildrenReport.status = 'failed'
+        state.adultsChildrenReport.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.adultsChildrenReport.requestId = undefined
       })
 
       .addCase(fetchGuestById.pending, (state) => {

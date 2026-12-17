@@ -19,6 +19,10 @@ import type {
   DailyOccupancyReportParams,
   DailyRevenueReport,
   DailyRevenueReportParams,
+  DepartmentPerformanceReport,
+  DepartmentPerformanceReportParams,
+  ReservationsWithoutDepositReport,
+  ReservationsWithoutDepositReportParams,
 } from '../../models/Report'
 import * as api from '../../shared/apis/Reports'
 
@@ -104,6 +108,18 @@ type ReportsState = {
     error?: string
     requestId?: string
   }
+  departmentPerformance: {
+    data?: DepartmentPerformanceReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
+  reservationsWithoutDeposit: {
+    data?: ReservationsWithoutDepositReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
 }
 
 const initialState: ReportsState = {
@@ -121,6 +137,8 @@ const initialState: ReportsState = {
   reservationsPeriod: { data: undefined, status: 'idle', error: undefined },
   dailyOccupancy: { data: undefined, status: 'idle', error: undefined },
   dailyRevenue: { data: undefined, status: 'idle', error: undefined },
+  departmentPerformance: { data: undefined, status: 'idle', error: undefined },
+  reservationsWithoutDeposit: { data: undefined, status: 'idle', error: undefined },
 }
 
 // ─── Thunks ───────────────────────────────────────────────────────────────────
@@ -285,6 +303,32 @@ export const fetchDailyRevenueReport = createAsyncThunk(
   }
 )
 
+export const fetchDepartmentPerformanceReport = createAsyncThunk(
+  'reports/fetchDepartmentPerformanceReport',
+  async (params: DepartmentPerformanceReportParams, thunkApi) => {
+    try {
+      return await api.getDepartmentPerformanceReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load department performance report'
+      )
+    }
+  }
+)
+
+export const fetchReservationsWithoutDepositReport = createAsyncThunk(
+  'reports/fetchReservationsWithoutDepositReport',
+  async (params: ReservationsWithoutDepositReportParams, thunkApi) => {
+    try {
+      return await api.getReservationsWithoutDepositReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load reservations without deposit report'
+      )
+    }
+  }
+)
+
 // ─── Slice ────────────────────────────────────────────────────────────────────
 
 const reportsSlice = createSlice({
@@ -306,6 +350,8 @@ const reportsSlice = createSlice({
       state.reservationsPeriod.error = undefined
       state.dailyOccupancy.error = undefined
       state.dailyRevenue.error = undefined
+      state.departmentPerformance.error = undefined
+      state.reservationsWithoutDeposit.error = undefined
     },
   },
   extraReducers: (builder) => {
@@ -517,6 +563,46 @@ const reportsSlice = createSlice({
         state.dailyRevenue.error =
           (action.payload as string | undefined) ?? action.error.message
         state.dailyRevenue.requestId = undefined
+      })
+
+      // Department Performance Report
+      .addCase(fetchDepartmentPerformanceReport.pending, (state, action) => {
+        state.departmentPerformance.status = 'loading'
+        state.departmentPerformance.error = undefined
+        state.departmentPerformance.requestId = action.meta.requestId
+      })
+      .addCase(fetchDepartmentPerformanceReport.fulfilled, (state, action) => {
+        if (state.departmentPerformance.requestId !== action.meta.requestId) return
+        state.departmentPerformance.status = 'succeeded'
+        state.departmentPerformance.data = action.payload
+        state.departmentPerformance.requestId = undefined
+      })
+      .addCase(fetchDepartmentPerformanceReport.rejected, (state, action) => {
+        if (state.departmentPerformance.requestId !== action.meta.requestId) return
+        state.departmentPerformance.status = 'failed'
+        state.departmentPerformance.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.departmentPerformance.requestId = undefined
+      })
+
+      // Reservations Without Deposit Report
+      .addCase(fetchReservationsWithoutDepositReport.pending, (state, action) => {
+        state.reservationsWithoutDeposit.status = 'loading'
+        state.reservationsWithoutDeposit.error = undefined
+        state.reservationsWithoutDeposit.requestId = action.meta.requestId
+      })
+      .addCase(fetchReservationsWithoutDepositReport.fulfilled, (state, action) => {
+        if (state.reservationsWithoutDeposit.requestId !== action.meta.requestId) return
+        state.reservationsWithoutDeposit.status = 'succeeded'
+        state.reservationsWithoutDeposit.data = action.payload
+        state.reservationsWithoutDeposit.requestId = undefined
+      })
+      .addCase(fetchReservationsWithoutDepositReport.rejected, (state, action) => {
+        if (state.reservationsWithoutDeposit.requestId !== action.meta.requestId) return
+        state.reservationsWithoutDeposit.status = 'failed'
+        state.reservationsWithoutDeposit.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.reservationsWithoutDeposit.requestId = undefined
       })
   },
 })

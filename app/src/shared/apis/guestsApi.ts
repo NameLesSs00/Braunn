@@ -1,5 +1,6 @@
 import { apiRequest, unwrapApiResponse, PaginatedResponse } from './apiClient'
 import type {
+  AdultsChildrenGuestReport,
   CreateGuestRequest,
   DailyGuestReport,
   DailyGuestReportApiResponse,
@@ -24,10 +25,7 @@ export function getGuests(params?: { pageNumber?: number; pageSize?: number; sea
   return apiRequest<unknown>({ method: 'GET', path: `/guests?${urlParams.toString()}`, signal }).then((r) => unwrapApiResponse<PaginatedResponse<Guest>>(r))
 }
 
-export function getDailyGuestReport(
-  params: DailyGuestReportParams,
-  signal?: AbortSignal
-): Promise<DailyGuestReport> {
+function buildGuestReportQuery(params: DailyGuestReportParams): URLSearchParams {
   const query = new URLSearchParams()
   if (params.fromDate) query.set('FromDate', params.fromDate)
   if (params.toDate) query.set('ToDate', params.toDate)
@@ -43,6 +41,14 @@ export function getDailyGuestReport(
   if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
   if (params.sortBy) query.set('SortBy', params.sortBy)
   if (params.sortDirection) query.set('SortDirection', params.sortDirection)
+  return query
+}
+
+export function getDailyGuestReport(
+  params: DailyGuestReportParams,
+  signal?: AbortSignal
+): Promise<DailyGuestReport> {
+  const query = buildGuestReportQuery(params)
 
   return apiRequest<unknown>({
     method: 'GET',
@@ -75,6 +81,35 @@ export function getDailyGuestReport(
         totalRevenue: item.totalRevenue,
         currency: item.currency,
       })),
+    }
+  })
+}
+
+export function getAdultsChildrenGuestReport(
+  params: DailyGuestReportParams,
+  signal?: AbortSignal
+): Promise<AdultsChildrenGuestReport> {
+  const query = buildGuestReportQuery(params)
+
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/guests/adults-children?${query.toString()}`,
+    signal,
+  }).then((response) => {
+    const report = unwrapApiResponse<AdultsChildrenGuestReport>(response)
+    return {
+      reportType: report.reportType,
+      reportTitle: report.reportTitle,
+      fromDate: report.fromDate,
+      toDate: report.toDate,
+      businessDate: report.businessDate,
+      generatedAtUtc: report.generatedAtUtc,
+      currency: report.currency,
+      page: report.page,
+      pageSize: report.pageSize,
+      totalCount: report.totalCount,
+      totalPages: report.totalPages,
+      summary: { ...report.summary },
     }
   })
 }

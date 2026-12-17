@@ -83,11 +83,25 @@ The global Redux store ([store.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/s
 | **Night Audit** | `nightAudit` |
 
 The existing `reports` Redux key also stores Reservations Period, Daily
-Occupancy, and Daily Revenue report data, request status, and errors in
-`reportsSlice.ts`; this adds no new store slice.
-The existing `guests` Redux key also stores Daily Guest Report data, request
-status, and errors in `guestsSlice.ts`; this adds no new store slice.
+Occupancy, Daily Revenue, Department Performance, and Reservations Without
+Deposit report data, request status, and errors in `reportsSlice.ts`; this adds
+no new store slice. Both Management report requests use request-ID guards to
+ignore stale responses.
+The existing `guests` Redux key also stores Daily Guest Report and Adults &
+Children summary data, request statuses, and isolated errors/request IDs in
+`guestsSlice.ts`; this adds no new store slice. The Adults & Children service
+projects only documented metadata and aggregates, excluding its incomplete
+identity/contact detail rows from Redux.
 The existing `nightAudit` Redux key also stores Cashier Daily and Night Audit
 Closing report responses, request statuses, and isolated errors/request IDs in
 `nightAuditSlice.ts`; their API helpers are `getCashierDailyReport` and
 `getNightAuditClosingReport` in `nightAuditApi.ts`.
+The existing `treasury` Redux key also stores the projected Treasury Balances,
+Daily Summary, and Deposits and Withdrawals reports, request statuses, and
+isolated errors/request IDs in `treasurySlice.ts`; their API helpers are
+`getTreasuryBalancesReport`, `getTreasuryDailySummaryReport`, and
+`getTreasuryDepositsWithdrawalsReport`, `getTreasurySafeTransfersReport`,
+`getTreasuryStatementReport`, and `getTreasuryTransactionsReport` in
+`treasuryApi.ts`. Safe Transfers, Statement, and Transactions use the
+guide-documented shared summary/account projection. Transaction/detail rows are
+omitted pending schema verification, and pagination awaits live validation.

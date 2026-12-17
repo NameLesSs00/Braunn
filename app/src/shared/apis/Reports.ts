@@ -21,6 +21,10 @@ import type {
   DailyRevenueReport,
   DailyRevenueReportApiResponse,
   DailyRevenueReportParams,
+  DepartmentPerformanceReport,
+  DepartmentPerformanceReportParams,
+  ReservationsWithoutDepositReport,
+  ReservationsWithoutDepositReportParams,
 } from '../../models/Report'
 
 
@@ -299,4 +303,45 @@ export function getDailyRevenueReport(
       periodRows: report.periodRows,
     }
   })
+}
+
+function serializeManagementRecordReportQuery(params: DepartmentPerformanceReportParams) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.floor !== undefined) query.set('Floor', String(params.floor))
+  if (params.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return query.toString()
+}
+
+export function getDepartmentPerformanceReport(
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: query
+      ? `reports/management/department-performance?${query}`
+      : 'reports/management/department-performance',
+    signal,
+  }).then((response) => unwrapApiResponse<DepartmentPerformanceReport>(response))
+}
+
+export function getReservationsWithoutDepositReport(
+  params: ReservationsWithoutDepositReportParams,
+  signal?: AbortSignal
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: query
+      ? `reports/management/reservations-without-deposit?${query}`
+      : 'reports/management/reservations-without-deposit',
+    signal,
+  }).then((response) => unwrapApiResponse<ReservationsWithoutDepositReport>(response))
 }

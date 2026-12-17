@@ -135,3 +135,19 @@ export interface DailyGuestReportParams {
   sortBy?: string
   sortDirection?: string
 }
+
+export type AdultsChildrenGuestReport = Pick<
+  DailyGuestReport,
+  | 'reportType'
+  | 'reportTitle'
+  | 'fromDate'
+  | 'toDate'
+  | 'businessDate'
+  | 'generatedAtUtc'
+  | 'currency'
+  | 'page'
+  | 'pageSize'
+  | 'totalCount'
+  | 'totalPages'
+  | 'summary'
+>
