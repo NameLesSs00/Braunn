@@ -49,6 +49,12 @@ the guide-documented filters, aggregate counts, and a composition chart. The
 guide truncates its `items` schema after identity/contact fields, so row details
 are intentionally excluded from the UI and Redux. The endpoint has not been
 live-checked; filtering and backend pagination still need validation.
+Housekeeping > Reports now includes the guide-documented Room Status report,
+with filters, room-status summaries, a chart, room discrepancy rows, and
+metadata-driven page controls. The guide and an earlier read-only probe provide
+the response contract; live filter behavior and pagination have not been
+rechecked since the UI integration. Productivity details and file exports
+remain separate pending their own response-schema and export-contract review.
 
 The guide lists 352 endpoint entries and reports `352 VERIFIED / 0 FAILED`.
 That is the guide's stated result; it is not independent confirmation that the
@@ -175,7 +181,7 @@ report catalog:
 | Treasury statement | `GET /api/reports/treasury/statement` | Accounting > Treasury > Reports > Statement (guide-documented summary/account fields; statement rows and live paging not verified) |
 | Treasury transactions | `GET /api/reports/treasury/transactions` | Accounting > Treasury > Reports > Transactions (guide-documented summary/account fields; transaction rows and live paging not verified) |
 | Night audit closing summary | `GET /api/reports/night-audit/closing` | Night Audit > Reports > Closing Summary (summary, revenue chart, audit runs, and server paging implemented; detail rows pending schema verification) |
-| Housekeeping room status and discrepancies | `GET /api/reports/housekeeping/room-status` | Housekeeping > Reports |
+| Housekeeping room status and discrepancies | `GET /api/reports/housekeeping/room-status` | Housekeeping > Reports (documented filters, summary chart, room rows, discrepancy notes, and metadata-driven paging implemented; live pagination recheck and exports pending) |
 | Restaurant sales and coupons | `GET /api/reports/restaurant/daily-sales` | Restaurant/POS Admin > Reports |
 | Daily management performance | `GET /api/reports/management/hotel-daily-summary` | Reports > Management |
 | Department performance | `GET /api/reports/management/department-performance` | Reports > Management > Department Performance (guide schema, filters, summary, category chart, rows, and paging controls implemented; runtime paging unverified) |
@@ -253,6 +259,12 @@ Only HTTP statuses and response field names/types were retained:
   Their report views project only those documented fields; transaction/detail
   rows and live paging are not verified because the current development
   credential has returned HTTP 401 for Treasury report checks.
+- The Housekeeping Room Status endpoint's guide sample documents summary
+  metrics, room rows, and filters for period, business date, room type, floor,
+  employee, and paging. The route returned HTTP 200 in a read-only probe on
+  2026-12-10; UI filters and page-to-page behavior have not been re-probed.
+  Productivity rows and the Excel/PDF export response contracts remain
+  unverified and are not included in this report view.
 
 ## Delivery Sequence
 

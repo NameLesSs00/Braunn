@@ -25,6 +25,28 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-18] - Add Housekeeping Room Status Report
+- **Type**: `Feature`
+- **Module(s)**: `04-housekeeping`, `Architecture`
+- **Files Changed**:
+  - `app/src/models/Housekeeping.ts`
+  - `app/src/shared/apis/housekeepingReportsApi.ts`
+  - `app/src/features/housekeeping/housekeepingSlice.ts`
+  - `app/src/pages/HKPages/reports/HousekeepingReportsPage.tsx`
+  - `app/src/shared/lib/routes.ts`
+  - `app/src/App.tsx`
+  - `app/src/widgets/layout/HousekeepingSidebar/HousekeepingSidebar.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added the guide-documented Room Status report with supported filters, aggregate metrics, chart, discrepancy rows, and metadata-driven pagination in the Housekeeping workspace.
+  - Live filters and pagination were not revalidated; productivity row schema and file exports remain pending contract review.
+- **Wiki Pages Updated**:
+  - `wiki/README.md`
+  - `wiki/modules/04-housekeeping.md`
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+
 ### [2026-12-17] - Add Adults & Children Guest Report Summary
 - **Type**: `Feature`
 - **Module(s)**: `01-pms-front-office`, `Architecture`

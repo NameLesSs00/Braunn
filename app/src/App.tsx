@@ -59,6 +59,7 @@ import { InventoryHKPage } from './pages/HKPages/inventory/InventoryHKPage'
 import { PurchasesHKPage } from './pages/HKPages/purchases/PurchasesHKPage'
 import { SettingsHKPage } from './pages/HKPages/settings/SettingsHKPage'
 import { RoomStatusHKPage } from './pages/HKPages/roomStatus/RoomStatusHKPage'
+import { HousekeepingReportsPage } from './pages/HKPages/reports/HousekeepingReportsPage'
 import { HRMLayout } from './widgets/layout/HRMLayout/HRMLayout'
 import { DashboardHRMPage } from './pages/HRMPages/dashboard/DashboardHRMPage'
 import { EmployeesHRMPage } from './pages/HRMPages/employees/EmployeesHRMPage'
@@ -182,6 +183,7 @@ export default function App() {
     { from: alternateRoutes.hk.inventory, to: routes.hk.inventory },
     { from: alternateRoutes.hk.purchases, to: routes.hk.purchases },
     { from: alternateRoutes.hk.settings, to: routes.hk.settings },
+    { from: alternateRoutes.hk.reports, to: routes.hk.reports },
   ]
 
   const maintenanceAliases = [
@@ -367,6 +369,7 @@ export default function App() {
             <Route path={routes.hk.inventory} element={<InventoryHKPage />} />
             <Route path={routes.hk.purchases} element={<PurchasesHKPage />} />
             <Route path={routes.hk.settings} element={<SettingsHKPage />} />
+            <Route path={routes.hk.reports} element={<HousekeepingReportsPage />} />
           </Route>
 
           <Route element={<HRMLayout />}>

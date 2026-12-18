@@ -1,8 +1,15 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 
-import type { ChangeHousekeepingStatusRequest, GetHousekeepingRoomsParams, HousekeepingRoom } from '../../models/Housekeeping'
+import type {
+  ChangeHousekeepingStatusRequest,
+  GetHousekeepingRoomsParams,
+  HousekeepingRoom,
+  HousekeepingRoomStatusReport,
+  HousekeepingRoomStatusReportParams,
+} from '../../models/Housekeeping'
 import type { Room } from '../../models/Room'
 import * as api from '../../shared/apis/housekeepingApi'
+import * as reportsApi from '../../shared/apis/housekeepingReportsApi'
 import * as roomsApi from '../../shared/apis/roomsApi'
 
 type AsyncStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
@@ -15,6 +22,12 @@ type HousekeepingState = {
   currentPage: number
   status: AsyncStatus
   error?: string
+  roomStatusReport: {
+    data?: HousekeepingRoomStatusReport
+    status: AsyncStatus
+    error?: string
+    requestId?: string
+  }
 }
 
 const initialState: HousekeepingState = {
@@ -25,6 +38,9 @@ const initialState: HousekeepingState = {
   currentPage: 1,
   status: 'idle',
   error: undefined,
+  roomStatusReport: {
+    status: 'idle',
+  },
 }
 
 export const fetchHousekeepingRooms = createAsyncThunk('housekeeping/fetchRooms', async (params: GetHousekeepingRoomsParams | undefined, thunkApi) => {
@@ -55,6 +71,19 @@ export const submitHousekeepingStatusChange = createAsyncThunk(
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Failed to change housekeeping status'
       return thunkApi.rejectWithValue(message)
+    }
+  },
+)
+
+export const fetchHousekeepingRoomStatusReport = createAsyncThunk(
+  'housekeeping/fetchRoomStatusReport',
+  async (params: HousekeepingRoomStatusReportParams, thunkApi) => {
+    try {
+      return await reportsApi.getHousekeepingRoomStatusReport(params, thunkApi.signal)
+    } catch (e) {
+      return thunkApi.rejectWithValue(
+        e instanceof Error ? e.message : 'Failed to load the Housekeeping room status report',
+      )
     }
   },
 )
@@ -107,6 +136,24 @@ const housekeepingSlice = createSlice({
       .addCase(submitHousekeepingStatusChange.rejected, (state, action) => {
         state.status = 'failed'
         state.error = (action.payload as string | undefined) ?? action.error.message
+      })
+      .addCase(fetchHousekeepingRoomStatusReport.pending, (state, action) => {
+        state.roomStatusReport.status = 'loading'
+        state.roomStatusReport.error = undefined
+        state.roomStatusReport.requestId = action.meta.requestId
+      })
+      .addCase(fetchHousekeepingRoomStatusReport.fulfilled, (state, action) => {
+        if (state.roomStatusReport.requestId !== action.meta.requestId) return
+        state.roomStatusReport.status = 'succeeded'
+        state.roomStatusReport.data = action.payload
+        state.roomStatusReport.requestId = undefined
+      })
+      .addCase(fetchHousekeepingRoomStatusReport.rejected, (state, action) => {
+        if (state.roomStatusReport.requestId !== action.meta.requestId) return
+        state.roomStatusReport.status = 'failed'
+        state.roomStatusReport.error =
+          (action.payload as string | undefined) ?? action.error.message
+        state.roomStatusReport.requestId = undefined
       })
   },
 })

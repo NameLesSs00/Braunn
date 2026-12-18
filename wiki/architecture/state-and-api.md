@@ -50,7 +50,7 @@ API modules are located in two places depending on domain evolution:
    - Corporate & Groups (`CorporateAccount.ts`, `CorporateContract.ts`, `CorporateReservation.ts`, `corporateCancellationPoliciesApi.ts`, `GroupContract.ts`, `GroupReservations.ts`, `reservationPoliciesApi.ts`)
    - Maintenance (`maintenanceRequestsApi.ts`, `preventiveMaintenanceApi.ts`, `maintenanceItemsApi.ts`, `maintenanceCategoriesApi.ts`, `maintenanceUnitsApi.ts`, `maintenanceIssuesApi.ts`, `maintenancePurchasesApi.ts`, `notificationsApi.ts`)
    - Restaurant (`restaurantRestaurantsApi.ts`, `restaurantWarehousesApi.ts`, `restaurantUnitsApi.ts`, `restaurantMaterialsApi.ts`, `restaurantMaterialRequestsApi.ts`, `restaurantProductsApi.ts`, `restaurantMealsApi.ts`, `restaurantCouponsApi.ts`, `restaurantInventoryApi.ts`)
-   - Auth, Guests, Reports, Night Audit & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `nightAuditApi.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`). `guestsApi.ts` includes the typed, cancellable `GET /reports/guests/daily` service; its data and request state live in the existing `guests` Redux key.
+   - Auth, Guests, Reports, Night Audit & Financial (`AuthAPi.ts`, `guestsApi.ts`, `Reports.ts`, `nightAuditApi.ts`, `AdminFinancialSettings.ts`, `housekeepingApi.ts`, `housekeepingReportsApi.ts`). `guestsApi.ts` includes the typed, cancellable `GET /reports/guests/daily` service; `housekeepingReportsApi.ts` includes the typed, cancellable Housekeeping Room Status service. Each report's data and request state lives in its existing domain Redux key.
    - The Reports API includes typed, cancellable report services for `GET /reports/reservations/period`, `GET /reports/occupancy/daily`, and `GET /reports/revenue/daily`, wired to the existing reports Redux slice and their dedicated Reports workspace tabs/views.
 
 2. **Domain-Scoped Shared Folders (`app/src/shared/*shared/`)**:
@@ -87,6 +87,12 @@ Occupancy, Daily Revenue, Department Performance, and Reservations Without
 Deposit report data, request status, and errors in `reportsSlice.ts`; this adds
 no new store slice. Both Management report requests use request-ID guards to
 ignore stale responses.
+The existing `housekeeping` Redux key also stores the projected Room Status
+report, request status, and isolated error/request ID in
+`housekeepingSlice.ts`; its API helper is
+`getHousekeepingRoomStatusReport` in `housekeepingReportsApi.ts`. The report
+retains only documented summary and room-row fields; productivity rows are
+omitted pending schema verification.
 The existing `guests` Redux key also stores Daily Guest Report and Adults &
 Children summary data, request statuses, and isolated errors/request IDs in
 `guestsSlice.ts`; this adds no new store slice. The Adults & Children service

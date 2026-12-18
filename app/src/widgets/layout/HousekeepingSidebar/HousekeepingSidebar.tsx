@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { routes } from '../../../shared/lib/routes'
 import { IoHomeOutline, IoSettingsOutline, IoCartOutline } from 'react-icons/io5'
 import { MdOutlineCleaningServices } from 'react-icons/md'
-import { FiFileText, FiArchive, FiBox } from 'react-icons/fi'
+import { FiFileText, FiArchive, FiBox, FiBarChart2 } from 'react-icons/fi'
 import { BsBuilding } from 'react-icons/bs'
 import { LayoutGrid } from 'lucide-react'
 import type { IconType } from 'react-icons'
@@ -16,6 +16,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { to: routes.hk.dashboard, label: 'Overview', icon: IoHomeOutline },
   { to: routes.hk.roomStatus, label: 'Room Status', icon: BsBuilding },
+  { to: routes.hk.reports, label: 'Reports', icon: FiBarChart2 },
   { to: routes.hk.cleaningTasks, label: 'Cleaning Tasks', icon: MdOutlineCleaningServices },
   { to: routes.hk.guestRequests, label: 'Guest Requests', icon: FiFileText },
   { to: routes.hk.foundsAndLost, label: 'Founds&lost', icon: FiArchive },

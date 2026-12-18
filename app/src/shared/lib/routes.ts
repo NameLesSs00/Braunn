@@ -116,6 +116,7 @@ export const englishRoutes = {
     purchases: '/HK/Purchases',
     settings: '/HK/Settings',
     roomStatus: '/HK/RoomStatus',
+    reports: '/HK/Reports',
   },
   purchase: {
     root: '/purchase',
@@ -267,6 +268,7 @@ export const germanRoutes = {
     inventory: '/haushaltsplan/inventar',
     purchases: '/haushaltsplan/einkauf',
     settings: '/haushaltsplan/einstellungen',
+    reports: '/haushaltsplan/berichte',
     roomStatus: '/haushaltsplan/zimmerstatus',
   },
   purchase: {
