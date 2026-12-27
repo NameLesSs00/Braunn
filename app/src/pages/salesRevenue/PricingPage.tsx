@@ -11,6 +11,7 @@ import { BulkEditPricingPopup } from './popups/pricing/BulkEditPricingPopup'
 import { AddLocalPricingPopup } from './popups/pricing/AddLocalPricingPopup'
 import { AddOtaPricingPopup } from './popups/pricing/AddOtaPricingPopup'
 import { RatesSection } from './PackagesPage'
+import { PackageReportPanel } from './PackageReportPanel'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { fetchLocalARIRates, fetchARIRates, fetchARIRatePlans } from '../../features/localAri/localAriSlice'
 import { fetchRoomTypes } from '../../features/roomTypes/roomTypesSlice'
@@ -33,11 +34,11 @@ const itemVariants = {
   },
 }
 
+const today = new Date().toISOString().split('T')[0]
+const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+
 export function PricingPage() {
   const dispatch = useAppDispatch()
-  
-  const today = new Date().toISOString().split('T')[0]
-  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
 
   const [activeTab, setActiveTab] = useState('inclusions')
   const [roomFilter, setRoomFilter] = useState('All Room Type')
@@ -278,6 +279,15 @@ export function PricingPage() {
               OTA Pricing
             </button>
           </li>
+          <li>
+            <button
+              onClick={() => setActiveTab('package-reports')}
+              className={`flex items-center gap-2 px-5 py-3 border-b-2 font-semibold text-[15px] transition-colors ${activeTab === 'package-reports' ? 'border-[#004bb4] text-[#004bb4] bg-[#fbfcfd]' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+            >
+              <Tag className="w-5 h-5 pointer-events-none" />
+              Package Reports
+            </button>
+          </li>
         </ul>
       </motion.div>
 
@@ -288,6 +298,10 @@ export function PricingPage() {
 
           {activeTab === 'rates' && (
             <RatesSection />
+          )}
+
+          {activeTab === 'package-reports' && (
+            <PackageReportPanel />
           )}
 
           {activeTab === 'inclusions' && (

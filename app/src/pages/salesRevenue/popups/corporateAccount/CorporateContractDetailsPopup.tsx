@@ -186,7 +186,10 @@ export function CorporateContractDetailsPopup({ contract, onClose }: CorporateCo
   const additionalServices = useAppSelector((state) => state.additionalServices.items)
 
   const activeContract = selectedContractFromStore ?? contract
-  const contractPackages = packagesByContractId[activeContract.id] ?? activeContract.packages ?? []
+  const contractPackages = useMemo(
+    () => packagesByContractId[activeContract.id] ?? activeContract.packages ?? [],
+    [packagesByContractId, activeContract.id, activeContract.packages],
+  )
   const isPackagesLoading = packagesStatus === 'loading'
   const hasContractPackages = contractPackages.length > 0
   const contractStatus = activeContract.status ?? activeContract.contractStatus ?? '---'

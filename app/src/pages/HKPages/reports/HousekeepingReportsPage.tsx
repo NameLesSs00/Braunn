@@ -12,6 +12,12 @@ import {
 import { fetchHousekeepingRoomStatusReport } from '../../../features/housekeeping/housekeepingSlice'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
+import {
+  exportHousekeepingRoomStatusReport,
+  exportHousekeepingReport,
+  getHousekeepingReport,
+} from '../../../shared/apis/housekeepingReportsApi'
+import type { HousekeepingReportData, HousekeepingReportKind } from '../../../models/Housekeeping'
 
 type ReportFilters = {
   fromDate: string
@@ -46,23 +52,39 @@ export function HousekeepingReportsPage() {
   const [draftFilters, setDraftFilters] = useState(getInitialFilters)
   const [filters, setFilters] = useState(getInitialFilters)
   const [page, setPage] = useState(1)
+  const [activeReport, setActiveReport] = useState<HousekeepingReportKind>('roomStatus')
+  const [variantReport, setVariantReport] = useState<HousekeepingReportData | null>(null)
+  const [variantStatus, setVariantStatus] = useState<'idle' | 'loading' | 'succeeded' | 'failed'>('idle')
+  const [variantError, setVariantError] = useState('')
   const pageSize = 10
 
   const loadReport = useCallback(
-    () =>
-      dispatch(
-        fetchHousekeepingRoomStatusReport({
-          fromDate: filters.fromDate || undefined,
-          toDate: filters.toDate || undefined,
-          businessDate: filters.businessDate || undefined,
-          roomTypeId: filters.roomTypeId || undefined,
-          floor: filters.floor === '' ? undefined : Number(filters.floor),
-          employeeUserId: filters.employeeUserId || undefined,
-          page,
-          pageSize,
-        }),
-      ),
-    [dispatch, filters, page],
+    async () => {
+      const params = {
+        fromDate: filters.fromDate || undefined,
+        toDate: filters.toDate || undefined,
+        businessDate: filters.businessDate || undefined,
+        roomTypeId: filters.roomTypeId || undefined,
+        floor: filters.floor === '' ? undefined : Number(filters.floor),
+        employeeUserId: filters.employeeUserId || undefined,
+        page,
+        pageSize,
+      }
+      if (activeReport === 'roomStatus') {
+        await dispatch(fetchHousekeepingRoomStatusReport(params))
+        return
+      }
+      setVariantStatus('loading')
+      setVariantError('')
+      try {
+        setVariantReport(await getHousekeepingReport(activeReport, params))
+        setVariantStatus('succeeded')
+      } catch (caught) {
+        setVariantError(caught instanceof Error ? caught.message : 'Failed to load the Housekeeping report')
+        setVariantStatus('failed')
+      }
+    },
+    [dispatch, activeReport, filters, page],
   )
 
   useEffect(() => {
@@ -79,6 +101,35 @@ export function HousekeepingReportsPage() {
     setPage(1)
   }
 
+  async function exportReport(format: 'excel' | 'pdf') {
+    try {
+      const params = {
+        fromDate: filters.fromDate || undefined,
+        toDate: filters.toDate || undefined,
+        businessDate: filters.businessDate || undefined,
+        roomTypeId: filters.roomTypeId || undefined,
+        floor: filters.floor === '' ? undefined : Number(filters.floor),
+        employeeUserId: filters.employeeUserId || undefined,
+        page,
+        pageSize: 10,
+      }
+      const result = activeReport === 'roomStatus'
+        ? await exportHousekeepingRoomStatusReport(format, params)
+        : await exportHousekeepingReport(activeReport, format, params)
+      const url = URL.createObjectURL(result.blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch (caught) {
+      setVariantError(caught instanceof Error ? caught.message : 'Unable to export Housekeeping report')
+      setVariantStatus('failed')
+    }
+  }
+
   return (
     <section className="space-y-5">
       <header>
@@ -86,6 +137,33 @@ export function HousekeepingReportsPage() {
         <p className="mt-1 text-sm text-slate-500">
           Review room cleanliness, out-of-order rooms, and reported discrepancies.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Housekeeping reports">
+          {([
+            ['roomStatus', 'Room Status'],
+            ['cleanRooms', 'Clean'],
+            ['dirtyRooms', 'Dirty'],
+            ['discrepancies', 'Discrepancies'],
+            ['outOfOrder', 'Out of Order'],
+            ['productivity', 'Productivity'],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeReport === id}
+              onClick={() => {
+                setActiveReport(id)
+                setVariantReport(null)
+                setVariantStatus('idle')
+                setVariantError('')
+                setPage(1)
+              }}
+              className={`rounded-lg border px-3 py-2 text-xs font-semibold ${activeReport === id ? 'border-[#0B4EA2] bg-blue-50 text-[#0B4EA2]' : 'border-slate-200 bg-white text-slate-600'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
 
       <form onSubmit={applyFilters} className="rounded-2xl bg-white p-5 shadow-sm">
@@ -158,7 +236,13 @@ export function HousekeepingReportsPage() {
             />
           </label>
         </div>
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex justify-end gap-2">
+          {activeReport === 'roomStatus' && (
+            <>
+              <button type="button" onClick={() => void exportReport('excel')} className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Excel</button>
+              <button type="button" onClick={() => void exportReport('pdf')} className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">PDF</button>
+            </>
+          )}
           <button
             type="submit"
             className="rounded-lg bg-[#0B4EA2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#093d81]"
@@ -168,7 +252,70 @@ export function HousekeepingReportsPage() {
         </div>
       </form>
 
-      {status === 'failed' && (
+      {activeReport !== 'roomStatus' && (
+        <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-800">
+              {activeReport === 'cleanRooms' ? 'Clean Rooms'
+                : activeReport === 'dirtyRooms' ? 'Dirty Rooms'
+                  : activeReport === 'discrepancies' ? 'Discrepancies'
+                    : activeReport === 'outOfOrder' ? 'Out-of-Order Rooms'
+                      : 'Productivity'}
+            </h2>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => void exportReport('excel')} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Excel</button>
+              <button type="button" onClick={() => void exportReport('pdf')} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">PDF</button>
+            </div>
+          </div>
+          {variantStatus === 'loading' && <p className="py-8 text-center text-sm text-slate-500">Loading report...</p>}
+          {variantStatus === 'failed' && (
+            <div className="flex items-center justify-between rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+              <span>{variantError}</span>
+              <button type="button" onClick={() => void loadReport()} className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs">Retry</button>
+            </div>
+          )}
+          {variantStatus === 'succeeded' && variantReport && (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+                {[
+                  ['Total rooms', variantReport.totalRooms],
+                  ['Clean', variantReport.cleanRoomsCount],
+                  ['Dirty', variantReport.dirtyRoomsCount],
+                  ['Out of order', variantReport.outOfOrderRoomsCount],
+                  ['Discrepancies', variantReport.discrepanciesCount],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="rounded-lg border border-slate-100 p-3">
+                    <p className="text-[10px] font-medium uppercase text-slate-500">{label}</p>
+                    <p className="mt-1 text-lg font-semibold text-slate-800">{Number(value).toLocaleString()}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr><th className="px-3 py-2">Room</th><th className="px-3 py-2">Floor</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Room status</th><th className="px-3 py-2">HK status</th><th className="px-3 py-2">Note</th></tr>
+                  </thead>
+                  <tbody>
+                    {variantReport.rooms.length === 0 && <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-500">No rooms found.</td></tr>}
+                    {variantReport.rooms.map((room) => (
+                      <tr key={room.roomId} className="border-t border-slate-100">
+                        <td className="px-3 py-2 font-semibold">{room.roomNumber}</td>
+                        <td className="px-3 py-2">{room.floor}</td>
+                        <td className="px-3 py-2">{room.roomType}</td>
+                        <td className="px-3 py-2">{room.roomStatus}</td>
+                        <td className="px-3 py-2">{room.housekeepingStatus}</td>
+                        <td className="px-3 py-2">{room.discrepancyNote || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {activeReport === 'roomStatus' && status === 'failed' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
           <p>{error ?? 'Failed to load the Housekeeping room status report.'}</p>
           <button
@@ -181,7 +328,7 @@ export function HousekeepingReportsPage() {
         </div>
       )}
 
-      {(status === 'idle' || status === 'loading') && (
+      {activeReport === 'roomStatus' && (status === 'idle' || status === 'loading') && (
         <div className="grid gap-4 md:grid-cols-5" aria-label="Loading Housekeeping report">
           {Array.from({ length: 5 }, (_, index) => (
             <div key={index} className="h-20 animate-pulse rounded-xl bg-white shadow-sm" />
@@ -190,7 +337,7 @@ export function HousekeepingReportsPage() {
         </div>
       )}
 
-      {status === 'succeeded' && report && (
+      {activeReport === 'roomStatus' && status === 'succeeded' && report && (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
             {[

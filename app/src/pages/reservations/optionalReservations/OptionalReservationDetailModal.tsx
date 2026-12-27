@@ -126,12 +126,12 @@ export function OptionalReservationDetailModal({ open, reservationId, onClose }:
       notes: d.comments || '',
       rooms: (d.roomRequests || []).length > 0 
         ? d.roomRequests.map((r, i) => ({
-            id: Date.now() + i,
+            id: i + 1,
             roomTypeId: r.roomTypeId,
             roomType: roomTypes.find(t => t.id === r.roomTypeId)?.name || r.roomTypeId,
             roomCount: r.roomQuantity || 1,
           }))
-        : [{ id: Date.now(), roomTypeId: '', roomType: '', roomCount: 1 }],
+        : [{ id: 1, roomTypeId: '', roomType: '', roomCount: 1 }],
       adultCount: d.roomRequests?.[0]?.adults || 1,
       childCount: d.roomRequests?.[0]?.children || 0,
       childAges: d.roomRequests?.[0]?.childAges || [],
@@ -146,7 +146,7 @@ export function OptionalReservationDetailModal({ open, reservationId, onClose }:
           }
         }
         return {
-          id: Date.now() + i,
+          id: i + 1,
           mealPlanId: m.mealPlanId,
           serviceDateStart: m.serviceDateStart?.split(/T| /)[0] || '',
           serviceDateEnd: endDateStr,
@@ -193,7 +193,7 @@ export function OptionalReservationDetailModal({ open, reservationId, onClose }:
             roomCount: r.roomQuantity || 1,
             pricePerNight: r.pricePerNight || 0,
           }))
-        : [{ id: Date.now(), roomTypeId: '', roomType: '', roomCount: 1, pricePerNight: 0 }],
+        : [{ id: 1, roomTypeId: '', roomType: '', roomCount: 1, pricePerNight: 0 }],
       adultCount: d.roomRequests?.[0]?.adults || 1,
       childCount: d.roomRequests?.[0]?.children || 0,
       childAges: d.roomRequests?.[0]?.childAges || [],

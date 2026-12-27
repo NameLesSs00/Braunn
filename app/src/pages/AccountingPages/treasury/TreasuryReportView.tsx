@@ -22,6 +22,7 @@ import type { TreasuryBalancesReportQuery } from '../../../models/Treasury'
 import { AppDatePicker } from '../../../shared/ui/AppDatePicker'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { formatMoney, formatUtcDateTime } from '../../nightAudit/utils/nightAuditFormatters'
+import { exportTreasuryReport } from '../../../shared/apis/treasuryApi'
 
 const PAGE_SIZES = [10, 25, 50, 100]
 
@@ -132,6 +133,30 @@ export function TreasuryReportView({ reportKind }: { reportKind: TreasuryReportK
     }
     setFilterError(null)
     setAppliedQuery(makeQuery(filters, 1, pageSize))
+  }
+
+  const handleExport = async (format: 'excel' | 'pdf') => {
+    if (!appliedQuery) return
+    const exportKind = reportKind === 'depositsWithdrawals'
+      ? 'deposits-withdrawals'
+      : reportKind === 'safeTransfers'
+        ? 'safe-transfers'
+        : reportKind === 'dailySummary'
+          ? 'daily-summary'
+          : reportKind
+    try {
+      const result = await exportTreasuryReport(exportKind as 'balances' | 'daily-summary' | 'deposits-withdrawals' | 'safe-transfers' | 'statement' | 'transactions', format, appliedQuery)
+      const url = URL.createObjectURL(result.blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setFilterError(error instanceof Error ? error.message : 'Unable to export Treasury report.')
+    }
   }
 
   const changeFilter = (key: keyof TreasuryReportFilters, value: string) => {
@@ -282,14 +307,32 @@ export function TreasuryReportView({ reportKind }: { reportKind: TreasuryReportK
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Choose either a business date or a date range.</p>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0B4EA2] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#093e82] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Search className="h-4 w-4" />
-            {isLoading ? 'Loading...' : 'Run Report'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleExport('excel')}
+              disabled={!appliedQuery}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            >
+              Excel
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExport('pdf')}
+              disabled={!appliedQuery}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            >
+              PDF
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0B4EA2] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#093e82] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Search className="h-4 w-4" />
+              {isLoading ? 'Loading...' : 'Run Report'}
+            </button>
+          </div>
         </div>
         {filterError ? <p className="mt-3 text-sm font-medium text-rose-700" role="alert">{filterError}</p> : null}
       </form>

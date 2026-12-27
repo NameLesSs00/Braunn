@@ -25,7 +25,6 @@ export function IconImage({ src, alt, className, onError, ...rest }: Props) {
       alt={alt}
       className={className}
       onError={(e) => {
-        // eslint-disable-next-line no-console
         console.warn('[IconImage] Failed to load image', { src, href: window.location.href })
         onError?.(e)
       }}

@@ -10,6 +10,7 @@ import { HousekeepingPage } from './pages/housekeeping/HousekeepingPage'
 import { ServicesRequestsPage } from './pages/servicesRequests/ServicesRequestsPage'
 import { MaintenancePage } from './pages/maintenance/MaintenancePage'
 import { ReportsPage } from './pages/reports/ReportsPage'
+import { InvoicesPage } from './pages/invoices/InvoicesPage'
 import { InHouseListPage } from './pages/inHouseList/InHouseListPage'
 import { RoomAllocationPage } from './pages/roomAllocation/RoomAllocationPage'
 import { RoomAllocationDetailsPage } from './pages/roomAllocation/RoomAllocationDetailsPage'
@@ -95,6 +96,7 @@ import { NoShowsAuditPage } from './pages/nightAudit/noShows/NoShowsAuditPage'
 import { CorporateAllotmentsAuditPage } from './pages/nightAudit/corporateAllotments/CorporateAllotmentsAuditPage'
 import { TrialBalanceAuditPage } from './pages/nightAudit/trialBalance/TrialBalanceAuditPage'
 import { TreasuryManagementPage } from './pages/AccountingPages/treasury/TreasuryManagementPage'
+import { CorporateBillingPage } from './pages/AccountingPages/corporateBilling/CorporateBillingPage'
 
 export default function App() {
   const posAliases = [
@@ -127,6 +129,7 @@ export default function App() {
     { from: alternateRoutes.roomPlan, to: routes.roomPlan },
     { from: alternateRoutes.guests, to: routes.guests },
     { from: alternateRoutes.reports, to: routes.reports },
+    { from: alternateRoutes.invoices, to: routes.invoices },
     { from: alternateRoutes.complaints, to: routes.complaints },
     { from: alternateRoutes.housekeeping, to: routes.housekeeping },
     { from: alternateRoutes.servicesRequests, to: routes.servicesRequests },
@@ -235,6 +238,7 @@ export default function App() {
           <Route path={routes.accounting.roomManagement} element={<RoomManagementPage />} />
           <Route path={routes.accounting.owners} element={<OwnersPage />} />
           <Route path={routes.accounting.treasury} element={<TreasuryManagementPage />} />
+          <Route path={routes.accounting.corporateBilling} element={<CorporateBillingPage />} />
           {alternateRoutes.accounting.treasury === routes.accounting.treasury ? null : (
             <Route
               path={alternateRoutes.accounting.treasury}
@@ -298,6 +302,7 @@ export default function App() {
             <Route path={routes.roomPlan} element={<RoomPlanPage />} />
             <Route path={routes.guests} element={<GuestsPage />} />
             <Route path={routes.reports} element={<ReportsPage />} />
+            <Route path={routes.invoices} element={<InvoicesPage />} />
             <Route path={routes.complaints} element={<ComplaintsPage />} />
             <Route path={routes.housekeeping} element={<HousekeepingPage />} />
             <Route path={routes.servicesRequests} element={<ServicesRequestsPage />} />

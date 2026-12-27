@@ -13,6 +13,13 @@ import { PayrollProcessingDetailsModal } from './PayrollProcessingDetailsModal';
 
 type SortKey = keyof Pick<PayrollProcessingReadDto, 'employeeName' | 'payrollNumber' | 'paymentMethod' | 'amount' | 'createdAt'>;
 
+function SortIcon({ col, sortKey, sortAsc }: { col: SortKey; sortKey: SortKey; sortAsc: boolean }) {
+  if (sortKey !== col) return <ChevronDown className="h-3 w-3 opacity-30" />;
+  return sortAsc
+    ? <ChevronUp className="h-3 w-3" />
+    : <ChevronDown className="h-3 w-3" />;
+}
+
 const HISTORY_FETCH_SIZE = 500;
 
 const API_SORT_FIELDS: Record<SortKey, string> = {
@@ -120,10 +127,6 @@ export function PayrollHistoryTab({ month, year }: Props) {
     dispatch(clearSelectedPayrollProcessing());
   };
 
-  const SortIcon = ({ col }: { col: SortKey }) =>
-    sortKey === col
-      ? sortAsc ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />
-      : <ChevronDown className="h-3 w-3 opacity-30" />;
 
   return (
     <div className="mt-6">
@@ -153,27 +156,27 @@ export function PayrollHistoryTab({ month, year }: Props) {
               <tr className="border-b border-slate-100">
                 <th className="px-6 py-4 text-left cursor-pointer select-none" onClick={() => handleSort('employeeName')}>
                   <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                    Employee <SortIcon col="employeeName" />
+                    Employee <SortIcon col="employeeName" sortKey={sortKey} sortAsc={sortAsc} />
                   </div>
                 </th>
                 <th className="px-4 py-4 text-left cursor-pointer select-none" onClick={() => handleSort('payrollNumber')}>
                   <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                    Payroll <SortIcon col="payrollNumber" />
+                    Payroll <SortIcon col="payrollNumber" sortKey={sortKey} sortAsc={sortAsc} />
                   </div>
                 </th>
                 <th className="px-4 py-4 text-left cursor-pointer select-none" onClick={() => handleSort('createdAt')}>
                   <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                    Pay Date <SortIcon col="createdAt" />
+                    Pay Date <SortIcon col="createdAt" sortKey={sortKey} sortAsc={sortAsc} />
                   </div>
                 </th>
                 <th className="px-4 py-4 text-left cursor-pointer select-none" onClick={() => handleSort('paymentMethod')}>
                   <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                    Method <SortIcon col="paymentMethod" />
+                    Method <SortIcon col="paymentMethod" sortKey={sortKey} sortAsc={sortAsc} />
                   </div>
                 </th>
                 <th className="px-4 py-4 text-left cursor-pointer select-none" onClick={() => handleSort('amount')}>
                   <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                    Amount <SortIcon col="amount" />
+                    Amount <SortIcon col="amount" sortKey={sortKey} sortAsc={sortAsc} />
                   </div>
                 </th>
                 <th className="px-4 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wide">

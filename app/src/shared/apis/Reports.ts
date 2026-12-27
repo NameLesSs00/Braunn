@@ -1,5 +1,4 @@
-import { API_BASE_URL, apiRequest, unwrapApiResponse } from './apiClient'
-import { clearAuth, getAccessToken } from '../utils/authUtils'
+import { apiRequest, apiRequestBinary, unwrapApiResponse } from './apiClient'
 import type {
   DailyCheckinsData,
   FinancialSummaryData,
@@ -146,43 +145,14 @@ export async function exportProductionReport(
   params?: ProductionReportParams,
   signal?: AbortSignal
 ): Promise<{ blob: Blob; filename: string }> {
-  const token = getAccessToken()
-  if (!token) {
-    clearAuth()
-    window.location.href = '/login'
-    throw new Error('No access token found. Redirecting to login...')
-  }
-
   const qs = buildProductionQp(params)
-  const base = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL
-  const url = `${base}${qs ? `/reports/production/export?${qs}` : '/reports/production/export'}`
-
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream',
-    },
-    signal,
-  })
-
-  if (response.status === 401) {
-    clearAuth()
-    window.location.href = '/login'
-    throw new Error('Unauthorized. Redirecting to login...')
-  }
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '')
-    throw new Error(errText || `Failed to export production report (HTTP ${response.status})`)
-  }
-
-  const disposition = response.headers.get('content-disposition') ?? ''
-  const filenameMatch = disposition.match(/filename="?([^";]+)"?/i)
   const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-  const filename = filenameMatch?.[1] ?? `ProductionReport_${todayStr}.xlsx`
-  const blob = await response.blob()
-  return { blob, filename }
+  return apiRequestBinary({
+    path: qs ? `/reports/production/export?${qs}` : '/reports/production/export',
+    signal,
+    accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream',
+    fallbackFilename: `ProductionReport_${todayStr}.xlsx`,
+  })
 }
 
 function addOneDayYmd(ymd: string): string {
@@ -344,4 +314,323 @@ export function getReservationsWithoutDepositReport(
       : 'reports/management/reservations-without-deposit',
     signal,
   }).then((response) => unwrapApiResponse<ReservationsWithoutDepositReport>(response))
+}
+
+export function getHotelDailySummaryReport(
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: query
+      ? `reports/management/hotel-daily-summary?${query}`
+      : 'reports/management/hotel-daily-summary',
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportHotelDailySummaryExcel(
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequestBinary({
+    path: query
+      ? `/reports/management/hotel-daily-summary/export/excel?${query}`
+      : '/reports/management/hotel-daily-summary/export/excel',
+    signal,
+    accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream',
+    fallbackFilename: 'HotelDailySummary.xlsx',
+  })
+}
+
+export function exportHotelDailySummaryPdf(
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequestBinary({
+    path: query
+      ? `/reports/management/hotel-daily-summary/export/pdf?${query}`
+      : '/reports/management/hotel-daily-summary/export/pdf',
+    signal,
+    accept: 'application/pdf, application/octet-stream',
+    fallbackFilename: 'HotelDailySummary.pdf',
+  })
+}
+
+export type ManagementReportKind =
+  | 'complimentary-rooms'
+  | 'discount-authorization'
+  | 'maintenance-history'
+  | 'monthly-performance'
+  | 'rate-variance'
+  | 'revenue-by-source'
+  | 'revenue-leakage'
+  | 'unpaid-checkout'
+  | 'voided-transactions'
+  | 'reservations-without-deposit'
+  | 'department-performance'
+  | 'hotel-daily-summary'
+
+export function getManagementReport(
+  kind: ManagementReportKind,
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal,
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: query
+      ? `reports/management/${kind}?${query}`
+      : `reports/management/${kind}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportManagementReport(
+  kind: ManagementReportKind,
+  format: 'excel' | 'pdf',
+  params: DepartmentPerformanceReportParams,
+  signal?: AbortSignal,
+) {
+  const query = serializeManagementRecordReportQuery(params)
+  const path = `reports/management/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: query ? `${path}?${query}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Management-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export type RevenueReportKind =
+  | 'advance-deposit-ledger'
+  | 'by-department'
+  | 'by-payment-method'
+  | 'by-room-type'
+  | 'city-ledger'
+  | 'daily'
+  | 'discounts'
+  | 'guest-ledger'
+  | 'monthly'
+  | 'other-services'
+  | 'outstanding-balances'
+  | 'refunds'
+  | 'restaurant'
+  | 'room'
+  | 'room-service'
+  | 'taxes'
+
+export function getRevenueReport(
+  kind: RevenueReportKind,
+  params: DailyRevenueReportParams,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.departmentType) query.set('DepartmentType', params.departmentType)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.paymentMethod) query.set('PaymentMethod', params.paymentMethod)
+  if (params.corporateAccountId) query.set('CorporateAccountId', params.corporateAccountId)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `reports/revenue/${kind}?${qs}` : `reports/revenue/${kind}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportRevenueReport(
+  kind: RevenueReportKind,
+  format: 'excel' | 'pdf',
+  params: DailyRevenueReportParams,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.departmentType) query.set('DepartmentType', params.departmentType)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.paymentMethod) query.set('PaymentMethod', params.paymentMethod)
+  if (params.corporateAccountId) query.set('CorporateAccountId', params.corporateAccountId)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  const path = `reports/revenue/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Revenue-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export type ReservationReportKind =
+  | 'arrivals'
+  | 'booking-sources'
+  | 'by-room-type'
+  | 'cancelled'
+  | 'daily'
+  | 'departures'
+  | 'in-house'
+  | 'no-shows'
+  | 'period'
+  | 'revenue'
+
+export function getReservationReport(
+  kind: ReservationReportKind,
+  params: ReservationsPeriodParams,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.status) query.set('Status', params.status)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.guestId) query.set('GuestId', params.guestId)
+  if (params.guestName) query.set('GuestName', params.guestName)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.sourceType) query.set('SourceType', params.sourceType)
+  if (params.channelCode) query.set('ChannelCode', params.channelCode)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  if (params.sortBy) query.set('SortBy', params.sortBy)
+  if (params.sortDirection) query.set('SortDirection', params.sortDirection)
+  const qs = query.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `reports/reservations/${kind}?${qs}` : `reports/reservations/${kind}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportReservationReport(
+  kind: ReservationReportKind,
+  format: 'excel' | 'pdf',
+  params: ReservationsPeriodParams,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.status) query.set('Status', params.status)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.guestId) query.set('GuestId', params.guestId)
+  if (params.guestName) query.set('GuestName', params.guestName)
+  if (params.reservationNumber) query.set('ReservationNumber', params.reservationNumber)
+  if (params.sourceType) query.set('SourceType', params.sourceType)
+  if (params.channelCode) query.set('ChannelCode', params.channelCode)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  const path = `reports/reservations/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Reservations-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export type OccupancyReportKind =
+  | 'alos'
+  | 'available-rooms'
+  | 'by-room-type'
+  | 'forecast'
+  | 'monthly'
+  | 'occupied-rooms'
+  | 'out-of-order'
+  | 'room-nights-sold'
+
+export type OccupancyReportParams = {
+  fromDate?: string
+  toDate?: string
+  businessDate?: string
+  roomTypeId?: string
+  page?: number
+  pageSize?: number
+}
+
+function serializeOccupancyReportQuery(params?: OccupancyReportParams): string {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return query.toString()
+}
+
+export function getOccupancyReport(
+  kind: OccupancyReportKind,
+  params?: OccupancyReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeOccupancyReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `reports/occupancy/${kind}?${qs}` : `reports/occupancy/${kind}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportOccupancyReport(
+  kind: OccupancyReportKind,
+  format: 'excel' | 'pdf',
+  params?: OccupancyReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeOccupancyReportQuery(params)
+  const path = `reports/occupancy/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Occupancy-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export type PackageReportKind = 'active' | 'changes' | 'revenue' | 'utilization'
+
+export type PackageReportParams = {
+  fromDate?: string
+  toDate?: string
+  corporateAccountId?: string
+}
+
+export function getPackageReport(
+  kind: PackageReportKind,
+  params?: PackageReportParams,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('from', params.fromDate)
+  if (params?.toDate) query.set('to', params.toDate)
+  if (params?.corporateAccountId) query.set('corporateAccountId', params.corporateAccountId)
+  const qs = query.toString()
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `reports/packages/${kind}?${qs}` : `reports/packages/${kind}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown> | unknown[]>(response))
 }

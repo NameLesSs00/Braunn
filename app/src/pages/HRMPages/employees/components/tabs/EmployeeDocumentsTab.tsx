@@ -12,7 +12,7 @@ const documents = [
   { name: 'Performance Review Q1 2026', type: 'PDF', size: '156 KB', date: '2026-03-15' },
 ];
 
-export function EmployeeDocumentsTab({}: Props) {
+export function EmployeeDocumentsTab(_props: Props) {
   return (
     <div className="space-y-6">
       {/* KPI Cards Wrapper */}

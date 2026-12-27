@@ -3,6 +3,13 @@
 ## 1. Overview & Business Purpose
 The **Rooms, Rates & Pricing** module manages the property's physical inventory (Room Types, Rooms, Room Views), rate structures (Rate Plans, Rate Calendar, Seasonal & Per-Person/Group Pricing), bundled inclusions (Packages, Meal Plans, Additional Services), and guest stay policies (Early Checkout, Late Checkout, Room Change, Extend Stay, and Cancellation policies).
 
+### Package Report Panel
+- Pricing > Package Reports exposes active packages, package changes, package
+  revenue, and package utilization.
+- Filters include date range and corporate account ID.
+- The panel uses typed `getPackageReport` calls with loading, error, empty,
+  summary, and dynamic detail-row states.
+
 ---
 
 ## 2. File Map

@@ -5,6 +5,13 @@ The **Night Audit** subsystem is a standalone operational module launched from t
 
 German localization uses the term **Tagesabschluss** for Night Audit and provides de-DE status, checklist, reconciliation, and No-Show copy without translating IDs, API values, or audit codes.
 
+### Additional Report Contracts
+- `nightAuditApi.ts` now includes typed JSON and Excel/PDF helpers for business-date revenue, daily summary, exceptions, history, payment reconciliation, room charges, tax summary, unposted charges, unsettled folios, and closing exports.
+- Generic Night Audit report metadata is rendered as text so unknown response values cannot be passed directly as React children.
+- Existing Cashier Daily and Closing Summary UI remains unchanged.
+- Live JSON routes now returned HTTP 200 with the valid test credential; representative Excel/PDF downloads returned valid ZIP/PDF files.
+- Guest invoice and corporate mutation coverage remains separate from this report family.
+
 ---
 
 ## 2. File Map

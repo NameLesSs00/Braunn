@@ -3,6 +3,35 @@
 ## 1. Overview & Business Purpose
 The **Accounting, Admin, Reports & Auth** module encompasses property ownership and revenue-sharing contracts (Owners & Room Management Contracts), global Admin Financial Settings (financial services and discount definitions), property-wide analytical Reports (KPI Dashboard, Revenue Analytics, Daily Revenue/Tax/Payments, Occupancy Forecast, Daily Occupancy/ADR/RevPAR, Reservations Period, Pace Report, Channel Performance, Cancellation & No-Show analytics), Authentication, the Multi-System Selection Portal (`/systems`), and the Treasury & Cash Drawers workspace for hotel safes, vaults, bank accounts, safe drops, and physical drawers.
 
+### Corporate Billing
+- Accounting exposes corporate invoice preview, create, list/detail, issue, and void workflows.
+- Routes: `/accounting/corporate-billing` and German `/buchhaltung/firmenrechnungen`.
+- API: [corporateBillingApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/corporateBillingApi.ts).
+- Models: [CorporateBilling.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/CorporateBilling.ts).
+
+### Reliability and Localization Updates
+- Treasury, Night Audit-adjacent, guest, housekeeping, and management record report labels are covered by the German locale dictionaries.
+- Report chart memo dependencies use stable `data` references, preventing stale or oscillating memoized chart results.
+- API proxy cross-origin handling and error responses are hardened without changing existing `/api/*` endpoint behavior.
+
+### Occupancy Report Detail Panel
+- The Reports > Occupancy workspace now includes guide-specific report kinds:
+  ALOS, available rooms, by room type, forecast, monthly, occupied rooms,
+  out-of-order rooms, and room-nights-sold.
+- The panel supports date/room-type filters, page size, loading/error/empty
+  states, dynamic detail rows, server-side Previous/Next paging from response
+  metadata, and Excel/PDF downloads.
+- Generic helpers are in [Reports.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/Reports.ts).
+
+### Hotel Daily Summary Report
+- The Reports workspace includes a Hotel Daily Summary tab backed by
+  `GET /reports/management/hotel-daily-summary`.
+- Filters cover date range, business date, room type, floor, employee, and page
+  size; results include summary metrics, dynamic detail rows, server paging,
+  and Excel/PDF downloads.
+- Report summary labels and unknown values are rendered as text, and pagination
+  controls are only available when supported by the response metadata.
+
 ---
 
 ## 2. File Map
@@ -11,7 +40,7 @@ The **Accounting, Admin, Reports & Auth** module encompasses property ownership 
 | :--- | :--- |
 | **Routes** | `/login`, `/systems`, `/accounting/dashboard`, `/accounting/room-management`, `/accounting/owners`, `/accounting/treasury` (German: `/buchhaltung/*`, `/buchhaltung/tresor`), `/reports` (`/berichte`) |
 | **Pages** | [LoginPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/auth/LoginPage.tsx), [SystemSelectionPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/SystemSelectionPage.tsx), [ComingSoonPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/systems/components/ComingSoonPage.tsx), [AccountingDashboardPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/dashboard/AccountingDashboardPage.tsx), [RoomManagementPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/roomManagement/RoomManagementPage.tsx), [OwnersPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/owners/OwnersPage.tsx), [TreasuryManagementPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/AccountingPages/treasury/TreasuryManagementPage.tsx), [ReportsPage.tsx](file:///c:/Users/VIP/Desktop/work/Braun/app/src/pages/reports/ReportsPage.tsx) |
-| **Components, Tabs & Localization** | `OwnersTable.tsx`, `OwnerModal.tsx`, `RoomManagementTable.tsx`, `ReportCards.tsx`, `ReportTabs.tsx`, `ReportFilters.tsx`, `ReportExportActions.tsx`, `KpiTrendCharts.tsx`, `KpiOverviewSection.tsx`, `KpiArrivalsAndExportSection.tsx`, `RevenueAnalyticsTab.tsx`, `DailyRevenueTab.tsx`, [ManagementRecordReportTab.tsx](../../app/src/pages/reports/components/ManagementRecordReportTab.tsx), `OccupancyForecastTab.tsx`, `PaceReportTab.tsx`, `ChannelPerformanceTab.tsx`, `CancellationTab.tsx`, `ReservationsPeriodTab.tsx`, [TreasuryReportsTab.tsx](../../app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx), [TreasuryReportView.tsx](../../app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx), `reportAggregations.ts`, `AccountingTranslationBoundary.tsx`, `locales/de.ts` |
+| **Components, Tabs & Localization** | `OwnersTable.tsx`, `OwnerModal.tsx`, `RoomManagementTable.tsx`, `ReportCards.tsx`, `ReportTabs.tsx`, `ReportFilters.tsx`, `ReportExportActions.tsx`, `KpiTrendCharts.tsx`, `KpiOverviewSection.tsx`, `KpiArrivalsAndExportSection.tsx`, `RevenueAnalyticsTab.tsx`, `DailyRevenueTab.tsx`, [ManagementRecordReportTab.tsx](../../app/src/pages/reports/components/ManagementRecordReportTab.tsx), [HotelDailySummaryReportTab.tsx](../../app/src/pages/reports/components/HotelDailySummaryReportTab.tsx), `OccupancyForecastTab.tsx`, `PaceReportTab.tsx`, `ChannelPerformanceTab.tsx`, `CancellationTab.tsx`, `ReservationsPeriodTab.tsx`, [TreasuryReportsTab.tsx](../../app/src/pages/AccountingPages/treasury/TreasuryReportsTab.tsx), [TreasuryReportView.tsx](../../app/src/pages/AccountingPages/treasury/TreasuryReportView.tsx), `reportAggregations.ts`, `AccountingTranslationBoundary.tsx`, `locales/de.ts` |
 | **Redux Slices** | `authSlice.ts`, `ownersSlice.ts`, `roomManagementContractsSlice.ts`, `financialSettingsSlice.ts`, `reportsSlice.ts` (including Reservations Period, Daily Occupancy, and Daily Revenue report state), [treasurySlice.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/features/treasury/treasurySlice.ts) |
 | **API Modules** | [AuthAPi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AuthAPi.ts), [ownersApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/ownersApi.ts), [roomManagementContractsApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/Accountingshared/roomManagementContractsApi.ts), [AdminFinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/AdminFinancialSettings.ts), [Reports.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/Reports.ts), [treasuryApi.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/shared/apis/treasuryApi.ts) |
 | **Models** | [owner.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/owner.ts), [roomManagementContract.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Accounting/roomManagementContract.ts), [FinancialSettings.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/FinancialSettings.ts), [Report.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Report.ts), [Treasury.ts](file:///c:/Users/VIP/Desktop/work/Braun/app/src/models/Treasury.ts) |
@@ -59,6 +88,7 @@ The **Accounting, Admin, Reports & Auth** module encompasses property ownership 
   - `getDailyRevenueReport` (`reports/revenue/daily`) supports date/business-date, department, room type, payment method, corporate account, reservation number, and paging query parameters.
   - `getDepartmentPerformanceReport` (`reports/management/department-performance`) supports the guide's date/business-date, room type, floor, employee, and paging filters.
   - `getReservationsWithoutDepositReport` (`reports/management/reservations-without-deposit`) uses the same documented report fields and filters.
+  - `getHotelDailySummaryReport` and its Excel/PDF export helpers (`reports/management/hotel-daily-summary`) support date/business-date, room type, floor, employee, and paging filters.
 - **Treasury Balances (`treasuryApi.ts`)**:
   - `getTreasuryBalancesReport(params, signal)` (`reports/treasury/balances`) supports the documented date, employee, shift, treasury-account, night-audit, and paging filters.
   - `getTreasuryDailySummaryReport(params, signal)` (`reports/treasury/daily-summary`) uses the same documented filters and summary/account fields.

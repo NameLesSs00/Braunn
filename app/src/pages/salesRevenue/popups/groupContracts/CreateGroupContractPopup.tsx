@@ -10,13 +10,13 @@ interface CreateGroupContractPopupProps {
   onClose: () => void;
 }
 
+const today = new Date().toISOString().split('T')[0];
+const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
 export function CreateGroupContractPopup({ onClose }: CreateGroupContractPopupProps) {
   const dispatch = useAppDispatch();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const { items: roomTypes } = useAppSelector(state => state.roomTypes);
-
-  const today = new Date().toISOString().split('T')[0];
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
   const [formData, setFormData] = useState({
     groupName: "",
@@ -38,7 +38,7 @@ export function CreateGroupContractPopup({ onClose }: CreateGroupContractPopupPr
     if (roomTypes.length > 0 && !formData.roomTypeId) {
       setFormData(prev => ({ ...prev, roomTypeId: roomTypes[0].id }));
     }
-  }, [roomTypes]);
+  }, [roomTypes, formData.roomTypeId]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type } = e.target;

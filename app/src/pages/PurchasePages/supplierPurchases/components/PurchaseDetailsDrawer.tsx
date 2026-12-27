@@ -95,7 +95,7 @@ export function PurchaseDetailsDrawer({
   };
 
   const details = selectedPurchaseDetails?.id === purchase?.id ? selectedPurchaseDetails : null;
-  const items = details?.items ?? [];
+  const items = useMemo(() => details?.items ?? [], [details?.items]);
   const summary = purchase?.id ? paymentSummariesByPurchaseId[purchase.id] : undefined;
 
   const effectiveSupplierName = details?.supplierName || purchase?.supplierName;

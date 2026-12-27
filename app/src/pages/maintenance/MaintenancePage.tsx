@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Plus } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -34,7 +34,7 @@ export function MaintenancePage() {
   const requests = useSelector((s: RootState) => s.maintenanceRequests.list ?? [])
   const totalCount = useSelector((s: RootState) => s.maintenanceRequests.totalCount ?? 0)
 
-  const refreshRequests = () => {
+  const refreshRequests = useCallback(() => {
     dispatch(fetchMaintenanceRequests({
       search: search || undefined,
       type: category !== 'all' ? category : undefined,
@@ -43,11 +43,11 @@ export function MaintenancePage() {
       pageNumber: page,
       pageSize: PAGE_SIZE,
     }))
-  }
+  }, [dispatch, search, page, category, priority, status])
 
   useEffect(() => {
     refreshRequests()
-  }, [dispatch, search, page, category, priority, status])
+  }, [refreshRequests])
 
   useEffect(() => {
     // load employees for assign modal (first page)
@@ -146,8 +146,8 @@ export function MaintenancePage() {
       <div className="hidden xl:block">
         <MaintenanceTable
           requests={paginatedRequests}
-          onAssign={handleOpenAssign as any}
-          onReassign={handleOpenReassign as any}
+          onAssign={handleOpenAssign}
+          onReassign={handleOpenReassign}
           onView={(request) => navigate(`${routes.maintenance.requests}/${request.id}`)}
           onStart={handleStart}
           onComplete={handleComplete}

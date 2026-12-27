@@ -24,6 +24,20 @@ export type PaginatedResponse<T> = {
   hasNextPage: boolean
 }
 
+export type BinaryResponse = {
+  blob: Blob
+  filename: string
+}
+
+type BinaryRequestOptions = {
+  method?: HttpMethod
+  path: string
+  body?: unknown
+  signal?: AbortSignal
+  accept?: string
+  fallbackFilename: string
+}
+
 import { getAccessToken, clearAuth } from '../utils/authUtils'
 import { scheduleAutoErrorToast, scheduleAutoSuccessToast } from '../ui/toastFeedback'
 
@@ -227,4 +241,66 @@ export async function apiRequest<T>({ method, path, body, signal }: RequestOptio
     scheduleAutoSuccessToast(defaultSuccessLabelForMethod(method), 'api')
   }
   return parsed
+}
+
+export async function apiRequestBinary({
+  method = 'GET',
+  path,
+  body,
+  signal,
+  accept = 'application/octet-stream',
+  fallbackFilename,
+}: BinaryRequestOptions): Promise<BinaryResponse> {
+  const url = joinUrl(API_BASE_URL, path)
+  const token = getAccessToken()
+
+  if (!token) {
+    clearAuth()
+    window.location.href = '/login'
+    throw new Error('No access token found. Redirecting to login...')
+  }
+
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+  const headers: Record<string, string> = {
+    Accept: accept,
+    Authorization: `Bearer ${token}`,
+  }
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
+
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
+    signal,
+  })
+
+  if (response.status === 401) {
+    clearAuth()
+    window.location.href = '/login'
+    throw new Error('Unauthorized. Redirecting to login...')
+  }
+
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type') ?? ''
+    let message = `Export failed (HTTP ${response.status})`
+    if (contentType.includes('application/json')) {
+      const payload = await response.json().catch(() => undefined) as { message?: string; Message?: string } | undefined
+      message = payload?.message || payload?.Message || message
+    } else {
+      message = (await response.text().catch(() => '')).trim() || message
+    }
+    throw new Error(message)
+  }
+
+  const disposition = response.headers.get('content-disposition') ?? ''
+  const filenameMatch = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i)
+  const encodedFilename = filenameMatch?.[1]
+  const filename = encodedFilename
+    ? decodeURIComponent(encodedFilename)
+    : filenameMatch?.[2]?.trim() || fallbackFilename
+
+  return {
+    blob: await response.blob(),
+    filename,
+  }
 }

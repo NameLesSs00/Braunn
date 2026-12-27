@@ -33,6 +33,21 @@ The ASP.NET backend often wraps payloads in a standard envelope (`{ isSuccess, m
   - Checks `isSuccess ?? IsSuccess`. If `false`, aggregates `message` and `errors` into a thrown `Error`.
   - Extracts and returns `value.data ?? value.Data`, or falls back to returning `value as T` directly for endpoints that return raw DTOs or arrays.
 
+### Binary Downloads
+- `apiRequestBinary<T>` uses the same bearer-token and 401 redirect behavior for Excel/PDF exports.
+- It reads `Content-Disposition` for server filenames, falls back to a caller-provided filename, and returns a browser `Blob`.
+- The shared implementation is used by invoice/folio and Trial Balance exports.
+- Generic report families now cover Cashier, Management, Revenue, Reservations,
+  Guest, Occupancy, Package, Restaurant, Maintenance, Purchasing, and Treasury
+  report routes. These families use explicit route literals and typed
+  `apiRequest`/`apiRequestBinary` calls.
+- The Reports > Occupancy UI consumes `getOccupancyReport` and
+  `exportOccupancyReport` directly for guide-specific occupancy report kinds.
+- The Pricing > Package Reports tab consumes `getPackageReport` for active,
+  changes, revenue, and utilization report kinds.
+- The Reports > Hotel Daily Summary tab consumes the dedicated Management
+  summary and Excel/PDF export helpers in `Reports.ts`.
+
 ---
 
 ## 2. API File Organization & Explicit Endpoint Convention

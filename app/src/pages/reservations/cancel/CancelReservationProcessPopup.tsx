@@ -104,7 +104,7 @@ export function CancelReservationProcessPopup({ open, onClose, reservation, onSu
       })
 
     return () => controller.abort()
-  }, [open, reservation?.id])
+  }, [open, reservation])
 
   const currency = folio?.currency || reservation?.currency || 'EUR'
   const balanceDue = Math.max(

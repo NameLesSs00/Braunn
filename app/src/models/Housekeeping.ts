@@ -59,3 +59,15 @@ export interface HousekeepingRoomStatusReportParams {
   page?: number
   pageSize?: number
 }
+
+export type HousekeepingReportKind =
+  | 'cleanRooms'
+  | 'dirtyRooms'
+  | 'discrepancies'
+  | 'outOfOrder'
+  | 'productivity'
+  | 'roomStatus'
+
+export type HousekeepingReportData = HousekeepingRoomStatusReport & {
+  productivity?: Array<Record<string, unknown>>
+}

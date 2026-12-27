@@ -322,10 +322,10 @@ function PolicyModal<TSettings extends Record<string, any>>({ open, config, poli
                     <>
                       <button
                         type="button"
-                        onClick={() => updateSetting(field.key, !Boolean(settings[field.key]))}
-                        className={`relative h-6 w-11 rounded-full transition-colors ${Boolean(settings[field.key]) ? 'bg-[#004bb4]' : 'bg-slate-300'}`}
+                        onClick={() => updateSetting(field.key, !settings[field.key])}
+                        className={`relative h-6 w-11 rounded-full transition-colors ${settings[field.key] ? 'bg-[#004bb4]' : 'bg-slate-300'}`}
                       >
-                        <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${Boolean(settings[field.key]) ? 'translate-x-5' : 'translate-x-0'}`} />
+                        <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${settings[field.key] ? 'translate-x-5' : 'translate-x-0'}`} />
                       </button>
                       <span className="text-sm font-semibold text-slate-700">{field.label}</span>
                     </>

@@ -117,7 +117,7 @@ export function DashboardLayout() {
         dispatch(removeNotification(shiftNotification.id))
       }
     }
-  }, [isShiftActive, notifications, dispatch, removeNotification])
+  }, [isShiftActive, shiftStatus, notifications, dispatch])
 
 
   return (

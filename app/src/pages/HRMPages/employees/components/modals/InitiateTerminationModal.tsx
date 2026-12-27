@@ -16,7 +16,6 @@ type Props = {
   onClose: () => void;
   employee: Employee | null;
   submitting?: boolean;
-  // eslint-disable-next-line no-unused-vars
   onSubmit: (_data: TerminationSubmitData) => void | Promise<void>;
 };
 

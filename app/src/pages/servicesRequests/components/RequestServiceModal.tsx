@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react'
 import { X, Search, ChevronDown, CheckCircle, XCircle } from 'lucide-react'
 import { Service } from '../shared'
 import { useAppDispatch, useAppSelector } from '../../../shared/apis/hooks'
@@ -83,6 +83,15 @@ export function RequestServiceModal({ open, onClose, service, onSubmit }: Props)
     setSearchQuery('')
   }
 
+  const handleClose = useCallback(() => {
+    onClose()
+    setRoomNumber('')
+    setQuantity(1)
+    setErrors({})
+    setStatusModal(null)
+    setServiceDate(getCurrentDateTimeString())
+  }, [onClose])
+
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -96,7 +105,7 @@ export function RequestServiceModal({ open, onClose, service, onSubmit }: Props)
     }
     window.addEventListener('keydown', handleEsc)
     return () => window.removeEventListener('keydown', handleEsc)
-  }, [statusModal, open])
+  }, [statusModal, open, handleClose])
 
   if (!open || !service) return null
 
@@ -253,15 +262,6 @@ export function RequestServiceModal({ open, onClose, service, onSubmit }: Props)
     } finally {
       setSubmitting(false)
     }
-  }
-
-  function handleClose() {
-    onClose()
-    setRoomNumber('')
-    setQuantity(1)
-    setErrors({})
-    setStatusModal(null)
-    setServiceDate(getCurrentDateTimeString())
   }
 
   return (

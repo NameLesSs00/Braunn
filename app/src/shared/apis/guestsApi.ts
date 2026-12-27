@@ -1,4 +1,4 @@
-import { apiRequest, unwrapApiResponse, PaginatedResponse } from './apiClient'
+import { apiRequest, apiRequestBinary, unwrapApiResponse, PaginatedResponse } from './apiClient'
 import type {
   AdultsChildrenGuestReport,
   CreateGuestRequest,
@@ -148,4 +148,61 @@ export function updateGuest(id: string, payload: UpdateGuestRequest, signal?: Ab
 
 export function deleteGuest(id: string, signal?: AbortSignal) {
   return apiRequest<void>({ method: 'DELETE', path: `/guests/${id}`, signal })
+}
+
+export type GuestReportKind =
+  | 'adults-children'
+  | 'arrivals'
+  | 'daily'
+  | 'departures'
+  | 'guest-nights'
+  | 'history'
+  | 'in-house'
+  | 'nationality'
+  | 'repeat-guests'
+
+export function getGuestReport(
+  kind: GuestReportKind,
+  params: DailyGuestReportParams,
+  signal?: AbortSignal,
+) {
+  const query = buildGuestReportQuery(params)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `reports/guests/${kind}?${query.toString()}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown>>(response))
+}
+
+export function exportGuestReport(
+  kind: GuestReportKind,
+  format: 'excel' | 'pdf',
+  params: DailyGuestReportParams,
+  signal?: AbortSignal,
+) {
+  const query = buildGuestReportQuery(params)
+  const path = `reports/guests/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: `${path}?${query.toString()}`,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Guests-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export function searchGuestHistory(
+  searchTerm: string,
+  params?: { page?: number; pageSize?: number },
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({ searchTerm })
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: `guests/history/search?${query.toString()}`,
+    signal,
+  }).then((response) => unwrapApiResponse<Record<string, unknown> | unknown[]>(response))
 }

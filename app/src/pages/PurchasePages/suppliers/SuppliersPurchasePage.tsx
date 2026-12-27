@@ -23,6 +23,20 @@ import { SupplierDetailsModal } from './components/SupplierDetailsModal';
 import { DeleteSupplierModal } from './components/DeleteSupplierModal';
 
 export function SuppliersPurchasePage() {
+  if (!features.enableNewModulesUI) {
+    return (
+      <ComingSoonPage
+        moduleName="Purchase - Suppliers"
+        icon={<ShoppingCart />}
+        accentColor="#EA580C"
+      />
+    );
+  }
+
+  return <SuppliersPurchaseContent />;
+}
+
+function SuppliersPurchaseContent() {
   const dispatch = useAppDispatch();
   const {
     suppliers,
@@ -126,16 +140,6 @@ export function SuppliersPurchasePage() {
 
   const isFiltered =
     !!searchTerm || selectedDepartment !== 'ALL' || selectedStatus !== 'ALL';
-
-  if (!features.enableNewModulesUI) {
-    return (
-      <ComingSoonPage
-        moduleName="Purchase - Suppliers"
-        icon={<ShoppingCart />}
-        accentColor="#EA580C"
-      />
-    );
-  }
 
   const effectiveTotalCount =
     selectedDepartment === 'ALL' && !debouncedSearch && selectedStatus === 'ALL'

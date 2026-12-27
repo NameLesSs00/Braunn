@@ -36,7 +36,7 @@ export function LaundryQuickWithdrawModal({ isOpen, onClose, initialItem }: Laun
       setReason('');
       setErrorMsg('');
     }
-  }, [isOpen, initialItem]);
+  }, [isOpen, initialItem, dispatch, items]);
 
   const selectedItem = useMemo(
     () => items.find((i) => String(i.id) === selectedItemId),

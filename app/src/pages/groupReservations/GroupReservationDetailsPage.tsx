@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Eye, LogIn, MoreHorizontal } from 'lucide-react'
 import { IoSearchSharp } from 'react-icons/io5'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -134,7 +134,7 @@ export function GroupReservationDetailsPage() {
   const [moveRoomOpen, setMoveRoomOpen] = useState(false)
   const [moveRoomReservationId, setMoveRoomReservationId] = useState<string | null>(null)
 
-  const loadDetails = () => {
+  const loadDetails = useCallback(() => {
     if (!groupReservationId) {
       setError('Missing group reservation id.')
       setStatus('error')
@@ -174,9 +174,9 @@ export function GroupReservationDetailsPage() {
       })
 
     return () => controller.abort()
-  }
+  }, [groupReservationId])
 
-  useEffect(() => loadDetails(), [groupReservationId])
+  useEffect(() => loadDetails(), [loadDetails])
 
   useEffect(() => {
     if (!openMenuForId) return
@@ -351,7 +351,6 @@ export function GroupReservationDetailsPage() {
               const reservation = pmsRowsById[reservationId] || buildFallbackReservation(child, group)
               const normalizedReservationStatus = normalizeStatus(reservation?.status)
               const isCancelledStatus = normalizedReservationStatus === 'cancelled' || normalizedReservationStatus === 'canceled'
-              const isCheckInToday = reservation?.checkInDate?.startsWith(today) ?? false
               const canShowCheckIn =
                 Boolean(reservationId) &&
                 normalizedReservationStatus !== 'checkedin' &&

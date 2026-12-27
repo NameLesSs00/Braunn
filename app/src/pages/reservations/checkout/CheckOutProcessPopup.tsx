@@ -191,7 +191,7 @@ export function CheckOutProcessPopup({ open, onClose, reservation, onSuccess, mo
       })
 
     return () => controller.abort()
-  }, [open, reservation?.id, isLateCheckout, isEarlyCheckout])
+  }, [open, reservation, isLateCheckout, isEarlyCheckout])
 
   const remainingBalance = folio?.remainingBalance ?? reservation?.remainingAmount ?? 0
   const lateCheckoutAmountDue = lateCheckoutPaymentAmount(lateCheckoutEvaluation)

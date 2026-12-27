@@ -31,6 +31,7 @@ import { CancellationTab } from './components/CancellationTab'
 import { ReservationsPeriodTab } from './components/ReservationsPeriodTab'
 import { DailyRevenueTab } from './components/DailyRevenueTab'
 import { ManagementRecordReportTab } from './components/ManagementRecordReportTab'
+import { HotelDailySummaryReportTab } from './components/HotelDailySummaryReportTab'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -411,7 +412,8 @@ export function ReportsPage() {
 
       {activeTab !== 'dailyRevenue' &&
         activeTab !== 'departmentPerformance' &&
-        activeTab !== 'reservationsWithoutDeposit' && (
+        activeTab !== 'reservationsWithoutDeposit' &&
+        activeTab !== 'hotelDailySummary' && (
         <ReportFilters
           dateFrom={dateFrom}
           setDateFrom={handleDateFromChange}
@@ -535,6 +537,7 @@ export function ReportsPage() {
       {activeTab === 'reservationsWithoutDeposit' && (
         <ManagementRecordReportTab reportKind="reservationsWithoutDeposit" />
       )}
+      {activeTab === 'hotelDailySummary' && <HotelDailySummaryReportTab />}
 
       {/* ── Other tabs: placeholder ── */}
       {![
@@ -548,6 +551,7 @@ export function ReportsPage() {
         'dailyRevenue',
         'departmentPerformance',
         'reservationsWithoutDeposit',
+        'hotelDailySummary',
       ].includes(activeTab) && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-slate-400 text-[14px]">
           This report view is coming soon.

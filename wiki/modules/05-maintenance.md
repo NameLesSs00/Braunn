@@ -51,6 +51,8 @@ The **Maintenance** module coordinates property engineering, repair requests, wo
 ---
 
 ## 5. Recent Changes
+- **[2026-12-27] Maintenance request type alignment**: The maintenance table/cards now consume `MaintenanceRequestListItem` directly, and status/priority badges cover the backend's status strings and priority levels.
+- **[2026-12-27] Maintenance units thunk parse fix**: Made the query argument explicitly accept `undefined` before the required thunk API parameter, preserving optional query behavior while allowing Vite's dependency scanner to parse the slice.
 - **[2026-12-04]**: Expanded German maintenance copy for elevator incidents, fixture faults, TV faults, door-lock issues, and maintenance placeholder guidance.
 - **[2026-12-04]**: Added German maintenance copy for work-order summaries, equipment issues, repair descriptions, requisitions, and image-operation feedback.
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -65,17 +65,22 @@ function useDebouncedFetch<T extends any[]>(
   const dispatch = useAppDispatch()
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const promiseRef = useRef<{ abort: () => void } | null>(null)
+  const actionRef = useRef(action)
 
-  return (...args: T) => {
+  useEffect(() => {
+    actionRef.current = action
+  }, [action])
+
+  return useCallback((...args: T) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
 
     timeoutRef.current = setTimeout(() => {
       if (promiseRef.current) {
         promiseRef.current.abort() // Cancel in-flight request
       }
-      promiseRef.current = dispatch(action(...args)) as any
+      promiseRef.current = dispatch(actionRef.current(...args)) as any
     }, delay)
-  }
+  }, [dispatch, delay])
 }
 
 function SearchableSelect({
@@ -330,7 +335,7 @@ function ItemFormModal({ open, onClose, editingItem }: { open: boolean; onClose:
         setNotes('')
       }
     }
-  }, [open, editingItem])
+  }, [open, editingItem, debouncedFetchCategories, debouncedFetchUnits])
 
   const handleSubmit = async () => {
     const payload = {

@@ -23,7 +23,7 @@ export function CloseShiftAuditModal({ shift, submitting, onClose, onSubmit }: P
       setVarianceReason('')
       setNotes('')
     }
-  }, [shift?.shiftId, shift?.expectedCashAmount])
+  }, [shift])
 
   if (!shift) return null
 

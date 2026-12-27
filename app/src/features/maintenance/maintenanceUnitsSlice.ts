@@ -19,7 +19,7 @@ const initialState: MaintenanceUnitsState = {
 
 export const fetchMaintenanceUnits = createAsyncThunk(
   'maintenanceUnits/fetchAll',
-  async (params?: { search?: string; pageNumber?: number; pageSize?: number; sortBy?: string; isDescending?: boolean }, thunkApi) => {
+  async (params: { search?: string; pageNumber?: number; pageSize?: number; sortBy?: string; isDescending?: boolean } | undefined, thunkApi) => {
     try {
       return await maintenanceUnitsApi.getAll(params, thunkApi.signal)
     } catch (e) {

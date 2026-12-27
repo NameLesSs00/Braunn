@@ -25,6 +25,224 @@ All notable changes, API modifications, model updates, bug fixes, and new featur
 
 ## Chronological Changes
 
+### [2026-12-27] - Fix Batch Type and Runtime Validation Issues
+- **Type**: `Fix`
+- **Module(s)**: `03-corporate-groups-sales`, `05-maintenance`, `10-accounting-admin-reports`, `11-night-audit`
+- **Files Changed**:
+  - `app/src/features/maintenance/maintenanceUnitsSlice.ts`
+  - `app/src/pages/maintenance/MaintenancePage.tsx`
+  - `app/src/pages/maintenance/components/MaintenanceTable.tsx`
+  - `app/src/pages/maintenance/components/PriorityBadge.tsx`
+  - `app/src/pages/maintenance/components/RequestStatusBadge.tsx`
+  - `app/src/pages/maintenance/locales/de.ts`
+  - `app/src/pages/groupReservations/GroupReservationDetailsPage.tsx`
+  - `app/src/pages/salesRevenue/CorporateContractDetailsPage.tsx`
+  - `app/src/widgets/reservations/GroupReservationModal/GroupReservationModal.tsx`
+  - `app/src/pages/reports/components/HotelDailySummaryReportTab.tsx`
+  - `app/src/pages/reports/components/OccupancyForecastTab.tsx`
+  - `app/src/pages/salesRevenue/PackageReportPanel.tsx`
+  - `app/src/pages/nightAudit/reports/NightAuditReportsPage.tsx`
+  - `app/src/shared/apis/Reports.test.ts`
+- **Summary**:
+  - Fixed strict TypeScript errors in changed report, maintenance, and group-reservation files.
+  - Aligned maintenance tables and badges with the backend request model, removed duplicate German keys, and corrected unsupported alert options.
+  - Fixed report summary rendering and made Vite's dev dependency scan start successfully.
+- **Wiki Pages Updated**:
+  - `wiki/modules/03-corporate-groups-sales.md`
+  - `wiki/modules/05-maintenance.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+
+### [2026-12-27] - Fix Maintenance Units Thunk Parameter Syntax
+- **Type**: `Fix`
+- **Module(s)**: `05-maintenance`
+- **Files Changed**:
+  - `app/src/features/maintenance/maintenanceUnitsSlice.ts`
+- **Summary**:
+  - Changed the optional thunk argument to an explicit `T | undefined` parameter so Vite's dependency scanner can parse the module while preserving optional dispatch arguments.
+- **Wiki Pages Updated**:
+  - `wiki/modules/05-maintenance.md`
+
+### [2026-12-27] - Add Hotel Daily Summary Report Tab
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/reports/ReportsPage.tsx`
+  - `app/src/pages/reports/components/ReportTabs.tsx`
+  - `app/src/pages/reports/components/HotelDailySummaryReportTab.tsx`
+  - `app/src/shared/apis/Reports.test.ts`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+- **Summary**:
+  - Added the Hotel Daily Summary report to Reports with guide filters, summary/detail data, pagination, and Excel/PDF downloads.
+  - Reused the existing API helpers and validated both export helper contracts.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-27] - Add Server Pagination to Occupancy Reports
+- **Type**: `Fix`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/reports/components/OccupancyForecastTab.tsx`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+- **Summary**:
+  - Added Previous/Next navigation to the guide-specific Occupancy report panel.
+  - Use response page metadata to navigate server-side instead of trimming each returned result locally.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+
+### [2026-12-25] - Add Package Reports to Pricing Workspace
+- **Type**: `Feature`
+- **Module(s)**: `02-rooms-rates-pricing`
+- **Files Changed**:
+  - `app/src/pages/salesRevenue/PricingPage.tsx`
+  - `app/src/pages/salesRevenue/PackageReportPanel.tsx`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/shared/apis/Reports.test.ts`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added a Package Reports tab to the pricing workspace.
+  - Wired active, changes, revenue, and utilization report kinds.
+  - Added date/account filters, loading/error/empty states, summary cards, and dynamic detail rows.
+- **Wiki Pages Updated**:
+  - `wiki/modules/02-rooms-rates-pricing.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-25] - Wire Generic Occupancy Reports into Reports UI
+- **Type**: `Feature`
+- **Module(s)**: `10-accounting-admin-reports`
+- **Files Changed**:
+  - `app/src/pages/reports/components/OccupancyForecastTab.tsx`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/shared/apis/Reports.test.ts`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added a generic Occupancy report panel to the existing Occupancy tab.
+  - Wired ALOS, available rooms, by-room-type, forecast, monthly, occupied rooms, out-of-order, and room-nights-sold reports.
+  - Added filters, loading/error/empty states, dynamic detail rows, and Excel/PDF download actions.
+- **Wiki Pages Updated**:
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-22] - Complete Endpoint-Family API Coverage
+- **Type**: `Feature`
+- **Module(s)**: `01-pms-front-office`, `02-rooms-rates-pricing`, `05-maintenance`, `07-purchasing-suppliers`, `08-restaurant-pos`, `10-accounting-admin-reports`, `11-night-audit`
+- **Files Changed**:
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/shared/apis/guestsApi.ts`
+  - `app/src/shared/apis/nightAuditApi.ts`
+  - `app/src/shared/apis/treasuryApi.ts`
+  - `app/src/shared/apis/restaurantReportsApi.ts`
+  - `app/src/shared/apis/maintenanceReportsApi.ts`
+  - `app/src/shared/Purchaseshared/api/purchasingReportsApi.ts`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+- **Summary**:
+  - Added reusable typed helper families for Cashier, Management, Revenue, Reservations, Guest, Occupancy, Package, Restaurant, Maintenance, Purchasing, and Treasury reports.
+  - Live-tested JSON and binary exports across the guide route families.
+  - Closed direct helper-candidate gaps in the endpoint matrix; remaining work is primarily UI call-site wiring and backend-blocked invoice routes.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+  - `wiki/modules/11-night-audit.md`
+
+### [2026-12-21] - Complete React Dependency and Callback Cleanup
+- **Type**: `Fix`
+- **Module(s)**: `Architecture`, `05-maintenance`, `06-laundry`, `07-purchasing-suppliers`, `11-night-audit`
+- **Files Changed**:
+  - `app/src/pages/PurchasePages/supplierPurchases/components/PurchaseDetailsDrawer.tsx`
+  - `app/src/pages/groupReservations/GroupReservationDetailsPage.tsx`
+  - `app/src/pages/laundry/inventory/components/modals/LaundryQuickWithdrawModal.tsx`
+  - `app/src/pages/maintenance/AssetCategoriesPage.tsx`
+  - `app/src/pages/maintenance/MaintenanceInventoryPage.tsx`
+  - `app/src/pages/maintenance/MaintenancePage.tsx`
+  - `app/src/pages/maintenance/NotificationsPage.tsx`
+  - `app/src/pages/nightAudit/cashierReconciliation/CloseShiftAuditModal.tsx`
+  - `app/src/pages/reservations/cancel/CancelReservationProcessPopup.tsx`
+  - `app/src/pages/reservations/checkout/CheckOutProcessPopup.tsx`
+  - `app/src/pages/salesRevenue/CorporateContractDetailsPage.tsx`
+  - `app/src/pages/salesRevenue/popups/corporateAccount/CorporateContractDetailsPopup.tsx`
+  - `app/src/pages/salesRevenue/popups/groupContracts/CreateGroupContractPopup.tsx`
+  - `app/src/pages/servicesRequests/components/RequestServiceModal.tsx`
+  - `app/src/widgets/layout/DashboardLayout/DashboardLayout.tsx`
+  - `app/src/widgets/reservations/GroupReservationModal/GroupReservationModal.tsx`
+- **Summary**:
+  - Stabilized memo/effect dependencies and callback identities across purchasing, maintenance, reservations, services, and corporate package flows.
+  - Removed all repository lint errors; the app now passes ESLint with zero findings.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/architecture/state-and-api.md`
+
+### [2026-12-21] - Add PMS Invoice API Foundation and Coverage
+- **Type**: `Feature`
+- **Module(s)**: `01-pms-front-office`, `Architecture`
+- **Files Changed**:
+  - `app/package.json`
+  - `app/src/shared/apis/apiClient.ts`
+  - `app/src/shared/apis/apiClient.test.ts`
+  - `app/src/shared/apis/invoicesApi.ts`
+  - `app/src/shared/apis/invoicesApi.test.ts`
+  - `app/src/shared/apis/corporateBillingApi.ts`
+  - `app/src/shared/apis/corporateBillingApi.test.ts`
+  - `app/src/shared/apis/Reports.ts`
+  - `app/src/shared/apis/Reports.test.ts`
+  - `app/src/shared/apis/housekeepingReportsApi.ts`
+  - `app/src/shared/apis/housekeepingReportsApi.test.ts`
+  - `app/src/shared/apis/nightAuditApi.ts`
+  - `app/src/shared/apis/nightAuditApi.test.ts`
+  - `app/src/models/Housekeeping.ts`
+  - `app/src/pages/HKPages/reports/HousekeepingReportsPage.tsx`
+  - `app/src/models/Invoice.ts`
+  - `app/src/models/CorporateBilling.ts`
+  - `app/src/pages/invoices/InvoicesPage.tsx`
+  - `app/src/pages/AccountingPages/corporateBilling/CorporateBillingPage.tsx`
+  - `app/src/shared/lib/routes.ts`
+  - `app/src/App.tsx`
+  - `docs/PMS_Reports_Invoices_Endpoint_Matrix.csv`
+  - `docs/PMS_Reports_Invoices_Integration_Plan.md`
+- **Summary**:
+  - Added Vitest contract tests for JSON envelopes, authorization, abort signals, 204 responses, and binary exports.
+  - Added shared `apiRequestBinary` export handling with bearer auth, 401 redirect, server filenames, and fallback filenames.
+  - Added typed invoice and folio statement services for invoice list/detail/issue/cancel and Excel/PDF exports.
+  - Added bilingual route definitions and an `/invoices` Invoices & Folios workspace page.
+  - Added typed corporate billing services and an accounting `/corporate-billing` workspace for list, preview, create, issue, and destructive void actions.
+  - Added the guide-specific Hotel Daily Summary JSON and Excel/PDF export helpers, with a focused route contract test.
+  - Added Housekeeping Clean, Dirty, Discrepancies, Out-of-Order, Productivity, and Room Status report tabs with JSON/Excel/PDF helpers.
+  - Added Night Audit generic report JSON and Excel/PDF helpers for business-date revenue, daily summary, exceptions, history, payment reconciliation, room charges, tax summary, unposted charges, unsettled folios, and closing exports.
+  - Added generic Night Audit report tabs with filters, paging-size controls, detail tables, retry/export actions, and live route wiring.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/state-and-api.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/modules/01-pms-front-office.md`
+
+### [2026-12-21] - Stabilize App, Proxy, Localization, and Bundling
+- **Type**: `Fix`
+- **Module(s)**: `Architecture`, `01-pms-front-office`, `07-purchasing-suppliers`, `10-accounting-admin-reports`, `11-night-audit`
+- **Files Changed**:
+  - `app/eslint.config.js`
+  - `app/vite.config.js`
+  - `app/src/pages/PurchasePages/suppliers/SuppliersPurchasePage.tsx`
+  - `app/src/pages/PMSPages/locales/de.ts`
+  - `app/src/pages/salesRevenue/components/AnimatedCounter.tsx`
+  - `app/src/pages/laundry/roomRequests/RoomRequestsPage.tsx`
+  - `app/src/pages/reservations/optionalReservations/OptionalReservationDetailModal.tsx`
+  - `app/src/pages/HRMPages/payroll/components/PayrollHistoryTab.tsx`
+  - `app/src/pages/HRMPages/setting/tabs/DepartmentsTab.tsx`
+  - `app/src/pages/reports/components/ChannelPerformanceTab.tsx`
+  - `app/src/pages/salesRevenue/PricingPage.tsx`
+  - `app/src/pages/salesRevenue/popups/groupContracts/CreateGroupContractPopup.tsx`
+  - `api/[...path].js`
+- **Summary**:
+  - Split feature-gated and stateful supplier UI so React Hook order remains stable.
+  - Removed duplicate locale keys and completed German locale parity for audited report strings.
+  - Fixed state updates in memo/render paths, nested render-time components, impure render-time IDs, and memo dependencies.
+  - Hardened API proxy origin handling and removed proxy error-detail leakage.
+  - Added framework, chart, PDF, and SignalR production chunks.
+- **Wiki Pages Updated**:
+  - `wiki/architecture/overview.md`
+  - `wiki/architecture/routing-i18n-ui.md`
+  - `wiki/modules/10-accounting-admin-reports.md`
+
 ### [2026-12-18] - Add Housekeeping Room Status Report
 - **Type**: `Feature`
 - **Module(s)**: `04-housekeeping`, `Architecture`

@@ -22,6 +22,15 @@ This document describes the high-level architecture, technology stack, directory
 
 ---
 
+## 1.1 Production Build and API Proxy
+
+- The Vite production build separates framework, Recharts, PDF/export, and SignalR dependencies into named vendor chunks.
+- [api/[...path].js](../../api/[...path].js) forwards same-origin `/api/*` traffic to the upstream PMS backend.
+- Optional `ALLOWED_ORIGIN` configuration restricts browser cross-origin access; cross-origin requests are rejected when the configured origin does not match.
+- Proxy failures return a generic `502` response and do not expose the upstream target or internal error detail.
+
+---
+
 ## 2. Repository Directory Structure
 
 ```text

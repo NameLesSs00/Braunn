@@ -75,13 +75,25 @@ export default async function handler(req, res) {
   const path = getProxyPath(req)
   const queryString = getQueryString(req)
   const candidatePaths = getCandidatePaths(path)
+  const allowedOrigin = (process.env.ALLOWED_ORIGIN || '').replace(/\/+$/, '')
+  const requestOrigin = req.headers?.origin
+  const originAllowed =
+    !allowedOrigin ||
+    (typeof requestOrigin === 'string' && requestOrigin.replace(/\/+$/, '') === allowedOrigin)
 
-  res.setHeader('Access-Control-Allow-Origin', '*')
+  if (allowedOrigin && originAllowed) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,PATCH,OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
 
   if (req.method === 'OPTIONS') {
+    if (allowedOrigin && !originAllowed) return res.status(403).end()
     return res.status(200).end()
+  }
+
+  if (allowedOrigin && requestOrigin && !originAllowed) {
+    return res.status(403).json({ error: 'Origin not allowed' })
   }
 
   try {
@@ -118,9 +130,6 @@ export default async function handler(req, res) {
     console.error('[PROXY] FETCH ERROR:', err)
     return res.status(502).json({
       error: 'Proxy fetch failed',
-      detail: String(err),
-      targetBase: BACKEND_BASE_URL,
-      path,
     })
   }
 }

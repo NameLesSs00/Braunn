@@ -10,18 +10,13 @@ export function AnimatedCounter({
   active?: boolean
   durationMs?: number
 }) {
-  const match = valueStr.match(/^([^0-9.-]*)([0-9.,]+)(.*)$/)
-  if (!match) return <>{valueStr}</>
-
-  const prefix = match[1]
-  const numStr = match[2]
-  const suffix = match[3]
-
-  const parsedNum = parseFloat(numStr.replace(/,/g, ''))
-  const hasDecimals = numStr.includes('.')
-
   const spring = useSpring(0, { bounce: 0, duration: durationMs })
-
+  const hasDecimals = valueStr.includes('.')
+  const match = valueStr.match(/^([^0-9.-]*)([0-9.,]+)(.*)$/)
+  const prefix = match?.[1] ?? ''
+  const numStr = match?.[2] ?? valueStr
+  const suffix = match?.[3] ?? ''
+  const parsedNum = parseFloat(numStr.replace(/,/g, '')) || 0
   const displayValue = useTransform(spring, (current) => {
     let numString = hasDecimals ? current.toFixed(1) : Math.round(current).toString()
 
@@ -36,6 +31,8 @@ export function AnimatedCounter({
     if (!active) return
     spring.set(parsedNum)
   }, [active, parsedNum, spring])
+
+  if (!match) return <>{valueStr}</>
 
   return <motion.span>{displayValue}</motion.span>
 }

@@ -56,6 +56,7 @@ The **Corporate, Groups & Sales** module handles B2B hospitality commercial oper
 
 ## 5. Recent Changes
 
+- **[2026-12-27] Group workflow cleanup**: Removed unsupported SweetAlert-style button color options from Sonner-backed `appAlert` calls and removed stale package-detail props/values. Existing group reservation and contract behavior is unchanged.
 - **[2026-12-04]**: Completed remaining German corporate and group-sales copy for contract status wording and stay occupancy labels; backend values, sample contacts, and identifiers remain unchanged.
 
 - **[2026-12-04]**: Added German text for corporate contract releases and package versions, generated inventory, group contract summaries, sales overviews, contract renewal, and related operational feedback.

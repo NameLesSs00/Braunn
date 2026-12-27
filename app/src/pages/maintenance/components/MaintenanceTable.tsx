@@ -1,21 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { MoreHorizontal } from 'lucide-react'
+import type { MaintenanceRequestListItem } from '../../../models/MaintenanceRequest'
 import { PriorityBadge } from './PriorityBadge'
 import { RequestStatusBadge } from './RequestStatusBadge'
 
-export type MaintenanceStatus = 'Pending' | 'Assigned' | 'InProgress' | 'Completed'
-
-export interface MaintenanceRequest {
-  id: number | string
-  location: string
-  requestNo: string
-  source: string
-  roomNo: string
-  itemName: string
-  notes?: string
-  priorityLevel: string
-  status: MaintenanceStatus
-}
+export type MaintenanceRequest = MaintenanceRequestListItem
 
 interface ActionMenuItem {
   label: string

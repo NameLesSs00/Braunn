@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   FiChevronLeft,
   FiChevronRight,
@@ -153,7 +153,7 @@ export function NotificationsPage() {
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null)
   const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false)
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setLoading(true)
       const result = await notificationsApi.getNotifications({
@@ -171,7 +171,7 @@ export function NotificationsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [page, pageSize, statusFilter])
 
   const handleViewDetails = async (id: number) => {
     try {
@@ -190,7 +190,7 @@ export function NotificationsPage() {
 
   useEffect(() => {
     fetchNotifications()
-  }, [page, statusFilter])
+  }, [fetchNotifications])
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
 

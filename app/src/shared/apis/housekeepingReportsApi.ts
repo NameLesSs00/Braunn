@@ -1,7 +1,9 @@
-import { apiRequest, unwrapApiResponse } from './apiClient'
+import { apiRequest, apiRequestBinary, unwrapApiResponse } from './apiClient'
 import type {
   HousekeepingRoomStatusReport,
   HousekeepingRoomStatusReportParams,
+  HousekeepingReportData,
+  HousekeepingReportKind,
 } from '../../models/Housekeeping'
 
 export function getHousekeepingRoomStatusReport(
@@ -49,5 +51,79 @@ export function getHousekeepingRoomStatusReport(
         discrepancyNote: room.discrepancyNote,
       })),
     }
+  })
+}
+
+function serializeHousekeepingReportQuery(params: HousekeepingRoomStatusReportParams): string {
+  const query = new URLSearchParams()
+  if (params.fromDate) query.set('FromDate', params.fromDate)
+  if (params.toDate) query.set('ToDate', params.toDate)
+  if (params.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params.roomTypeId) query.set('RoomTypeId', params.roomTypeId)
+  if (params.floor !== undefined) query.set('Floor', String(params.floor))
+  if (params.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params.page !== undefined) query.set('Page', String(params.page))
+  if (params.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return query.toString()
+}
+
+export function getHousekeepingReport(
+  kind: HousekeepingReportKind,
+  params: HousekeepingRoomStatusReportParams,
+  signal?: AbortSignal,
+): Promise<HousekeepingReportData> {
+  const qs = serializeHousekeepingReportQuery(params)
+  let path = 'reports/housekeeping/room-status'
+  if (kind === 'cleanRooms') path = 'reports/housekeeping/clean-rooms'
+  if (kind === 'dirtyRooms') path = 'reports/housekeeping/dirty-rooms'
+  if (kind === 'discrepancies') path = 'reports/housekeeping/discrepancies'
+  if (kind === 'outOfOrder') path = 'reports/housekeeping/out-of-order'
+  if (kind === 'productivity') path = 'reports/housekeeping/productivity'
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+  }).then((response) => unwrapApiResponse<HousekeepingReportData>(response))
+}
+
+export function exportHousekeepingReport(
+  kind: HousekeepingReportKind,
+  format: 'excel' | 'pdf',
+  params: HousekeepingRoomStatusReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeHousekeepingReportQuery(params)
+  let path = 'reports/housekeeping/room-status'
+  if (kind === 'cleanRooms') path = 'reports/housekeeping/clean-rooms'
+  if (kind === 'dirtyRooms') path = 'reports/housekeeping/dirty-rooms'
+  if (kind === 'discrepancies') path = 'reports/housekeeping/discrepancies'
+  if (kind === 'outOfOrder') path = 'reports/housekeeping/out-of-order'
+  if (kind === 'productivity') path = 'reports/housekeeping/productivity'
+  path = `${path}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Housekeeping-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export function exportHousekeepingRoomStatusReport(
+  format: 'excel' | 'pdf',
+  params: HousekeepingRoomStatusReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeHousekeepingReportQuery(params)
+  return apiRequestBinary({
+    path: qs
+      ? `reports/housekeeping/room-status/export/${format === 'excel' ? 'excel' : 'pdf'}?${qs}`
+      : `reports/housekeeping/room-status/export/${format === 'excel' ? 'excel' : 'pdf'}`,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Housekeeping-RoomStatus.${format === 'excel' ? 'xlsx' : 'pdf'}`,
   })
 }

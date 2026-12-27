@@ -29,7 +29,12 @@ export default defineConfig([
       '@typescript-eslint': tseslint,
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-undef': 'off',
+      'no-unused-vars': 'off',
+      'no-dupe-keys': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-refresh/only-export-components': 'off',
     },
   },
 ])

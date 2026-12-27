@@ -1,5 +1,4 @@
-import { API_BASE_URL, apiRequest, unwrapApiResponse } from './apiClient'
-import { clearAuth, getAccessToken } from '../utils/authUtils'
+import { apiRequest, apiRequestBinary, unwrapApiResponse } from './apiClient'
 import type {
   AllotmentReleaseAudit,
   AllotmentReleaseResult,
@@ -296,46 +295,17 @@ export async function downloadDailyTrialBalanceExcel(
   params?: { businessDate?: string; currency?: string },
   signal?: AbortSignal
 ): Promise<{ blob: Blob; filename: string }> {
-  const token = getAccessToken()
-  if (!token) {
-    clearAuth()
-    window.location.href = '/login'
-    throw new Error('No access token found. Redirecting to login...')
-  }
-
   const query = new URLSearchParams()
   if (params?.businessDate) query.set('businessDate', params.businessDate)
   if (params?.currency) query.set('currency', params.currency)
   const qs = query.toString()
-  const base = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL
-  const url = `${base}${qs ? `/reports/trial-balance/export?${qs}` : '/reports/trial-balance/export'}`
-
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream',
-    },
-    signal,
-  })
-
-  if (response.status === 401) {
-    clearAuth()
-    window.location.href = '/login'
-    throw new Error('Unauthorized. Redirecting to login...')
-  }
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '')
-    throw new Error(errText || `Failed to export Trial Balance (HTTP ${response.status})`)
-  }
-
-  const disposition = response.headers.get('content-disposition') ?? ''
-  const filenameMatch = disposition.match(/filename="?([^";]+)"?/i)
   const fallbackDate = (params?.businessDate ?? new Date().toISOString().slice(0, 10)).replace(/-/g, '')
-  const filename = filenameMatch?.[1] ?? `DailyTrialBalance_${fallbackDate}.xlsx`
-  const blob = await response.blob()
-  return { blob, filename }
+  return apiRequestBinary({
+    path: qs ? `/reports/trial-balance/export?${qs}` : '/reports/trial-balance/export',
+    signal,
+    accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream',
+    fallbackFilename: `DailyTrialBalance_${fallbackDate}.xlsx`,
+  })
 }
 
 export function getArAgingRollup(
@@ -389,4 +359,147 @@ export function getPreAuditUnassignedArrivals(date?: string, signal?: AbortSigna
     path: `/frontoffice/unassigned-arrivals${qs}`,
     signal,
   }).then((r) => unwrapApiResponse<FrontOfficeStayItem[]>(r) ?? [])
+}
+
+export type NightAuditReportKind =
+  | 'businessDateRevenue'
+  | 'closing'
+  | 'dailySummary'
+  | 'exceptions'
+  | 'history'
+  | 'paymentReconciliation'
+  | 'roomCharges'
+  | 'taxSummary'
+  | 'unpostedCharges'
+  | 'unsettledFolios'
+
+export type NightAuditReportParams = {
+  businessDate?: string
+  fromDate?: string
+  toDate?: string
+  employeeUserId?: string
+  shiftId?: string
+  treasuryAccountId?: string
+  nightAuditRunId?: string
+  page?: number
+  pageSize?: number
+}
+
+function serializeNightAuditReportQuery(params?: NightAuditReportParams): string {
+  const query = new URLSearchParams()
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params?.shiftId) query.set('ShiftId', params.shiftId)
+  if (params?.treasuryAccountId) query.set('TreasuryAccountId', params.treasuryAccountId)
+  if (params?.nightAuditRunId) query.set('NightAuditRunId', params.nightAuditRunId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  return query.toString()
+}
+
+function getNightAuditReportPath(kind: NightAuditReportKind): string {
+  switch (kind) {
+    case 'businessDateRevenue':
+      return 'reports/night-audit/business-date-revenue'
+    case 'closing':
+      return 'reports/night-audit/closing'
+    case 'dailySummary':
+      return 'reports/night-audit/daily-summary'
+    case 'exceptions':
+      return 'reports/night-audit/exceptions'
+    case 'history':
+      return 'reports/night-audit/history'
+    case 'paymentReconciliation':
+      return 'reports/night-audit/payment-reconciliation'
+    case 'roomCharges':
+      return 'reports/night-audit/room-charges'
+    case 'taxSummary':
+      return 'reports/night-audit/tax-summary'
+    case 'unpostedCharges':
+      return 'reports/night-audit/unposted-charges'
+    case 'unsettledFolios':
+      return 'reports/night-audit/unsettled-folios'
+  }
+}
+
+export function getNightAuditReport(
+  kind: NightAuditReportKind,
+  params?: NightAuditReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeNightAuditReportQuery(params)
+  const path = getNightAuditReportPath(kind)
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+  }).then((r) => unwrapApiResponse<Record<string, unknown>>(r))
+}
+
+export function exportNightAuditReport(
+  kind: NightAuditReportKind,
+  format: 'excel' | 'pdf',
+  params?: NightAuditReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeNightAuditReportQuery(params)
+  const path = `${getNightAuditReportPath(kind)}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `NightAudit-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
+}
+
+export type CashierReportKind =
+  | 'by-employee'
+  | 'card-transactions'
+  | 'cash-transactions'
+  | 'closing'
+  | 'daily'
+  | 'deposits'
+  | 'refunds'
+  | 'safe-drops'
+  | 'shifts'
+  | 'variance'
+
+export function serializeCashierReportParams(params?: NightAuditReportParams): string {
+  return serializeNightAuditReportQuery(params)
+}
+
+export function getCashierReport(
+  kind: CashierReportKind,
+  params?: NightAuditReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeCashierReportParams(params)
+  const path = `reports/cashier/${kind}`
+  return apiRequest<unknown>({
+    method: 'GET',
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+  }).then((r) => unwrapApiResponse<Record<string, unknown>>(r))
+}
+
+export function exportCashierReport(
+  kind: CashierReportKind,
+  format: 'excel' | 'pdf',
+  params?: NightAuditReportParams,
+  signal?: AbortSignal,
+) {
+  const qs = serializeCashierReportParams(params)
+  const path = `reports/cashier/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Cashier-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
 }

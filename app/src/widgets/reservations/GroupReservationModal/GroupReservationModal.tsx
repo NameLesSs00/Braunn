@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { appAlert } from '../../../shared/ui/AppAlert'
 import countries from 'i18n-iso-countries'
 import enLocale from 'i18n-iso-countries/langs/en.json'
@@ -638,8 +638,14 @@ export function GroupReservationModal({
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [])
 
-  const getMealPlanPrice = (mealPlanId: string) => mealPlansState.items.find((mealPlan) => mealPlan.id === mealPlanId)?.pricePerDay ?? 0
-  const getServicePrice = (serviceId: string) => financialSettings.services.find((service) => service.id === serviceId)?.price ?? 0
+  const getMealPlanPrice = useCallback(
+    (mealPlanId: string) => mealPlansState.items.find((mealPlan) => mealPlan.id === mealPlanId)?.pricePerDay ?? 0,
+    [mealPlansState.items],
+  )
+  const getServicePrice = useCallback(
+    (serviceId: string) => financialSettings.services.find((service) => service.id === serviceId)?.price ?? 0,
+    [financialSettings.services],
+  )
 
   const nights = nightsBetween(groupInfo.arrivalDate, groupInfo.departureDate)
 
@@ -661,7 +667,7 @@ export function GroupReservationModal({
       },
       { rooms: 0, guests: 0, amount: 0 },
     )
-  }, [financialSettings.services, mealPlansState.items, nights, reservations])
+  }, [reservations, getMealPlanPrice, getServicePrice])
 
   const filteredReservations = useMemo(() => {
     const normalized = query.trim().toLowerCase()
@@ -1108,14 +1114,12 @@ export function GroupReservationModal({
           icon: 'warning',
           title: 'Group reservation may still be processing',
           text: 'The server did not confirm the result in time. Please check Reservations before trying again, so the same group is not created twice.',
-          confirmButtonColor: '#0B4EA2',
         })
       } else {
         await appAlert.fire({
           icon: 'error',
           title: 'Group reservation failed',
           text: message,
-          confirmButtonColor: '#0B4EA2',
         })
       }
     } finally {
@@ -1140,7 +1144,6 @@ export function GroupReservationModal({
         icon: 'warning',
         title: 'Payment amount required',
         text: 'Enter a payment amount before posting payment.',
-        confirmButtonColor: '#0B4EA2',
       })
       return
     }
@@ -1151,7 +1154,6 @@ export function GroupReservationModal({
         icon: 'warning',
         title: 'Payment exceeds balance',
         text: `The payment amount is higher than the returned remaining balance of ${formatMoney(remainingTotal, payment.currency || '$')}.`,
-        confirmButtonColor: '#0B4EA2',
       })
       return
     }
@@ -1185,7 +1187,6 @@ export function GroupReservationModal({
         icon: 'success',
         title: 'Payment posted',
         text: 'The group payment was posted to the created reservations.',
-        confirmButtonColor: '#0B4EA2',
       })
       setPaymentPosted(true)
     } catch (error) {
@@ -1195,7 +1196,6 @@ export function GroupReservationModal({
         icon: 'error',
         title: 'Payment failed',
         text: message,
-        confirmButtonColor: '#0B4EA2',
       })
     } finally {
       setPaymentSubmitting(false)

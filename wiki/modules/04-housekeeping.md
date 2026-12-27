@@ -3,6 +3,11 @@
 ## 1. Overview & Business Purpose
 The **Housekeeping (HK)** module manages room cleanliness statuses, daily cleaning task assignments (`ReceptionAssignments`), guest housekeeping requests, Lost & Found item tracking and claiming, and HK departmental inventory (Units, Categories, Items, Stock Issues/Withdrawals, and Purchase Requests).
 
+### Report Workflows
+- `HK/Reports` exposes Room Status, Clean, Dirty, Discrepancies, Out-of-Order, and Productivity views.
+- Shared report params support date range, business date, room type, floor, employee, page, and page size.
+- Each report supports JSON load plus Excel/PDF download; live backend response and file verification remain pending the current credential.
+
 ---
 
 ## 2. File Map

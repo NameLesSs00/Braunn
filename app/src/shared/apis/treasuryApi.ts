@@ -1,4 +1,4 @@
-import { apiRequest, unwrapApiResponse } from './apiClient'
+import { apiRequest, apiRequestBinary, unwrapApiResponse } from './apiClient'
 import type {
   CashDrawerDto,
   CreateCashDrawerRequest,
@@ -318,4 +318,50 @@ export function toggleCashDrawerActive(id: string, signal?: AbortSignal) {
     path: `/Treasury/cash-drawers/${id}/toggle-active`,
     signal,
   }).then((r) => unwrapApiResponse<CashDrawerDto>(r))
+}
+
+export type TreasuryReportKind =
+  | 'balances'
+  | 'daily-summary'
+  | 'deposits-withdrawals'
+  | 'safe-transfers'
+  | 'statement'
+  | 'transactions'
+
+export function exportTreasuryReport(
+  kind: TreasuryReportKind,
+  format: 'excel' | 'pdf',
+  params?: {
+    fromDate?: string
+    toDate?: string
+    businessDate?: string
+    employeeUserId?: string
+    shiftId?: string
+    treasuryAccountId?: string
+    nightAuditRunId?: string
+    page?: number
+    pageSize?: number
+  },
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams()
+  if (params?.fromDate) query.set('FromDate', params.fromDate)
+  if (params?.toDate) query.set('ToDate', params.toDate)
+  if (params?.businessDate) query.set('BusinessDate', params.businessDate)
+  if (params?.employeeUserId) query.set('EmployeeUserId', params.employeeUserId)
+  if (params?.shiftId) query.set('ShiftId', params.shiftId)
+  if (params?.treasuryAccountId) query.set('TreasuryAccountId', params.treasuryAccountId)
+  if (params?.nightAuditRunId) query.set('NightAuditRunId', params.nightAuditRunId)
+  if (params?.page !== undefined) query.set('Page', String(params.page))
+  if (params?.pageSize !== undefined) query.set('PageSize', String(params.pageSize))
+  const qs = query.toString()
+  const path = `reports/treasury/${kind}/export/${format === 'excel' ? 'excel' : 'pdf'}`
+  return apiRequestBinary({
+    path: qs ? `${path}?${qs}` : path,
+    signal,
+    accept: format === 'excel'
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream'
+      : 'application/pdf, application/octet-stream',
+    fallbackFilename: `Treasury-${kind}.${format === 'excel' ? 'xlsx' : 'pdf'}`,
+  })
 }

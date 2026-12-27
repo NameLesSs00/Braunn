@@ -15,6 +15,9 @@ Defined in [app/src/shared/lib/routes.ts](file:///c:/Users/VIP/Desktop/work/Brau
 - **Automatic Aliasing**:
   - `routes` resolves to the active language's route map, while `alternateRoutes` resolves to the other language.
   - `App.tsx` generates `<Navigate to={to} replace />` redirect routes for all `alternateRoutes` across PMS, POS, Laundry, HRM, HK, Maintenance, and Night Audit so links or bookmarks in either language always resolve cleanly.
+- **Translation Parity**: The German dictionaries now include all strings detected by `app/scripts/audit-translations.mjs`; the audit is run with `npm run audit:translations`.
+- **Invoices Route**: English `/invoices` and German `/rechnungen` map to the authenticated Invoices & Folios workspace.
+- **Corporate Billing Route**: English `/accounting/corporate-billing` and German `/buchhaltung/firmenrechnungen` map to the authenticated Accounting corporate invoice workspace.
 
 ---
 

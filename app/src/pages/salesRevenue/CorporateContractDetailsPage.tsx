@@ -229,7 +229,10 @@ export function CorporateContractDetailsPage() {
   }, [contractId, dispatch])
 
   const activeContract = selectedContract?.id === contractId ? selectedContract : undefined
-  const contractPackages = contractId ? packagesByContractId[contractId] ?? activeContract?.packages ?? [] : []
+  const contractPackages = useMemo(
+    () => contractId ? packagesByContractId[contractId] ?? activeContract?.packages ?? [] : [],
+    [contractId, packagesByContractId, activeContract?.packages],
+  )
   const packageLoading = packagesStatus === 'loading'
   const selectedPackage = useMemo(
     () => contractPackages.find((pkg) => pkg.id === selectedPackageId) ?? contractPackages[0] ?? null,
@@ -555,7 +558,6 @@ export function CorporateContractDetailsPage() {
       {activeSection === 'Inventory' && (
         <InventorySection
           packages={contractPackages}
-          selectedPackage={selectedPackage}
           selectedVersion={selectedVersion}
           selectedPackageId={selectedPackageId}
           setSelectedPackageId={setSelectedPackageId}
@@ -893,7 +895,6 @@ function PackageCreateModal({
 
 function InventorySection({
   packages,
-  selectedPackage,
   selectedVersion,
   selectedPackageId,
   setSelectedPackageId,
@@ -916,7 +917,6 @@ function InventorySection({
   onGenerate,
 }: {
   packages: CorporateContractPackage[]
-  selectedPackage: CorporateContractPackage | null
   selectedVersion: CorporatePackageVersion | null
   selectedPackageId: string
   setSelectedPackageId: (value: string) => void
@@ -1402,7 +1402,15 @@ function InfoTile({ label, value }: { label: string; value: string }) {
 }
 
 function PackageMetric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
-  return <InfoTile label={label} value={value} />
+  return (
+    <div className="rounded-lg bg-slate-50 p-4">
+      <div className="mb-2 flex items-center gap-2 text-[#004bb4]">
+        {icon}
+        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span>
+      </div>
+      <p className="text-base font-bold text-slate-800">{value}</p>
+    </div>
+  )
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

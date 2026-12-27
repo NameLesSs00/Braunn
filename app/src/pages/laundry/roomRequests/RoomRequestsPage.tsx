@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { RequestsSearchFilters } from '../components/RequestsSearchFilters'
 import { RequestsStatusCards } from '../components/RequestsStatusCards'
 import { RequestsTable, type LaundryRequest } from '../components/RequestsTable'
@@ -74,7 +74,7 @@ export function RoomRequestsPage() {
   }, [search, status, serviceType, dateFrom, dateTo])
 
   // Reset to page 1 when filters change
-  useMemo(() => {
+  useEffect(() => {
     setPage(1)
   }, [search, status, serviceType, dateFrom, dateTo])
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Building2, Loader2, AlertCircle } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSettingsContext } from '../SettingsContext';
@@ -22,6 +22,11 @@ export function DepartmentsTab() {
 
   const prevTrigger = useRef(addTrigger);
 
+  const openAdd = useCallback(() => {
+    setActiveAction('Add Department');
+    setAddOpen(true);
+  }, [setActiveAction]);
+
   // Load departments on mount
   useEffect(() => {
     dispatch(fetchDepartments(undefined));
@@ -33,14 +38,9 @@ export function DepartmentsTab() {
       openAdd();
     }
     prevTrigger.current = addTrigger;
-  }, [addTrigger]);
+  }, [addTrigger, openAdd]);
 
   // ── helpers that also update the breadcrumb ──────────────────────────────
-
-  const openAdd = () => {
-    setActiveAction('Add Department');
-    setAddOpen(true);
-  };
 
   const closeAdd = () => {
     setActiveAction(null);

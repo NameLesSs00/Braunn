@@ -10,6 +10,7 @@ const sharedRoutes = {
   roomPlan: '/room-plan',
   guests: '/guests',
   reports: '/reports',
+  invoices: '/invoices',
   complaints: '/complaints',
   housekeeping: '/housekeeping',
   servicesRequests: '/services-requests',
@@ -134,6 +135,7 @@ export const englishRoutes = {
     roomManagement: '/accounting/room-management',
     owners: '/accounting/owners',
     treasury: '/accounting/treasury',
+    corporateBilling: '/accounting/corporate-billing',
   },
   salesAndRevenue: {
     root: '/sales-and-revenue',
@@ -168,6 +170,7 @@ export const germanRoutes = {
   roomPlan: '/zimmerplan',
   guests: '/gaeste',
   reports: '/berichte',
+  invoices: '/rechnungen',
   complaints: '/beschwerden',
   housekeeping: '/housekeeping',
   servicesRequests: '/service-anfragen',
@@ -287,6 +290,7 @@ export const germanRoutes = {
     roomManagement: '/buchhaltung/zimmerverwaltung',
     owners: '/buchhaltung/eigentuemer',
     treasury: '/buchhaltung/tresor',
+    corporateBilling: '/buchhaltung/firmenrechnungen',
   },
   salesAndRevenue: {
     root: '/vertrieb',

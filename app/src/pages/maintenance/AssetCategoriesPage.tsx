@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   FiAlertCircle,
   FiChevronLeft,
@@ -475,7 +475,7 @@ export function AssetCategoriesPage() {
   }, [dispatch, debouncedSearch, page, activeTab])
 
   // Fetch units
-  const fetchUnits = async () => {
+  const fetchUnits = useCallback(async () => {
     try {
       setUnitsLoading(true)
       const result = await maintenanceUnitsApi.getAll({
@@ -491,13 +491,13 @@ export function AssetCategoriesPage() {
     } finally {
       setUnitsLoading(false)
     }
-  }
+  }, [debouncedUnitsSearch, unitsPage])
 
   useEffect(() => {
     if (activeTab === 'units') {
       fetchUnits()
     }
-  }, [activeTab, debouncedUnitsSearch, unitsPage])
+  }, [activeTab, fetchUnits])
 
   // Error handling
   useEffect(() => {

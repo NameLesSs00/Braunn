@@ -374,7 +374,7 @@ export function ChannelPerformanceTab({ data, status, error }: ChannelPerformanc
         pct: c.bookingPercentage,
         color: getChannelColor(idx),
       }))
-  }, [data?.channels])
+  }, [data])
 
   const revenueDonutData = useMemo(() => {
     if (!data?.channels) return []
@@ -387,7 +387,7 @@ export function ChannelPerformanceTab({ data, status, error }: ChannelPerformanc
         pct: c.revenuePercentage,
         color: getChannelColor(idx),
       }))
-  }, [data?.channels])
+  }, [data])
 
   const adrBarData = useMemo(() => {
     if (!data?.channels) return []
@@ -399,7 +399,7 @@ export function ChannelPerformanceTab({ data, status, error }: ChannelPerformanc
         value: c.adr,
         color: getChannelColor(idx),
       }))
-  }, [data?.channels])
+  }, [data])
 
   return (
     <div className="flex flex-col gap-5">

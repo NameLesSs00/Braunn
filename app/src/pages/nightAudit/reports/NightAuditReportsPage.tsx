@@ -7,6 +7,15 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { NightAuditDatePicker } from '../components/NightAuditDatePicker'
 import { formatDateOnly, formatMoney, formatUtcDateTime } from '../utils/nightAuditFormatters'
 import { NightAuditClosingReportTab } from './NightAuditClosingReportTab'
+import {
+  exportCashierReport,
+  exportNightAuditReport,
+  getCashierReport,
+  getNightAuditReport,
+  type CashierReportKind,
+  type NightAuditReportKind,
+  type NightAuditReportParams,
+} from '../../../shared/apis/nightAuditApi'
 
 const PAGE_SIZE = 25
 
@@ -70,7 +79,9 @@ function SummaryCard({ label, value, accent = 'text-slate-900' }: {
 }
 
 export function NightAuditReportsPage() {
-  const [activeReport, setActiveReport] = useState<'cashier' | 'closing'>('cashier')
+  const [activeReport, setActiveReport] = useState<
+    'cashier' | 'closing' | 'cashier-closing' | NightAuditReportKind | CashierReportKind
+  >('cashier')
 
   return (
     <div className="space-y-5 py-6">
@@ -78,6 +89,24 @@ export function NightAuditReportsPage() {
         {([
           { id: 'cashier', label: 'Cashier Daily' },
           { id: 'closing', label: 'Closing Summary' },
+          { id: 'businessDateRevenue', label: 'Business Date Revenue' },
+          { id: 'dailySummary', label: 'Daily Summary' },
+          { id: 'exceptions', label: 'Exceptions' },
+          { id: 'history', label: 'History' },
+          { id: 'paymentReconciliation', label: 'Payment Reconciliation' },
+          { id: 'roomCharges', label: 'Room Charges' },
+          { id: 'taxSummary', label: 'Tax Summary' },
+          { id: 'unpostedCharges', label: 'Unposted Charges' },
+          { id: 'unsettledFolios', label: 'Unsettled Folios' },
+          { id: 'by-employee', label: 'By Employee' },
+          { id: 'card-transactions', label: 'Card Transactions' },
+          { id: 'cash-transactions', label: 'Cash Transactions' },
+          { id: 'cashier-closing', label: 'Cashier Closing' },
+          { id: 'deposits', label: 'Deposits' },
+          { id: 'refunds', label: 'Refunds' },
+          { id: 'safe-drops', label: 'Safe Drops' },
+          { id: 'shifts', label: 'Shifts' },
+          { id: 'variance', label: 'Variances' },
         ] as const).map((tab) => (
           <button
             key={tab.id}
@@ -103,8 +132,217 @@ export function NightAuditReportsPage() {
         role="tabpanel"
         aria-labelledby={`night-audit-report-tab-${activeReport}`}
       >
-        {activeReport === 'cashier' ? <CashierDailyReportTab /> : <NightAuditClosingReportTab />}
+        {activeReport === 'cashier'
+          ? <CashierDailyReportTab />
+          : activeReport === 'closing'
+            ? <NightAuditClosingReportTab />
+            : activeReport === 'cashier-closing'
+              ? <CashierGenericReportTab kind="closing" />
+              : isCashierReportKind(activeReport)
+              ? <CashierGenericReportTab kind={activeReport} />
+              : <NightAuditGenericReportTab kind={activeReport} />}
       </div>
+    </div>
+  )
+}
+
+const CASHIER_REPORT_KINDS: CashierReportKind[] = [
+  'by-employee',
+  'card-transactions',
+  'cash-transactions',
+  'closing',
+  'daily',
+  'deposits',
+  'refunds',
+  'safe-drops',
+  'shifts',
+  'variance',
+]
+
+function isCashierReportKind(value: string): value is CashierReportKind {
+  return CASHIER_REPORT_KINDS.includes(value as CashierReportKind)
+}
+
+function CashierGenericReportTab({ kind }: { kind: CashierReportKind }) {
+  return (
+    <NightAuditGenericReportTab
+      kind={kind}
+      source="cashier"
+    />
+  )
+}
+
+function NightAuditGenericReportTab({
+  kind,
+  source = 'nightAudit',
+}: {
+  kind: NightAuditReportKind | CashierReportKind
+  source?: 'nightAudit' | 'cashier'
+}) {
+  const [filters, setFilters] = useState<NightAuditReportParams>({
+    businessDate: '',
+    fromDate: '',
+    toDate: '',
+    page: 1,
+    pageSize: 25,
+  })
+  const [report, setReport] = useState<Record<string, unknown> | null>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'succeeded' | 'failed'>('idle')
+  const [error, setError] = useState('')
+
+  async function loadReport() {
+    setStatus('loading')
+    setError('')
+    try {
+      setReport(
+        source === 'cashier'
+          ? await getCashierReport(kind as CashierReportKind, filters)
+          : await getNightAuditReport(kind as NightAuditReportKind, filters),
+      )
+      setStatus('succeeded')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to load Night Audit report')
+      setStatus('failed')
+    }
+  }
+
+  async function exportReport(format: 'excel' | 'pdf') {
+    try {
+      const result = source === 'cashier'
+        ? await exportCashierReport(kind as CashierReportKind, format, filters)
+        : await exportNightAuditReport(kind as NightAuditReportKind, format, filters)
+      const url = URL.createObjectURL(result.blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to export Night Audit report')
+      setStatus('failed')
+    }
+  }
+
+  const title = kind
+    .replace(/-/g, ' ')
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, (value) => value.toUpperCase())
+  const rows = (() => {
+    if (!report) return [] as Array<Record<string, unknown>>
+    for (const key of ['rows', 'items', 'details', 'runs', 'transactions', 'folios', 'charges', 'exceptions']) {
+      const value = report[key]
+      if (Array.isArray(value)) return value.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+    }
+    return [] as Array<Record<string, unknown>>
+  })()
+  const columns = rows.length
+    ? Array.from(new Set(rows.flatMap((row) => Object.keys(row)).filter((key) => key !== 'id'))).slice(0, 8)
+    : []
+
+  return (
+    <div className="space-y-5 py-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-[0.12em] text-[#0B4EA2]">Night Audit</div>
+          <h2 className="mt-1 text-xl font-bold text-slate-900">{title}</h2>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => void exportReport('excel')} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Excel</button>
+          <button type="button" onClick={() => void exportReport('pdf')} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">PDF</button>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void loadReport()
+        }}
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <NightAuditDatePicker
+            label="From Date"
+            placeholder="Start date"
+            value={filters.fromDate ?? ''}
+            onChange={(value) => setFilters((current) => ({ ...current, fromDate: value, page: 1 }))}
+            allowClear
+          />
+          <NightAuditDatePicker
+            label="To Date"
+            placeholder="End date"
+            value={filters.toDate ?? ''}
+            onChange={(value) => setFilters((current) => ({ ...current, toDate: value, page: 1 }))}
+            allowClear
+          />
+          <NightAuditDatePicker
+            label="Business Date"
+            placeholder="Choose business date"
+            value={filters.businessDate ?? ''}
+            onChange={(value) => setFilters((current) => ({ ...current, businessDate: value, page: 1 }))}
+            allowClear
+          />
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold text-slate-600">Page Size</span>
+            <select
+              value={filters.pageSize ?? 25}
+              onChange={(event) => setFilters((current) => ({ ...current, pageSize: Number(event.target.value), page: 1 }))}
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            >
+              {[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <button type="submit" disabled={status === 'loading'} className="rounded-lg bg-[#0B4EA2] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            {status === 'loading' ? 'Loading...' : 'Run Report'}
+          </button>
+        </div>
+      </form>
+
+      {error && (
+        <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
+          <span>{error}</span>
+          <button type="button" onClick={() => void loadReport()} className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold">Retry</button>
+        </div>
+      )}
+
+      {status === 'loading' && <div className="rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center text-sm text-slate-500">Loading report...</div>}
+      {status === 'succeeded' && report && (
+        <>
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-4">
+            {[
+              ['Report', report.reportTitle ?? report.reportType ?? title],
+              ['Business Date', report.businessDate ?? '-'],
+              ['Total Count', report.totalCount ?? '-'],
+              ['Total Amount', report.totalAmount ?? '-'],
+            ].map(([label, value]) => (
+              <div key={String(label)}>
+                <span className="block text-xs text-slate-500">{String(label)}</span>
+                <strong className="mt-1 block text-slate-900">{String(value)}</strong>
+              </div>
+            ))}
+          </div>
+
+          {rows.length > 0 ? (
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                  <tr>{columns.map((column) => <th key={column} className="px-3 py-3">{column}</th>)}</tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {rows.slice(0, filters.pageSize ?? 25).map((row, index) => (
+                    <tr key={String(row.id ?? row.referenceId ?? index)}>{columns.map((column) => <td key={column} className="px-3 py-3">{row[column] == null ? '-' : typeof row[column] === 'object' ? '—' : String(row[column])}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center text-sm text-slate-500">No detail rows were returned.</div>
+          )}
+        </>
+      )}
     </div>
   )
 }

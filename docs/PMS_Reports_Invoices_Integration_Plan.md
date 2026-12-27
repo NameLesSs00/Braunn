@@ -7,6 +7,81 @@
 > credential. Outstanding limitations are recorded below and in the endpoint
 > matrix.
 
+### Endpoint Ledger Snapshot — 2026-12-21
+
+- **352** guide rows are represented in
+  [`PMS_Reports_Invoices_Endpoint_Matrix.csv`](./PMS_Reports_Invoices_Endpoint_Matrix.csv).
+- Coverage labels:
+  - **25 implemented**
+  - **317 partial**
+  - **10 blocked**
+  - **0 no direct API-helper candidate**
+- These labels identify exact route/helper gaps and do not imply that equivalent
+  workflows cannot exist elsewhere in the application.
+- A direct helper candidate is only one review signal. Final status requires
+  call-site review, live contract verification, export validation, and UI
+  completion.
+- **2026-12-25 Occupancy UI wiring:** the existing Reports > Occupancy tab now
+  exposes guide-specific ALOS, available rooms, by-room-type, forecast,
+  monthly, occupied rooms, out-of-order, and room-nights-sold report kinds.
+  Each kind uses the shared typed API helper, filters, dynamic detail rows,
+  retry/error/empty states, server-side paging when response metadata is
+  available, and Excel/PDF downloads.
+- **2026-12-27 Occupancy pagination:** report navigation now uses response
+  `page`, `totalPages`, or `totalCount` metadata; returned rows are rendered
+  as the server-selected page instead of being sliced locally.
+- **2026-12-25 Package Reports UI wiring:** the Pricing workspace now exposes
+  active packages, changes, revenue, and utilization report kinds with date,
+  corporate-account filters, summary/detail states, and live API calls.
+- **2026-12-27 Hotel Daily Summary UI wiring:** added a Reports tab using the
+  existing summary and export helpers. It supports the documented date,
+  business-date, room-type, floor, employee, and paging filters, with summary
+  metrics, detail rows, and Excel/PDF actions.
+- **2026-12-21 live check (invalid-token phase):** representative invoice, corporate billing,
+  hotel-daily-summary, cashier-daily, treasury-balances, current Night Audit,
+  and current business-date requests all returned HTTP 401. Live response-shape,
+  role, mutation, export, and end-to-end validation remain blocked until a valid
+  isolated-development credential is supplied.
+- **2026-12-21 live check (valid test token):**
+  - Corporate billing, Hotel Daily Summary, Cashier Daily, Treasury, Night Audit,
+    and Housekeeping JSON routes returned HTTP 200.
+  - Representative Housekeeping, Night Audit, Treasury, Hotel Daily Summary, and
+    folio-statement Excel/PDF exports returned valid ZIP/PDF files.
+  - Live local reservations returned 3 items; in-house and arrival endpoints
+    returned live stay records.
+  - `/api/invoices/folio-statement/{reservationId}` returned HTTP 200 for live
+    reservation IDs and its Excel/PDF exports returned valid files.
+  - `/api/reservations/{id}/folio` returned HTTP 404 for tested live local
+    reservations.
+  - Guest invoice list and issue mutation returned HTTP 500; no invoice was
+    created or cancelled.
+- **2026-12-21 matrix 500 scan:**
+  - `GET https://brun-pms-backend.runasp.net/api/invoices`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/{id}`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/{id}/excel`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/{id}/pdf`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/register/daily`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/register/export/excel`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/register/export/pdf`
+  - `GET https://brun-pms-backend.runasp.net/api/invoices/register/period`
+  - Every listed endpoint returned:
+    `{"IsSuccess":false,"Message":"An internal server error occurred.","Data":null,"Errors":["Invalid object name 'GuestInvoices'."]}`
+  - The test invoice issue mutation `POST /api/invoices` separately returned
+    the same `GuestInvoices` table-missing 500 and created no invoice.
+- **Other read-route errors:**
+  - `GET /api/reports/occupancy-forecast`, `/api/reports/revenue-analytics`,
+    `/api/reports/cancellation-no-show`, `/api/reports/channel-performance`,
+    and `/api/reports/kpi-dashboard` returned 400 because required inclusive
+    start/end dates were omitted by the placeholder scan.
+  - `GET /api/reports/pace` returned 400 because the placeholder scan omitted
+    a valid StartDate-before-EndDate range.
+  - `GET /api/restaurant/reports/coupon-sales-summary` returned 400:
+    `fromDate and toDate are required`.
+  - `GET /api/guests/history/search` returned 400:
+    `searchTerm is required`.
+  - `GET /api/corporate-billing/invoices/{nil-guid}`, `/api/folios/{nil-guid}`,
+    and `/api/reservations/{live-id}/folio` returned 404 as documented.
+
 Contract validation and frontend placement mapping are underway. Four initial
 mapped reports are implemented: Reservations Period, Daily Occupancy, Daily
 Guest Statistics, and Daily Revenue. The Cashier Daily endpoint is partially

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import {
   AreaChart,
   Area,
@@ -27,7 +27,12 @@ import type {
   DailyOccupancyReport,
 } from '../../../models/Report'
 import { aggregateManagementDaily, formatShortYmd } from '../utils/reportAggregations'
-import { ReportExportActions } from './ReportExportActions'
+import {
+  exportOccupancyReport,
+  getOccupancyReport,
+  type OccupancyReportKind,
+  type OccupancyReportParams,
+} from '../../../shared/apis/Reports'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -52,6 +57,17 @@ interface OccupancyForecastTabProps {
 }
 
 const TREND_DAY_OPTIONS = [7, 14, 30, 60, 90]
+
+const OCCUPANCY_REPORT_KINDS: Array<{ id: OccupancyReportKind; label: string }> = [
+  { id: 'alos', label: 'Average LOS' },
+  { id: 'available-rooms', label: 'Available Rooms' },
+  { id: 'by-room-type', label: 'By Room Type' },
+  { id: 'forecast', label: 'Forecast' },
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'occupied-rooms', label: 'Occupied Rooms' },
+  { id: 'out-of-order', label: 'Out of Order' },
+  { id: 'room-nights-sold', label: 'Room Nights Sold' },
+]
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -694,6 +710,282 @@ function DailyOccupancyReportSection({
   )
 }
 
+function OccupancyReportPanel() {
+  const [kind, setKind] = useState<OccupancyReportKind>('alos')
+  const [filters, setFilters] = useState<OccupancyReportParams>({
+    fromDate: '',
+    toDate: '',
+    roomTypeId: '',
+    page: 1,
+    pageSize: 25,
+  })
+  const [report, setReport] = useState<Record<string, unknown> | null>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'succeeded' | 'failed'>('idle')
+  const [error, setError] = useState('')
+
+  async function loadReport(page = filters.page ?? 1) {
+    setStatus('loading')
+    setError('')
+    try {
+      setReport(await getOccupancyReport(kind, { ...filters, page }))
+      setStatus('succeeded')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to load occupancy report')
+      setStatus('failed')
+    }
+  }
+
+  async function exportReport(format: 'excel' | 'pdf') {
+    try {
+      const result = await exportOccupancyReport(kind, format, filters)
+      const url = URL.createObjectURL(result.blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to export occupancy report')
+      setStatus('failed')
+    }
+  }
+
+  const rows = (() => {
+    if (!report) return [] as Array<Record<string, unknown>>
+    for (const key of ['items', 'rows', 'daily', 'roomTypes', 'occupancy']) {
+      const value = report[key]
+      if (Array.isArray(value)) {
+        return value.filter((item): item is Record<string, unknown> =>
+          !!item && typeof item === 'object',
+        )
+      }
+    }
+    return [] as Array<Record<string, unknown>>
+  })()
+
+  const columns = rows.length
+      ? Array.from(new Set(rows.flatMap((row) => Object.keys(row)).filter((key) => key !== 'id'))).slice(0, 8)
+      : []
+  const currentPage = typeof report?.page === 'number' && report.page > 0
+    ? report.page
+    : filters.page ?? 1
+  const reportedTotalPages = typeof report?.totalPages === 'number' &&
+      Number.isFinite(report.totalPages) && report.totalPages >= 0
+    ? Math.max(1, Math.ceil(report.totalPages))
+    : undefined
+  const totalCount = typeof report?.totalCount === 'number' &&
+      Number.isFinite(report.totalCount) && report.totalCount >= 0
+    ? report.totalCount
+    : undefined
+  const totalPages = reportedTotalPages ??
+    (totalCount !== undefined
+      ? Math.max(1, Math.ceil(totalCount / (filters.pageSize ?? 25)))
+      : undefined)
+
+  return (
+    <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-800">Occupancy Report Details</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Run a guide-specific occupancy report and export its live result.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => void exportReport('excel')}
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700"
+          >
+            Excel
+          </button>
+          <button
+            type="button"
+            onClick={() => void exportReport('pdf')}
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700"
+          >
+            PDF
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {OCCUPANCY_REPORT_KINDS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => {
+              setKind(option.id)
+              setFilters((current) => ({ ...current, page: 1 }))
+              setReport(null)
+              setStatus('idle')
+              setError('')
+            }}
+            className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
+              kind === option.id
+                ? 'border-[#0B4EA2] bg-blue-50 text-[#0B4EA2]'
+                : 'border-slate-200 text-slate-600'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+        <label className="text-xs font-semibold text-slate-600">
+          From date
+          <input
+            type="date"
+            value={filters.fromDate ?? ''}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, fromDate: event.target.value, page: 1 }))
+            }
+            className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+          />
+        </label>
+        <label className="text-xs font-semibold text-slate-600">
+          To date
+          <input
+            type="date"
+            value={filters.toDate ?? ''}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, toDate: event.target.value, page: 1 }))
+            }
+            className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+          />
+        </label>
+        <label className="text-xs font-semibold text-slate-600">
+          Room type ID
+          <input
+            value={filters.roomTypeId ?? ''}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, roomTypeId: event.target.value, page: 1 }))
+            }
+            className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+          />
+        </label>
+        <label className="text-xs font-semibold text-slate-600">
+          Page size
+          <select
+            value={filters.pageSize ?? 25}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                pageSize: Number(event.target.value),
+                page: 1,
+              }))
+            }
+            className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+          >
+            {[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          onClick={() => void loadReport()}
+          disabled={status === 'loading'}
+          className="rounded-lg bg-[#0B4EA2] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        >
+          {status === 'loading' ? 'Loading...' : 'Run Report'}
+        </button>
+      </div>
+
+      {status === 'failed' && (
+        <div className="mt-4 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {status === 'succeeded' && report && (
+        <div className="mt-5">
+          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              ['Report', report.reportTitle ?? report.reportType ?? kind],
+              ['From', report.fromDate ?? filters.fromDate ?? '-'],
+              ['To', report.toDate ?? filters.toDate ?? '-'],
+              ['Total Count', totalCount ?? '-'],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-lg border border-slate-100 p-3">
+                <p className="text-[10px] font-medium uppercase text-slate-500">{String(label)}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-800">{String(value)}</p>
+              </div>
+            ))}
+          </div>
+
+          {rows.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                  <tr>{columns.map((column) => <th key={column} className="px-3 py-3">{column}</th>)}</tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {rows.map((row, index) => (
+                    <tr key={String(row.id ?? row.referenceId ?? index)}>
+                      {columns.map((column) => (
+                        <td key={column} className="px-3 py-3">
+                          {row[column] == null
+                            ? '-'
+                            : typeof row[column] === 'object'
+                              ? '—'
+                              : String(row[column])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-slate-100 py-10 text-center text-sm text-slate-500">
+              No detail rows were returned.
+            </div>
+          )}
+          {((totalPages !== undefined && totalPages > 1) || currentPage > 1) && (
+            <div className="mt-4 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  const page = currentPage - 1
+                  setFilters((current) => ({ ...current, page }))
+                  void loadReport(page)
+                }}
+                disabled={currentPage <= 1}
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-xs text-slate-500">
+                Page {currentPage}{totalPages !== undefined ? ` of ${totalPages}` : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const page = currentPage + 1
+                  setFilters((current) => ({ ...current, page }))
+                  void loadReport(page)
+                }}
+                disabled={
+                  totalPages === undefined ||
+                  currentPage >= totalPages
+                }
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
 // ─── Main Export ──────────────────────────────────────────────────────────────
 
 export function OccupancyForecastTab({
@@ -754,7 +1046,7 @@ export function OccupancyForecastTab({
         onRetry={onRetryDailyOccupancy}
       />
 
-      <ReportExportActions />
+      <OccupancyReportPanel />
     </div>
   )
 }
