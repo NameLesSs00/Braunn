@@ -15,6 +15,7 @@ Welcome to the central Knowledge Base for the **Braun** Hospitality & Enterprise
 | **Change History** | [CHANGELOG.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/CHANGELOG.md) | Chronological log of all code changes, API updates, features, and fixes |
 | **Agent Rules** | [AGENTS.md](file:///c:/Users/VIP/Desktop/work/Braun/AGENTS.md) | Mandatory workflow rules for AI agents and developers working on Braun |
 | **Maintenance Guide** | [how-to-update-wiki.md](file:///c:/Users/VIP/Desktop/work/Braun/wiki/guides/how-to-update-wiki.md) | Templates and checklist for keeping the Wiki synchronized |
+| **Release Workflow** | [release-workflow.md](../docs/release-workflow.md) | Repeatable EN and DE repository release sequence, validation gates, and return-to-English steps |
 | **Architecture Decisions** | [ADR-001](file:///c:/Users/VIP/Desktop/work/Braun/wiki/decisions/ADR-001-wiki-and-agent-sync.md) | Architecture Decision Record for In-Repo Wiki & Mandatory Agent Sync |
 
 ---
